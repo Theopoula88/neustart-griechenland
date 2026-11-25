@@ -1,0 +1,10 @@
+# Geheime Zugangsdaten (API-Schlüssel, Passwörter) – niemals hochladen
+.env
+.env.*
+
+# Systemdateien von macOS / Windows
+.DS_Store
+Thumbs.db
+
+# Alter Entwurf mit eingebetteten Tondaten (nur lokale Sicherung)
+index2.html

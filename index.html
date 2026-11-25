@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neustart Griechenland</title>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#woerter">Zum Inhalt springen</a>
+<header>
+ <div class="bar">
+  <a class="logo" href="#start">Neustart <span>Ελλάδα</span></a>
+  <button class="menubtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="hauptmenu">Menü</button>
+  <nav id="hauptmenu" aria-label="Hauptmenü">
+   <a href="#woerter">Erste Wörter</a><a href="#behoerden">Behördengänge</a><a href="#angebote">Angebote</a><a href="#kontakt">Kontakt</a>
+  </nav>
+  <button class="cartbtn" id="openCart" aria-label="Warenkorb öffnen">Warenkorb <b id="count">0</b></button>
+ </div>
+ <div class="ticker" aria-label="Liveticker Auswanderung">
+  <div class="live"><i></i>LIVE</div>
+  <div class="track"><div class="run" id="run"></div></div>
+  <button class="tickstop" id="tickstop" aria-pressed="false">⏸ Anhalten</button>
+ </div>
+</header>
+
+<section class="band hero" id="start">
+ <div class="wrap">
+  <div>
+   <h1>Die ersten drei Monate in Griechenland – mit Sprache und persönlicher Begleitung</h1>
+   <p>Für Auswanderer, Rentner und Selbständige: Wir üben die wichtigsten Wörter mit Ihnen und gehen persönlich mit zu Finanzamt, KEP und Polizei – bis Steuernummer und Anmeldung erledigt sind.</p>
+   <div class="ctas">
+    <a class="btn blue" href="#angebote">Angebote ansehen</a>
+    <a class="btn line" href="#kontakt">Persönlich anfragen</a>
+   </div>
+   <div class="rad-box">
+    <button class="rad" id="rad" aria-label="Glücksrad drehen: altes Leben oder neues Leben">
+     <svg viewBox="0 0 200 215" aria-hidden="true">
+      <defs>
+       <!-- ein Tortenstück (90°), das nach oben zeigt -->
+       <clipPath id="stueck"><path d="M100 110 L36.4 46.4 A90 90 0 0 1 163.6 46.4 Z"/></clipPath>
+       <!-- griechische Fahne -->
+       <g id="gr">
+        <rect x="30" y="18" width="140" height="92" fill="#0d5eaf"/>
+        <g fill="#fff"><rect x="30" y="28.2" width="140" height="10.2"/><rect x="30" y="48.6" width="140" height="10.2"/><rect x="30" y="69" width="140" height="10.2"/><rect x="30" y="89.4" width="140" height="10.2"/></g>
+        <rect x="62" y="18" width="51" height="51" fill="#0d5eaf"/>
+        <rect x="62" y="38.4" width="51" height="10.2" fill="#fff"/><rect x="82.4" y="18" width="10.2" height="51" fill="#fff"/>
+       </g>
+       <!-- deutsche Fahne -->
+       <g id="de">
+        <rect x="30" y="18" width="140" height="31" fill="#111"/>
+        <rect x="30" y="49" width="140" height="31" fill="#dd0000"/>
+        <rect x="30" y="80" width="140" height="30" fill="#ffce00"/>
+       </g>
+      </defs>
+      <g id="scheibe">
+       <circle cx="100" cy="110" r="94" fill="#0b2340"/>
+       <g transform="rotate(0 100 110)"><g clip-path="url(#stueck)"><use href="#gr"/></g><rect x="66" y="56" width="68" height="17" rx="8.5" fill="#fff"/><text x="100" y="68.5" text-anchor="middle" font-size="11" font-weight="800" fill="#0b2340">Neues Leben</text></g>
+       <g transform="rotate(90 100 110)"><g clip-path="url(#stueck)"><use href="#de"/></g><rect x="66" y="56" width="68" height="17" rx="8.5" fill="#fff"/><text x="100" y="68.5" text-anchor="middle" font-size="11" font-weight="800" fill="#0b2340">Altes Leben</text></g>
+       <g transform="rotate(180 100 110)"><g clip-path="url(#stueck)"><use href="#gr"/></g><rect x="66" y="56" width="68" height="17" rx="8.5" fill="#fff"/><text x="100" y="68.5" text-anchor="middle" font-size="11" font-weight="800" fill="#0b2340">Neues Leben</text></g>
+       <g transform="rotate(270 100 110)"><g clip-path="url(#stueck)"><use href="#de"/></g><rect x="66" y="56" width="68" height="17" rx="8.5" fill="#fff"/><text x="100" y="68.5" text-anchor="middle" font-size="11" font-weight="800" fill="#0b2340">Altes Leben</text></g>
+       <g stroke="#fff" stroke-width="3"><line x1="36.4" y1="46.4" x2="163.6" y2="173.6"/><line x1="163.6" y1="46.4" x2="36.4" y2="173.6"/></g>
+       <circle cx="100" cy="110" r="90" fill="none" stroke="#ffd23f" stroke-width="6"/>
+      </g>
+      <circle cx="100" cy="110" r="13" fill="#ffd23f" stroke="#0b2340" stroke-width="3"/>
+      <!-- der feste Zeiger oben -->
+      <g class="zeiger"><path d="M86 2 H114 L100 30 Z" fill="#ffd23f" stroke="#0b2340" stroke-width="3" stroke-linejoin="round"/></g>
+     </svg>
+    </button>
+    <p class="radtext" id="radtext" role="status">Altes Leben oder neues Leben?<small>Mit der Maus drüberfahren oder antippen</small></p>
+   </div>
+  </div>
+  <div class="scene" aria-hidden="true">
+   <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+    <defs>
+     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4f5"/><stop offset="1" stop-color="#d9f0ff"/></linearGradient>
+     <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1477d4"/><stop offset="1" stop-color="#0a3f80"/></linearGradient>
+     <g id="haus"><rect width="46" height="40" fill="#fff"/><rect y="34" width="46" height="6" fill="#dfe8f2"/><rect x="8" y="12" width="10" height="13" fill="#0d5eaf"/><rect x="28" y="20" width="9" height="20" fill="#0d5eaf"/></g>
+    </defs>
+    <rect width="400" height="300" fill="url(#sky)"/>
+    <circle cx="320" cy="70" r="34" fill="#ffd23f"/><circle cx="320" cy="70" r="48" fill="#ffd23f" opacity=".25"/>
+    <rect y="185" width="400" height="115" fill="url(#sea)"/>
+    <path d="M0 205 Q30 200 60 205 T120 205 T180 205 T240 205 T300 205 T360 205 T420 205" stroke="#ffffff55" stroke-width="2" fill="none"/>
+    <path d="M0 240 Q30 235 60 240 T120 240 T180 240 T240 240 T300 240 T360 240 T420 240" stroke="#ffffff33" stroke-width="2" fill="none"/>
+    <path d="M-10 200 L40 130 L110 110 L190 140 L210 200 Z" fill="#d8c7a6"/>
+    <path d="M-10 200 L40 130 L60 200 Z" fill="#c4b18e"/>
+    <use href="#haus" x="20" y="150"/><use href="#haus" x="70" y="140"/><use href="#haus" x="118" y="155"/>
+    <rect x="150" y="118" width="40" height="50" fill="#fff"/>
+    <path d="M150 118 A20 20 0 0 1 190 118 Z" fill="#0d5eaf"/>
+    <line x1="170" y1="98" x2="170" y2="88" stroke="#fff" stroke-width="3"/><line x1="165" y1="92" x2="175" y2="92" stroke="#fff" stroke-width="3"/>
+    <rect x="163" y="140" width="14" height="28" rx="7" fill="#0d5eaf"/>
+    <g transform="translate(260 222)"><path d="M0 0 H60 L50 14 H10 Z" fill="#fff"/><path d="M0 0 H60 L57 4 H3 Z" fill="#ffd23f"/><line x1="30" y1="0" x2="30" y2="-40" stroke="#5b4630" stroke-width="2"/><path d="M31 -38 L31 -4 L56 -4 Z" fill="#fff"/></g>
+   </svg>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="woerter">
+ <div class="wrap">
+  <h2>Die ersten Wörter</h2>
+  <p>Links Deutsch, in der Mitte Griechisch mit Aussprache, rechts auf das grüne Feld tippen und anhören.</p>
+  <div class="tabs" role="tablist">
+   <button class="tab" role="tab" aria-selected="true" data-set="alltag">Alltag &amp; Urlaub</button>
+   <button class="tab" role="tab" aria-selected="false" data-set="amt">Bei der Behörde</button>
+  </div>
+  <div class="words" id="words"></div>
+  <p class="small" id="voiceNote">Lautsprecher anschalten – bei Handys auch den Stummschalter prüfen.</p>
+ </div>
+</section>
+
+<section class="band" id="behoerden" style="background:var(--soft)">
+ <div class="wrap">
+  <h2>Der Behördenweg in den ersten drei Monaten</h2>
+  <p>Diese Schritte gehen wir auf Wunsch persönlich mit Ihnen – wir übersetzen, füllen Anträge mit aus und vereinbaren Termine.</p>
+  <div class="steps" id="steps"></div>
+  <p class="small">Allgemeine Orientierung ohne Gewähr – Zuständigkeiten und Unterlagen können sich ändern und sind je nach Ort verschieden.</p>
+ </div>
+</section>
+
+<section class="band angebote" id="angebote">
+ <div class="wrap">
+  <h2>Angebote &amp; Preise</h2>
+  <div class="filter" role="tablist" id="filter">
+   <button class="tab" aria-selected="true" data-f="alle">Alle</button>
+   <button class="tab" aria-selected="false" data-f="auswanderer">Auswanderer</button>
+   <button class="tab" aria-selected="false" data-f="rentner">Rentner</button>
+   <button class="tab" aria-selected="false" data-f="selbst">Selbständige</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="small">Beispielpreise für die Demo-Seite. Alle Preise sind Endpreise inkl. MwSt. Wir begleiten, übersetzen und helfen beim Ausfüllen – wir leisten keine Steuer- oder Rechtsberatung.</p>
+ </div>
+</section>
+
+<section class="band kontakt" id="kontakt">
+ <div class="wrap">
+  <div>
+   <h2>Persönlicher Kontakt</h2>
+   <p>Sie sind nicht allein: Schreiben Sie uns, wann Sie ankommen und welche Behördengänge anstehen. Wir melden uns mit einem Terminvorschlag – auf Deutsch.</p>
+   <p class="small">Bitte keine Ausweis- oder Kontonummern ins Formular schreiben.</p>
+  </div>
+  <form id="form">
+   <label>Name <input id="name" required autocomplete="name"></label>
+   <label>E-Mail <input id="mail" type="email" required autocomplete="email"></label>
+   <label>Ich bin … <select id="wer"><option>Auswanderer</option><option>Rentner/in</option><option>Selbständig</option></select></label>
+   <label>Ankunft in Griechenland <input id="ankunft" type="date"></label>
+   <label>Worum geht es? <textarea id="text" rows="4" placeholder="z. B. Steuernummer AFM und AMKA in Thessaloniki"></textarea></label>
+   <label class="check"><input type="checkbox" id="dsok" required> <span>Ich habe die <a href="#datenschutz">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage verwendet werden.</span></label>
+   <button class="btn blue" type="submit">Unverbindlich anfragen</button>
+   <div class="msg" id="msg" role="status"></div>
+  </form>
+ </div>
+</section>
+
+<section class="band legal" id="rechtliches" style="background:var(--soft)">
+ <div class="wrap">
+  <h2>Rechtliches</h2>
+  <p class="muster">Alle Namen, Adressen und Nummern hier sind erfundene Musterdaten. Vor der Veröffentlichung durch Ihre echten Angaben ersetzen und die Texte rechtlich prüfen lassen.</p>
+
+  <details id="impressum"><summary>Impressum</summary><div class="in">
+   <h4>Angaben gemäß § 5 DDG</h4>
+   <p>Maria Musterfrau<br>Neustart Ελλάδα – Sprachhilfe &amp; Begleitung<br>Musterstraße 1<br>12345 Musterstadt<br>Deutschland</p>
+   <h4>Kontakt</h4>
+   <p>Telefon: +49 000 0000000<br>E-Mail: info@example.com</p>
+   <h4>Umsatzsteuer-ID</h4>
+   <p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: DE000000000<br><span class="small">(Bei Kleinunternehmerregelung nach § 19 UStG entfällt die MwSt.; dann den Preis-Hinweis anpassen.)</span></p>
+   <h4>Verantwortlich für den Inhalt</h4>
+   <p>Maria Musterfrau, Anschrift wie oben</p>
+   <h4>Verbraucherstreitbeilegung</h4>
+   <p>Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+  </div></details>
+
+  <details id="datenschutz"><summary>Datenschutzerklärung</summary><div class="in">
+   <h4>1. Verantwortliche Stelle</h4>
+   <p>Maria Musterfrau, Musterstraße 1, 12345 Musterstadt, info@example.com</p>
+   <h4>2. Aufruf der Webseite</h4>
+   <p>Beim Besuch der Seite speichert unser Hosting-Anbieter technisch notwendige Daten (z. B. IP-Adresse, Datum, Uhrzeit, aufgerufene Seite, Browser) in Server-Logfiles. Das dient der sicheren Bereitstellung der Seite (Art. 6 Abs. 1 lit. f DSGVO). Die Daten werden nach spätestens 14 Tagen gelöscht. Mit dem Hosting-Anbieter besteht ein Vertrag zur Auftragsverarbeitung.</p>
+   <h4>3. Keine Cookies, kein Tracking, keine externen Schriften</h4>
+   <p>Diese Seite setzt keine Cookies und nutzt keine Analyse- oder Werbedienste. Schriften werden nicht von fremden Servern geladen. Die Aussprache-Tondateien sind direkt in der Seite gespeichert.</p>
+   <h4>4. Kontaktformular und Warenkorb-Anfrage</h4>
+   <p>Wenn Sie uns schreiben, verarbeiten wir Name, E-Mail, Ankunftsdatum und Ihre Nachricht, um Ihre Anfrage zu beantworten und ein Angebot zu erstellen (Art. 6 Abs. 1 lit. b DSGVO). Wir löschen die Daten, wenn die Anfrage erledigt ist, außer gesetzliche Aufbewahrungsfristen (z. B. für Rechnungen) verlangen eine längere Speicherung.</p>
+   <h4>5. Persönliche Begleitung zu Behörden</h4>
+   <p>Für Behördentermine benötigen wir ggf. Kopien Ihrer Unterlagen. Diese Daten verwenden wir nur für den jeweiligen Auftrag und geben sie nur an die zuständige Behörde weiter.</p>
+   <h4>6. Ihre Rechte</h4>
+   <p>Sie haben das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch (Art. 21 DSGVO). Eine Einwilligung können Sie jederzeit widerrufen. Außerdem können Sie sich bei einer Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO), z. B. bei der Behörde Ihres Bundeslandes.</p>
+  </div></details>
+
+  <details id="agb"><summary>AGB &amp; Widerrufsbelehrung</summary><div class="in">
+   <p class="muster">Platzhalter: Hier gehören Ihre Allgemeinen Geschäftsbedingungen und eine Widerrufsbelehrung mit Muster-Widerrufsformular hin. Verbraucher, die online buchen, haben in der Regel 14 Tage Widerrufsrecht. Diese Texte bitte über einen Rechtstexte-Generator (z. B. von IHK, Händlerbund oder eRecht24) oder einen Anwalt erstellen lassen – nicht selbst ausdenken.</p>
+   <p>Inhalte, die in die AGB gehören: Leistungsbeschreibung, Ablauf der Buchung, Zahlung, Stornierung von Begleitterminen, Haftung, Hinweis, dass keine Steuer- oder Rechtsberatung erbracht wird.</p>
+  </div></details>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap"><span>Neustart Ελλάδα – Sprachhilfe &amp; Begleitung für die ersten drei Monate</span><span><a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a> · <a href="#agb">AGB &amp; Widerruf</a> · Übungs-Demo-Webseite</span></div>
+</footer>
+
+<button class="fab" id="fab" aria-label="Warenkorb öffnen">🛒 Warenkorb <b id="fabCount">0</b></button>
+<div class="toast" id="toast" role="status"><span id="toastText"></span><button id="toastBtn">Ansehen</button></div>
+<div class="drawer" id="drawer" aria-hidden="true">
+ <div class="shade" id="shade"></div>
+ <aside class="panel" role="dialog" aria-label="Warenkorb">
+  <header><h3 style="margin:0">Ihr Warenkorb</h3><button class="x" id="closeCart" aria-label="Schließen">×</button></header>
+  <div id="items"></div>
+  <div class="total"><span>Summe</span><span id="sum">0 €</span></div>
+  <p class="small" style="margin:0">Unverbindliche Anfrage – noch keine Bestellung. Sie erhalten zuerst ein Angebot per E-Mail.</p>
+  <button class="btn blue" id="checkout">Zur persönlichen Anfrage</button>
+ </aside>
+</div>
+
+</body>
+</html>
