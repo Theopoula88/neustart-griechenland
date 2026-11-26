@@ -52,12 +52,14 @@ header{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff}
 .bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px)}
 .logo{font-weight:800;font-size:19px;color:#fff;text-decoration:none;margin-right:auto}
 .logo span{color:var(--yellow)}
-nav{display:flex;gap:4px;flex-wrap:wrap}
-nav a{color:#fff;text-decoration:none;padding:10px 10px;border-radius:8px;font-weight:500}
-nav a:hover{background:#ffffff22}
+#hauptmenu{display:flex;gap:4px;flex-wrap:wrap}
+#hauptmenu a{color:#fff;text-decoration:none;padding:10px 10px;border-radius:8px;font-weight:500}
+#hauptmenu a:hover{background:#ffffff22}
 /* Menü-Knopf: nur auf schmalen Bildschirmen sichtbar (siehe @media unten) */
 .menubtn{display:none}
-.cartbtn{background:var(--yellow);color:#0b2340;border:0;border-radius:999px;padding:10px 16px;font-weight:700;min-height:44px;white-space:nowrap}
+.cartbtn{background:var(--yellow);color:#0b2340;border:0;border-radius:999px;padding:10px 16px;font-weight:700;min-height:44px;white-space:nowrap;
+ text-decoration:none;display:inline-flex;align-items:center}
+.cartbtn[aria-current=page]{box-shadow:0 0 0 3px #fff}
 .cartbtn b{background:#0b2340;color:#fff;border-radius:999px;padding:1px 8px;margin-left:6px}
 
 /* Liveticker */
@@ -93,11 +95,18 @@ nav a:hover{background:#ffffff22}
 .zeiger{transition:transform .2s}
 .radtext{font-weight:700;max-width:22ch}
 .radtext small{display:block;font-weight:400;font-size:14px;color:var(--muted)}
+/* Satz + Schaltfläche unter dem Glücksrad */
+.rad-cta{margin-top:18px}
+.rad-cta p{font-size:17px;color:var(--ink);margin:0 0 12px}
+.rad-cta .btn{font-size:17px;padding:12px 24px}
+/* Fokus deutlich: dunkler Rahmen + gelber Ring – sichtbar auf hellem und dunklem Hintergrund */
+.rad-cta .btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 7px var(--yellow)}
+.rad-cta .btn:hover{background:#0a4d91}
 
 /* Wörter-Buttons */
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
 .tab{border:2px solid var(--blue2);background:transparent;color:var(--blue2);border-radius:999px;padding:8px 18px;min-height:44px;font-weight:700}
-.tab[aria-selected=true]{background:var(--blue2);color:var(--bg)}
+.tab[aria-selected=true],.tab[aria-pressed=true]{background:var(--blue2);color:var(--bg)}
 .words{display:grid;gap:12px}
 .word{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;align-items:stretch;
  background:var(--yellow);color:#0b2340;border-radius:999px;overflow:hidden;box-shadow:0 3px 0 var(--yellow2)}
@@ -125,21 +134,63 @@ nav a:hover{background:#ffffff22}
 .prod p{margin:0;color:var(--muted);font-size:15px;flex:1}
 .prod .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
 .price{font-size:24px;font-weight:800;white-space:nowrap}
+.price small{display:block;font-size:13px;font-weight:600;color:var(--muted)}
+.prod .details{color:var(--blue2);font-weight:700;padding:10px 0;min-height:44px;display:inline-flex;align-items:center;align-self:flex-start}
 .add{background:var(--yellow);border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700;color:#0b2340}
-.add.done{background:var(--green);color:#fff}
+.add:hover{background:var(--yellow2)}
+/* ausgefilterte Karten wirklich ausblenden (sonst gewinnt display:flex von .prod) */
+[hidden]{display:none!important}
 
-/* Warenkorb */
-.drawer{position:fixed;inset:0;z-index:50;display:none}
-.drawer.open{display:block}
-.shade{position:absolute;inset:0;background:#0008}
-.panel{position:absolute;right:0;top:0;bottom:0;width:min(420px,100%);background:var(--bg);padding:22px;display:flex;flex-direction:column;gap:12px;overflow:auto}
-.panel header{all:unset;display:flex;justify-content:space-between;align-items:center}
-.x{background:none;border:0;font-size:28px;color:var(--ink);width:44px;height:44px}
-.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;border-bottom:1px solid var(--line);padding:10px 0}
-.qty{display:flex;align-items:center;gap:6px}
-.qty button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-.total{display:flex;justify-content:space-between;font-size:20px;font-weight:800;margin-top:auto;padding-top:12px}
-.empty{color:var(--muted)}
+/* Text nur für Screenreader (sichtbar unsichtbar) */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* Hinweis-Leiste ganz oben */
+.demo-hinweis{margin:0;max-width:none;background:var(--yellow);color:#0b2340;text-align:center;font-size:14px;font-weight:700;padding:4px 16px}
+
+/* Weg zurück (Brotkrumen) */
+/* Der Schrägstrich steht HINTER jedem Link: Bricht die Zeile um, beginnt die neue Zeile mit dem Namen statt mit "/" */
+.crumbs ol{list-style:none;display:flex;flex-wrap:wrap;align-items:center;column-gap:4px;row-gap:0;margin:0 0 18px;padding:0;font-size:15px}
+.crumbs li:not(:last-child)::after{content:"/";margin-left:4px;color:var(--muted)}
+.crumbs a{color:var(--blue2);font-weight:600;display:inline-block;padding:10px 2px}
+.crumbs [aria-current]{color:var(--muted);padding:2px}
+
+/* Produktseiten */
+.produkt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.produkt-bild img{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 18px 40px #0b234033}
+.produkt .tag{font-size:14px;font-weight:700;color:var(--green)}
+.produkt .lead{font-size:18px;color:var(--muted)}
+.produkt .price{font-size:34px;margin:16px 0 0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.produkt .price small{display:inline;font-size:16px}
+.versand{margin:4px 0 16px;font-weight:600}
+.produkt .add{font-size:18px;padding:12px 26px}
+.hinweise{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:8px}
+.hinweise li{background:var(--soft);border-left:4px solid var(--blue2);border-radius:8px;padding:10px 14px}
+.leistung{margin-top:clamp(28px,4vw,48px);background:var(--soft);border-radius:18px;padding:clamp(18px,3vw,32px)}
+.leistung dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 24px;margin:0}
+.leistung dt{font-weight:800}
+.leistung dd{margin:0}
+.leistung ul{margin:0;padding-left:20px}
+.zurueck{display:inline-flex;align-items:center;min-height:48px;margin-top:28px;padding:10px 22px;border:2px solid var(--blue2);border-radius:12px;
+ color:var(--blue2);font-weight:800;font-size:18px;text-decoration:none}
+.zurueck:hover{background:var(--soft)}
+
+/* Warenkorb-Seite */
+.korb-liste{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.korb-zeile{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"name menge summe weg" "einzel menge summe weg";
+ gap:4px 18px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px}
+.korb-name{grid-area:name;font-size:19px;margin:0}
+.korb-einzel{grid-area:einzel;margin:0;color:var(--muted);font-size:15px}
+.korb-menge{grid-area:menge;display:flex;align-items:center;gap:8px;font-weight:600}
+.korb-menge select{width:auto;padding:8px 12px}
+.korb-zeilensumme{grid-area:summe;margin:0;font-weight:800;font-size:19px;white-space:nowrap;text-align:right;min-width:7ch}
+.korb-entfernen{grid-area:weg;background:transparent;border:2px solid #c0392b;color:light-dark(#a93226,#ff8a7a);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:700}
+.korb-entfernen:hover{background:#c0392b22}
+.korb-summe{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;font-size:24px;font-weight:800;border-top:3px solid var(--blue2);margin-top:18px;padding-top:14px}
+.korb-hinweis{margin:6px 0}
+.korb-leer{background:var(--soft);border-radius:16px;padding:24px}
+.korb-ok{background:#22a04b22;border:2px solid var(--green);border-radius:14px;padding:16px 20px;margin-bottom:18px}
+#korbAbschluss .btn{margin-top:14px}
+#korbTitel:focus{outline:none}
 
 /* Kontakt */
 form{display:grid;gap:14px;max-width:560px}
@@ -154,32 +205,43 @@ input,textarea,select{font-size:16px;padding:12px;border-radius:10px;border:1px 
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:400}.check input{min-height:auto;width:22px;height:22px;margin-top:2px;flex:none}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:99;background:#fff;color:#0b2340;padding:10px}
 footer a{color:#fff}
-.fab{position:fixed;right:16px;bottom:16px;z-index:30;display:none;align-items:center;gap:8px;background:var(--yellow);color:#0b2340;border:0;border-radius:999px;padding:14px 20px;font-weight:800;box-shadow:0 8px 24px #0b234055;min-height:52px}
+.fab{position:fixed;right:16px;bottom:16px;z-index:30;display:none;align-items:center;gap:8px;background:var(--yellow);color:#0b2340;border:0;border-radius:999px;padding:14px 20px;font-weight:800;box-shadow:0 8px 24px #0b234055;min-height:52px;text-decoration:none}
 .fab.show{display:flex}
 .fab b{background:#0b2340;color:#fff;border-radius:999px;padding:1px 9px}
 .fab.pop{animation:pop .4s}
 @keyframes pop{50%{transform:scale(1.15)}}
-.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:31;background:#0b2340;color:#fff;padding:12px 18px;border-radius:12px;display:none;gap:12px;align-items:center;max-width:calc(100% - 32px)}
-.toast.show{display:flex}
-.toast button{background:var(--yellow);border:0;border-radius:8px;padding:8px 12px;font-weight:700;color:#0b2340;min-height:40px;white-space:nowrap}
+/* Statusmeldung: immer in der Seite (für Screenreader), nur sichtbar mit .show */
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:31;background:#0b2340;color:#fff;padding:12px 18px;border-radius:12px;
+ width:max-content;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s;border:2px solid var(--yellow)}
+.toast.show{opacity:1}
+.toast:empty{padding:0;border:0}
 footer{background:var(--blue);color:#fff;font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 
 @media(max-width:800px){
- .hero .wrap,.kontakt .wrap{grid-template-columns:minmax(0,1fr)}
+ .hero .wrap,.kontakt .wrap,.produkt{grid-template-columns:minmax(0,1fr)}
+ .leistung dl{grid-template-columns:minmax(0,1fr)}
+ .leistung dd{margin-bottom:8px}
+ .korb-zeile{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name name" "einzel einzel" "menge summe" "weg weg"}
+ .korb-entfernen{justify-self:start;margin-top:6px}
  /* Handy-Menü: Knopf "Menü" klappt die Navigation unter der Kopfzeile auf */
  .menubtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:transparent;color:#fff;
   border:2px solid #ffffffb3;border-radius:999px;font-weight:700}
  .menubtn[aria-expanded="true"]{background:#fff;color:var(--blue);border-color:#fff}
- nav{display:none;order:10;flex-basis:100%;flex-direction:column;gap:2px;padding:4px 0 6px;border-top:1px solid #ffffff33}
- nav.offen{display:flex}
- nav a{display:flex;align-items:center;min-height:48px;padding:10px 12px;font-size:17px}
+ #hauptmenu{display:none;order:10;flex-basis:100%;flex-direction:column;gap:2px;padding:4px 0 6px;border-top:1px solid #ffffff33}
+ #hauptmenu.offen{display:flex}
+ #hauptmenu a{display:flex;align-items:center;min-height:48px;padding:10px 12px;font-size:17px}
+ /* Der Kopf mit "Warenkorb" bleibt beim Scrollen oben sichtbar – der schwebende Knopf
+    würde auf schmalen Bildschirmen nur Text und Preise verdecken */
+ .fab.show{display:none}
+ .toast{bottom:16px}
 }
 /* Kleine Handys: Logo + Warenkorb bleiben oben wie bisher, "Menü" rutscht in eine eigene Zeile */
 @media(max-width:480px){
  .bar{row-gap:8px}
  .menubtn{order:5}
  html{scroll-padding-top:180px}
+ .rad-cta .btn{width:100%;justify-content:center}
 }
 @media(max-width:600px){
  .word{grid-template-columns:minmax(0,1fr) auto;border-radius:20px}

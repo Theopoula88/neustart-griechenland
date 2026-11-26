@@ -36,16 +36,6 @@ const STEPS=[
  ["Für Rentner","Σύνταξη","Formular S1 vor dem Umzug bei der deutschen Krankenkasse anfragen und in Griechenland registrieren lassen."],
  ["Für Selbständige","Έναρξη εργασιών","Tätigkeit beim Finanzamt anmelden, Versicherung bei e-ΕΦΚΑ, Kontakt zu einem Steuerberater (λογιστής)."]
 ];
-const PRODUCTS=[
- {id:1,t:"Persönliches Erstgespräch",d:"30 Minuten per Video: Ihre Situation, Ihre Fragen, Ihr Plan für die ersten Wochen.",p:39,g:["auswanderer","rentner","selbst"]},
- {id:2,t:"Begleitung: Steuernummer AFM",d:"Termin beim Finanzamt, Unterlagen vorbereiten, persönliche Begleitung und Übersetzung.",p:89,g:["auswanderer","rentner","selbst"]},
- {id:3,t:"Begleitung: AMKA beim KEP",d:"Wir gehen mit ins Bürgerbüro und klären alles vor Ort auf Griechisch.",p:69,g:["auswanderer","rentner","selbst"]},
- {id:4,t:"Anmeldung EU-Bürger",d:"Begleitung zur Ausländerabteilung der Polizei für die Anmeldebescheinigung.",p:99,g:["auswanderer","rentner","selbst"]},
- {id:5,t:"Sprachhilfe 3 Monate",d:"Jede Woche eine Stunde: Alltag, Einkaufen, Arzt und Behörde – mit Wortlisten zum Üben.",p:179,g:["auswanderer","rentner","selbst"]},
- {id:6,t:"Rentner-Startpaket",d:"S1-Formular, AMKA, Bankkonto und Hilfe bei der Suche nach einem Hausarzt.",p:299,g:["rentner"]},
- {id:7,t:"Selbständigen-Startpaket",d:"Anmeldung beim Finanzamt, Versicherung e-ΕΦΚΑ und Kontakt zu einem Steuerberater.",p:349,g:["selbst"]},
- {id:8,t:"Notfall-Telefon (1 Monat)",d:"Wenn es beim Amt, Arzt oder Vermieter klemmt: Wir übersetzen am Telefon.",p:49,g:["auswanderer","rentner","selbst"]}
-];
 const NEWS=[
  "Tipp: Ohne Steuernummer AFM gibt es keinen Mietvertrag und kein Bankkonto",
  "Rentner: Das Formular S1 rechtzeitig vor dem Umzug bei der Krankenkasse anfragen",
@@ -81,158 +71,287 @@ const AUDIO={
  "Σύνταξη": "audio/syntaxi.mp3",
  "Μισθωτήριο": "audio/misthotirio.mp3"
 };
-const player=new Audio();
 const $=s=>document.querySelector(s);
+const $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const euro=n=>n.toLocaleString("de-DE")+" €";
 
-/* Liveticker: Liste zweimal hintereinander, damit es nahtlos läuft */
-$("#run").innerHTML=[...NEWS,...NEWS].map(n=>`<span>${esc(n)}</span>`).join("");
+/* app.js läuft auf ALLEN Seiten (Startseite, Produktseiten, Warenkorb).
+   Darum prüft jeder Teil zuerst, ob sein Element auf der Seite existiert.
+   Fehlt es, wird der Teil einfach übersprungen – so entsteht kein Fehler. */
 
-/* Ticker: 5 Sekunden laufen, 5 Sekunden stehen – immer im Wechsel.
-   Mit dem Knopf kann man ihn ganz anhalten (wichtig für Menschen,
-   die Bewegung auf dem Bildschirm schlecht vertragen). */
+/* ===== Liveticker (auf allen Seiten) ===== */
 const run=$("#run"),stopBtn=$("#tickstop");
-let tickerAus=false,laeuft=true;
-run.classList.remove("halt");
-setInterval(()=>{
- if(tickerAus)return;
- laeuft=!laeuft;
- run.classList.toggle("halt",!laeuft);
-},5000);
-stopBtn.addEventListener("click",()=>{
- tickerAus=!tickerAus;
- run.classList.toggle("halt",tickerAus);
- stopBtn.textContent=tickerAus?"▶ Weiter":"⏸ Anhalten";
- stopBtn.setAttribute("aria-pressed",tickerAus);
- if(!tickerAus)laeuft=true;
-});
-
-/* Wörter */
-let set="alltag";
-function renderWords(){
- $("#words").innerHTML=WORDS[set].map((w,i)=>`<div class="word" id="w${i}">
-  <div class="de">${esc(w[0])}</div>
-  <div class="gr" lang="el"><b>${esc(w[1])}</b><small lang="de">${esc(w[2])}</small></div>
-  <button class="say" data-i="${i}" aria-label="${esc(w[0])} auf Griechisch anhören">▶ Anhören</button></div>`).join("");
+if(run&&stopBtn){
+ /* Liste zweimal hintereinander, damit es nahtlos läuft */
+ run.innerHTML=[...NEWS,...NEWS].map(n=>`<span>${esc(n)}</span>`).join("");
+ /* 5 Sekunden laufen, 5 Sekunden stehen – immer im Wechsel.
+    Mit dem Knopf kann man ihn ganz anhalten (wichtig für Menschen,
+    die Bewegung auf dem Bildschirm schlecht vertragen). */
+ let tickerAus=false,laeuft=true;
+ run.classList.remove("halt");
+ setInterval(()=>{
+  if(tickerAus)return;
+  laeuft=!laeuft;
+  run.classList.toggle("halt",!laeuft);
+ },5000);
+ stopBtn.addEventListener("click",()=>{
+  tickerAus=!tickerAus;
+  run.classList.toggle("halt",tickerAus);
+  stopBtn.textContent=tickerAus?"▶ Weiter":"⏸ Anhalten";
+  stopBtn.setAttribute("aria-pressed",tickerAus);
+  if(!tickerAus)laeuft=true;
+ });
 }
-document.querySelectorAll("[data-set]").forEach(b=>b.addEventListener("click",()=>{
- set=b.dataset.set;
- document.querySelectorAll("[data-set]").forEach(x=>x.setAttribute("aria-selected",x===b));
+
+/* ===== Wörter (nur Startseite) ===== */
+const wordsBox=$("#words");
+if(wordsBox){
+ const player=new Audio();
+ let set="alltag";
+ const renderWords=()=>{
+  wordsBox.innerHTML=WORDS[set].map((w,i)=>`<div class="word" id="w${i}">
+   <div class="de">${esc(w[0])}</div>
+   <div class="gr" lang="el"><b>${esc(w[1])}</b><small lang="de">${esc(w[2])}</small></div>
+   <button class="say" data-i="${i}" aria-label="${esc(w[0])} auf Griechisch anhören">▶ Anhören</button></div>`).join("");
+ };
+ const hinweis=t=>{const n=$("#voiceNote");if(n)n.textContent=t};
+ $$("[data-set]").forEach(b=>b.addEventListener("click",()=>{
+  set=b.dataset.set;
+  $$("[data-set]").forEach(x=>x.setAttribute("aria-selected",x===b));
+  renderWords();
+ }));
+ wordsBox.addEventListener("click",e=>{
+  const b=e.target.closest(".say");if(!b)return;
+  const w=WORDS[set][b.dataset.i];const row=b.parentElement;
+  /* 1. Versuch: eingebaute Tondatei abspielen (funktioniert auf jedem Gerät) */
+  if(AUDIO[w[1]]){
+   player.pause();player.src=AUDIO[w[1]];
+   $$(".word.playing").forEach(r=>r.classList.remove("playing"));
+   row.classList.add("playing");player.onended=player.onerror=()=>row.classList.remove("playing");
+   player.play().catch(()=>{row.classList.remove("playing");hinweis("Ton konnte nicht abgespielt werden – bitte Lautstärke und Stummschalter prüfen.")});
+   return;
+  }
+  /* 2. Versuch: Sprachausgabe des Browsers */
+  try{
+   speechSynthesis.cancel();
+   const u=new SpeechSynthesisUtterance(w[1].replace(/\//g,","));
+   u.lang="el-GR";u.rate=.8;
+   const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith("el"));
+   if(v)u.voice=v;else hinweis("Auf diesem Gerät ist keine griechische Stimme installiert – lesen Sie die Aussprache in der Mitte.");
+   row.classList.add("playing");u.onend=u.onerror=()=>row.classList.remove("playing");
+   speechSynthesis.speak(u);
+  }catch(err){hinweis("Die Sprachausgabe ist hier nicht verfügbar – die Aussprache steht in der Mitte.")}
+ });
  renderWords();
-}));
-$("#words").addEventListener("click",e=>{
- const b=e.target.closest(".say");if(!b)return;
- const w=WORDS[set][b.dataset.i];const row=b.parentElement;
- /* 1. Versuch: eingebaute Tondatei abspielen (funktioniert auf jedem Gerät) */
- if(AUDIO[w[1]]){
-  player.pause();player.src=AUDIO[w[1]];
-  document.querySelectorAll(".word.playing").forEach(r=>r.classList.remove("playing"));
-  row.classList.add("playing");player.onended=player.onerror=()=>row.classList.remove("playing");
-  player.play().catch(()=>{row.classList.remove("playing");$("#voiceNote").textContent="Ton konnte nicht abgespielt werden – bitte Lautstärke und Stummschalter prüfen."});
-  return;
- }
- /* 2. Versuch: Sprachausgabe des Browsers */
+}
+
+/* ===== Behördenweg (nur Startseite) ===== */
+const stepsBox=$("#steps");
+if(stepsBox){
+ stepsBox.innerHTML=STEPS.map((s,i)=>`<div class="step"><span class="n">${i+1}</span><h3>${esc(s[0])}</h3><div class="gr" lang="el">${esc(s[1])}</div><p>${esc(s[2])}</p></div>`).join("");
+}
+
+/* ===== Warenkorb: Speicher =====
+   Der Warenkorb liegt im lokalen Speicher des Browsers (localStorage).
+   Gespeichert wird nur eine Liste der Angebote: [{name, preisCent, menge}]
+   – keine persönlichen Daten. Ist der Warenkorb leer, wird der Eintrag gelöscht.
+   Alle Preise werden in Cent gerechnet (ganze Zahlen), damit es keine
+   Rundungsfehler gibt: 89,00 € = 8900 Cent. */
+const KORB_SCHLUESSEL="neustart-warenkorb";
+const MAX_MENGE=10;
+let korbNotfall=[]; /* falls der Browser den Speicher sperrt (z. B. privater Modus): nur für diese Seite merken */
+
+function korbLaden(){
  try{
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(w[1].replace(/\//g,","));
-  u.lang="el-GR";u.rate=.8;
-  const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith("el"));
-  if(v)u.voice=v;else $("#voiceNote").textContent="Auf diesem Gerät ist keine griechische Stimme installiert – lesen Sie die Aussprache in der Mitte.";
-  row.classList.add("playing");u.onend=u.onerror=()=>row.classList.remove("playing");
-  speechSynthesis.speak(u);
- }catch(err){$("#voiceNote").textContent="Die Sprachausgabe ist hier nicht verfügbar – die Aussprache steht in der Mitte."}
-});
-renderWords();
-
-/* Behördenweg */
-$("#steps").innerHTML=STEPS.map((s,i)=>`<div class="step"><span class="n">${i+1}</span><h3>${esc(s[0])}</h3><div class="gr" lang="el">${esc(s[1])}</div><p>${esc(s[2])}</p></div>`).join("");
-
-/* Angebote + Warenkorb */
-const cart={};let filt="alle";
-function renderGrid(){
- $("#grid").innerHTML=PRODUCTS.filter(p=>filt==="alle"||p.g.includes(filt)).map(p=>`<div class="prod">
-  <span class="tag">${p.g.length===3?"Für alle":p.g[0]==="rentner"?"Für Rentner":"Für Selbständige"}</span>
-  <h3>${esc(p.t)}</h3><p>${esc(p.d)}</p>
-  <div class="row"><span class="price">${euro(p.p)}</span>
-  <button class="add${cart[p.id]?" done":""}" data-id="${p.id}">${cart[p.id]?"✓ Im Korb":"In den Warenkorb"}</button></div></div>`).join("");
+  const daten=JSON.parse(localStorage.getItem(KORB_SCHLUESSEL));
+  if(!Array.isArray(daten))return [];
+  /* nur saubere Einträge übernehmen */
+  return daten.filter(x=>x&&typeof x.name==="string"&&Number.isInteger(x.preisCent)&&x.preisCent>=0&&Number.isInteger(x.menge)&&x.menge>0)
+   .map(x=>({name:x.name,preisCent:x.preisCent,menge:Math.min(x.menge,MAX_MENGE)}));
+ }catch(err){return korbNotfall.map(x=>({...x}))}
 }
-function renderCart(){
- const ids=Object.keys(cart);let sum=0,n=0;
- $("#items").innerHTML=ids.length?ids.map(id=>{const p=PRODUCTS.find(x=>x.id==id);sum+=p.p*cart[id];n+=cart[id];
-  return `<div class="item"><strong>${esc(p.t)}</strong><span class="price" style="font-size:17px">${euro(p.p*cart[id])}</span>
-  <div class="qty"><button data-m="${id}" aria-label="weniger">−</button><span>${cart[id]}</span><button data-p="${id}" aria-label="mehr">+</button></div></div>`}).join("")
-  :`<p class="empty">Noch nichts im Warenkorb.</p>`;
- $("#sum").textContent=euro(sum);$("#count").textContent=n;
- $("#fabCount").textContent=n;$("#fab").classList.toggle("show",n>0);
- renderGrid();
+function korbSpeichern(korb){
+ korbNotfall=korb.map(x=>({...x}));
+ try{
+  if(korb.length)localStorage.setItem(KORB_SCHLUESSEL,JSON.stringify(korb));
+  else localStorage.removeItem(KORB_SCHLUESSEL);   /* leer -> Eintrag löschen */
+ }catch(err){/* Speicher gesperrt: Seite funktioniert trotzdem */}
 }
-$("#filter").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;filt=b.dataset.f;
- document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-selected",x===b));renderGrid()});
-let toastTimer;
-$("#grid").addEventListener("click",e=>{const b=e.target.closest(".add");if(!b)return;const id=b.dataset.id;cart[id]=(cart[id]||0)+1;renderCart();
- /* Rückmeldung: Hinweis unten + Warenkorb-Knopf hüpft kurz */
- const p=PRODUCTS.find(x=>x.id==id);$("#toastText").textContent="„"+p.t+"“ liegt im Warenkorb";
- $("#toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("#toast").classList.remove("show"),3500);
- const f=$("#fab");f.classList.remove("pop");void f.offsetWidth;f.classList.add("pop");
-});
-$("#items").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
- if(b.dataset.p)cart[b.dataset.p]++;if(b.dataset.m){cart[b.dataset.m]--;if(cart[b.dataset.m]<1)delete cart[b.dataset.m]}renderCart()});
-const drawer=$("#drawer");
-const openCart=o=>{drawer.classList.toggle("open",o);drawer.setAttribute("aria-hidden",!o)};
-$("#openCart").addEventListener("click",()=>openCart(true));
-$("#fab").addEventListener("click",()=>openCart(true));
-$("#toastBtn").addEventListener("click",()=>{$("#toast").classList.remove("show");openCart(true)});
-$("#closeCart").addEventListener("click",()=>openCart(false));
-$("#shade").addEventListener("click",()=>openCart(false));
-document.addEventListener("keydown",e=>{if(e.key==="Escape")openCart(false)});
-$("#checkout").addEventListener("click",()=>{
- const list=Object.keys(cart).map(id=>PRODUCTS.find(x=>x.id==id).t+" ×"+cart[id]).join(", ");
- if(list)$("#text").value="Ich interessiere mich für: "+list;
- openCart(false);location.hash="kontakt";$("#name").focus();
-});
-renderCart();
+const korbAnzahl=korb=>korb.reduce((n,x)=>n+x.menge,0);
+const korbSumme=korb=>korb.reduce((s,x)=>s+x.preisCent*x.menge,0);
+/* Cent -> deutsche Anzeige, z. B. 8900 -> "89,00 €" */
+const euroFormat=new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"});
+const euro=cent=>euroFormat.format(cent/100);
+const angeboteText=n=>n===1?"1 Angebot":n+" Angebote";
 
-/* Kontaktformular (Demo: es wird nichts verschickt) */
-$("#form").addEventListener("submit",e=>{e.preventDefault();
- const m=$("#msg");m.style.display="block";
- m.textContent="Danke, "+$("#name").value+"! Dies ist eine Demo-Seite – die Anfrage wurde noch nicht verschickt. Dafür braucht die Seite später einen Formular-Dienst.";
+/* Zähler im Kopf (und im runden Knopf unten) auf den aktuellen Stand bringen */
+function zaehlerAktualisieren(){
+ const n=korbAnzahl(korbLaden());
+ $$(".cart-count").forEach(el=>el.textContent=n);
+ const fab=$("#fab");if(fab)fab.classList.toggle("show",n>0);
+}
+
+/* Statusmeldung: Der Bereich #status steht schon beim Laden (leer) in der Seite.
+   Wird später Text hineingeschrieben, sagen Screenreader ihn an. */
+let statusTimer,anzeigeTimer;
+function meldung(text){
+ const st=$("#status");if(!st)return;
+ st.textContent="";                       /* kurz leeren, damit auch dieselbe Meldung erneut angesagt wird */
+ clearTimeout(statusTimer);clearTimeout(anzeigeTimer);
+ anzeigeTimer=setTimeout(()=>{
+  st.textContent=text;st.classList.add("show");
+  statusTimer=setTimeout(()=>{st.classList.remove("show");st.textContent=""},5000);
+ },60);
+}
+/* Meldung sofort ausblenden (z. B. wenn stattdessen eine Bestätigung erscheint) */
+function meldungLeeren(){
+ const st=$("#status");if(!st)return;
+ clearTimeout(statusTimer);clearTimeout(anzeigeTimer);
+ st.classList.remove("show");st.textContent="";
+}
+
+/* "In den Warenkorb" – Startseite und Produktseiten.
+   Name und Preis stehen im HTML: Der Knopf sucht das umgebende Element mit
+   data-preis-cent und liest den Namen aus dem Element mit der Klasse .prod-name. */
+document.addEventListener("click",e=>{
+ const knopf=e.target.closest(".add");if(!knopf)return;
+ const angebot=knopf.closest("[data-preis-cent]");if(!angebot)return;
+ const nameEl=angebot.querySelector(".prod-name");
+ const preisCent=parseInt(angebot.dataset.preisCent,10);
+ if(!nameEl||!Number.isInteger(preisCent))return;
+ const name=nameEl.textContent.trim();
+ const korb=korbLaden();
+ const zeile=korb.find(x=>x.name===name);
+ if(zeile&&zeile.menge>=MAX_MENGE){meldung("Von „"+name+"“ sind schon "+MAX_MENGE+" Stück im Warenkorb – mehr geht nicht.");return}
+ if(zeile)zeile.menge++;else korb.push({name,preisCent,menge:1});
+ korbSpeichern(korb);
+ zaehlerAktualisieren();
+ meldung("„"+name+"“ liegt im Warenkorb. Insgesamt "+angeboteText(korbAnzahl(korb))+".");
+ const fab=$("#fab");if(fab){fab.classList.remove("pop");void fab.offsetWidth;fab.classList.add("pop")}
 });
 
-/* Footer-Links klappen den passenden Rechtstext auf */
-const openLegal=()=>{const d=document.getElementById(location.hash.slice(1));if(d&&d.tagName==="DETAILS"){d.open=true;d.scrollIntoView()}};
+/* ===== Angebote filtern (nur Startseite) =====
+   Jede Karte hat data-gruppen="auswanderer rentner selbst".
+   Passt die Gruppe nicht, wird die Karte mit "hidden" ausgeblendet. */
+const filter=$("#filter"),grid=$("#grid");
+if(filter&&grid){
+ filter.addEventListener("click",e=>{
+  const b=e.target.closest("[data-f]");if(!b)return;
+  const f=b.dataset.f;
+  filter.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  grid.querySelectorAll("[data-gruppen]").forEach(karte=>{
+   karte.hidden=!(f==="alle"||karte.dataset.gruppen.split(" ").includes(f));
+  });
+ });
+}
+
+/* ===== Warenkorb-Seite (nur warenkorb.html) ===== */
+const korbListe=$("#korbListe");
+if(korbListe){
+ const leer=$("#korbLeer"),abschluss=$("#korbAbschluss"),summe=$("#korbSumme"),bestaetigung=$("#korbBestaetigung");
+ const mengeOptionen=m=>Array.from({length:MAX_MENGE},(_,i)=>i+1)
+  .map(n=>`<option value="${n}"${n===m?" selected":""}>${n}</option>`).join("");
+ const zeigen=()=>{
+  const korb=korbLaden();
+  korbListe.innerHTML=korb.map((x,i)=>`<li class="korb-zeile">
+   <h2 class="korb-name">${esc(x.name)}</h2>
+   <p class="korb-einzel">Einzelpreis: ${euro(x.preisCent)}</p>
+   <label class="korb-menge">Menge <select data-i="${i}" aria-label="Menge für ${esc(x.name)}">${mengeOptionen(x.menge)}</select></label>
+   <p class="korb-zeilensumme"><span class="sr-only">Zeilensumme: </span>${euro(x.preisCent*x.menge)}</p>
+   <button class="korb-entfernen" type="button" data-i="${i}">Entfernen<span class="sr-only">: ${esc(x.name)}</span></button>
+  </li>`).join("");
+  leer.hidden=korb.length>0;
+  abschluss.hidden=korb.length===0;
+  summe.textContent=euro(korbSumme(korb));
+  zaehlerAktualisieren();
+ };
+ /* Menge ändern (1 bis 10) */
+ korbListe.addEventListener("change",e=>{
+  const s=e.target.closest("select[data-i]");if(!s)return;
+  const i=+s.dataset.i,korb=korbLaden();if(!korb[i])return;
+  korb[i].menge=Math.min(MAX_MENGE,Math.max(1,parseInt(s.value,10)||1));
+  korbSpeichern(korb);zeigen();
+  const neu=korbListe.querySelector(`select[data-i="${i}"]`);if(neu)neu.focus(); /* Fokus bleibt an derselben Stelle */
+  meldung("Menge geändert. Summe: "+euro(korbSumme(korb))+".");
+ });
+ /* Entfernen */
+ korbListe.addEventListener("click",e=>{
+  const b=e.target.closest(".korb-entfernen");if(!b)return;
+  const korb=korbLaden(),i=+b.dataset.i;if(!korb[i])return;
+  const [weg]=korb.splice(i,1);
+  korbSpeichern(korb);zeigen();
+  $("#korbTitel").focus();
+  meldung("„"+weg.name+"“ wurde entfernt. Insgesamt "+angeboteText(korbAnzahl(korb))+".");
+ });
+ /* Demo-Anfrage: zeigt nur eine Bestätigung und leert den Warenkorb – es wird nichts verschickt */
+ $("#demoAnfrage").addEventListener("click",()=>{
+  const korb=korbLaden();if(!korb.length)return;
+  bestaetigung.innerHTML=`<strong>Danke! Ihre Demo-Anfrage über ${angeboteText(korbAnzahl(korb))} (${euro(korbSumme(korb))}) ist angekommen.</strong>
+   Dies ist ein Demo-Shop: Es wurde nichts bestellt und nichts verschickt.`;
+  bestaetigung.hidden=false;
+  meldungLeeren();                         /* alte Meldung (z. B. "… wurde entfernt") nicht neben der Bestätigung stehen lassen */
+  korbSpeichern([]);zeigen();
+  bestaetigung.focus();
+ });
+ zeigen();
+ /* Zurück-Taste: Seite kommt evtl. aus dem Zwischenspeicher -> neu anzeigen */
+ window.addEventListener("pageshow",e=>{if(e.persisted)zeigen()});
+}
+
+/* Zähler beim Laden, nach der Zurück-Taste (pageshow) und bei Änderungen in einem anderen Tab */
+zaehlerAktualisieren();
+window.addEventListener("pageshow",zaehlerAktualisieren);
+window.addEventListener("storage",e=>{if(e.key===KORB_SCHLUESSEL||e.key===null)zaehlerAktualisieren()});
+
+/* ===== Kontaktformular (nur Startseite; Demo: es wird nichts verschickt) ===== */
+const form=$("#form");
+if(form){
+ form.addEventListener("submit",e=>{e.preventDefault();
+  const m=$("#msg");m.style.display="block";
+  m.textContent="Danke, "+$("#name").value+"! Dies ist eine Demo-Seite – die Anfrage wurde noch nicht verschickt. Dafür braucht die Seite später einen Formular-Dienst.";
+ });
+}
+
+/* ===== Footer-Links klappen den passenden Rechtstext auf (nur Startseite hat die Texte) ===== */
+const openLegal=()=>{const d=document.getElementById(decodeURIComponent(location.hash.slice(1)));if(d&&d.tagName==="DETAILS"){d.open=true;d.scrollIntoView()}};
 window.addEventListener("hashchange",openLegal);openLegal();
 
-/* Das Glücksrad: 4 Felder à 90°. Griechenland liegt bei 0° und 180°.
+/* ===== Das Glücksrad (nur Startseite) =====
+   4 Felder à 90°. Griechenland liegt bei 0° und 180°.
    Start: Deutschland ("Altes Leben") steht oben unter dem Zeiger.
    Beim Drehen wird das Ziel immer auf ein Vielfaches von 180° gelegt,
    dadurch bleibt das Rad IMMER bei Griechenland ("Neues Leben") stehen. */
-const rad=$("#rad"),scheibe=$("#scheibe");
-let winkel=90,dreht=false;
-scheibe.style.transform=`rotate(${winkel}deg)`;
-function drehen(){
- if(dreht)return;dreht=true;
- const wackeln=Math.random()*24-12;                       /* kleine Zufallsabweichung, wirkt echter */
- winkel=Math.ceil((winkel+1080)/180)*180+wackeln;         /* mind. 3 volle Runden, dann Griechenland */
+const rad=$("#rad"),scheibe=$("#scheibe"),radtext=$("#radtext");
+if(rad&&scheibe&&radtext){
+ let winkel=90,dreht=false;
  scheibe.style.transform=`rotate(${winkel}deg)`;
- $("#radtext").innerHTML="Das Rad dreht sich …<small>Wohin geht die Reise?</small>";
+ const drehen=()=>{
+  if(dreht)return;dreht=true;
+  const wackeln=Math.random()*24-12;                       /* kleine Zufallsabweichung, wirkt echter */
+  winkel=Math.ceil((winkel+1080)/180)*180+wackeln;         /* mind. 3 volle Runden, dann Griechenland */
+  scheibe.style.transform=`rotate(${winkel}deg)`;
+  radtext.innerHTML="Das Rad dreht sich …<small>Wohin geht die Reise?</small>";
+ };
+ scheibe.addEventListener("transitionend",()=>{
+  dreht=false;
+  radtext.innerHTML="Neues Leben in Griechenland!<small>Καλή αρχή – Kalí archí – Guten Start!</small>";
+ });
+ rad.addEventListener("mouseenter",drehen);
+ rad.addEventListener("click",drehen);
 }
-scheibe.addEventListener("transitionend",()=>{
- dreht=false;
- $("#radtext").innerHTML="Neues Leben in Griechenland!<small>Καλή αρχή – Kalí archí – Guten Start!</small>";
-});
-rad.addEventListener("mouseenter",drehen);
-rad.addEventListener("click",drehen);
 
-/* Handy-Menü (unter 800 px): Knopf "Menü" klappt die Links auf und zu.
+/* ===== Handy-Menü (auf allen Seiten, unter 800 px) =====
+   Knopf "Menü" klappt die Links auf und zu.
    aria-expanded sagt Screenreadern, ob das Menü gerade offen ist. */
 const menuBtn=$("#menuBtn"),menu=$("#hauptmenu");
-const setMenu=offen=>{menu.classList.toggle("offen",offen);menuBtn.setAttribute("aria-expanded",offen)};
-const menuOffen=()=>menuBtn.getAttribute("aria-expanded")==="true";
-menuBtn.addEventListener("click",()=>setMenu(!menuOffen()));             /* 2. Antippen schließt */
-menu.addEventListener("click",e=>{if(e.target.closest("a"))setMenu(false)}); /* Link gewählt -> zu */
-document.addEventListener("keydown",e=>{                                    /* Escape -> zu, Fokus zurück */
- if(e.key==="Escape"&&menuOffen()){setMenu(false);menuBtn.focus()}
-});
-matchMedia("(min-width:801px)").addEventListener("change",e=>{if(e.matches)setMenu(false)}); /* großer Bildschirm: zurücksetzen */
+if(menuBtn&&menu){
+ const setMenu=offen=>{menu.classList.toggle("offen",offen);menuBtn.setAttribute("aria-expanded",offen)};
+ const menuOffen=()=>menuBtn.getAttribute("aria-expanded")==="true";
+ menuBtn.addEventListener("click",()=>setMenu(!menuOffen()));             /* 2. Antippen schließt */
+ menu.addEventListener("click",e=>{if(e.target.closest("a"))setMenu(false)}); /* Link gewählt -> zu */
+ document.addEventListener("keydown",e=>{                                    /* Escape -> zu, Fokus zurück */
+  if(e.key==="Escape"&&menuOffen()){setMenu(false);menuBtn.focus()}
+ });
+ matchMedia("(min-width:801px)").addEventListener("change",e=>{if(e.matches)setMenu(false)}); /* großer Bildschirm: zurücksetzen */
+}
 }

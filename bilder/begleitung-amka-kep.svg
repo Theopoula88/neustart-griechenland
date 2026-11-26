@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+ <!-- Weißes Amtsgebäude "ΚΕΠ" und eine Karte "ΑΜΚΑ" -->
+ <rect width="400" height="300" fill="#eaf3fc"/>
+ <circle cx="60" cy="56" r="26" fill="#ffd23f"/>
+ <rect x="0" y="246" width="400" height="54" fill="#0d5eaf"/>
+ <path d="M70 100 L190 50 L310 100 Z" fill="#0d5eaf"/>
+ <rect x="80" y="100" width="220" height="146" fill="#fff" stroke="#0d5eaf" stroke-width="3"/>
+ <rect x="150" y="70" width="80" height="24" rx="4" fill="#fff"/>
+ <text x="190" y="89" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#0d5eaf">ΚΕΠ</text>
+ <g fill="#0d5eaf">
+  <rect x="100" y="120" width="30" height="40" rx="3"/><rect x="250" y="120" width="30" height="40" rx="3"/>
+  <rect x="100" y="180" width="30" height="40" rx="3"/><rect x="250" y="180" width="30" height="40" rx="3"/>
+  <rect x="166" y="170" width="48" height="76" rx="24"/>
+ </g>
+ <g transform="rotate(-8 300 200)">
+  <rect x="236" y="168" width="130" height="82" rx="10" fill="#ffd23f" stroke="#0b2340" stroke-width="3"/>
+  <text x="252" y="200" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#0b2340">ΑΜΚΑ</text>
+  <rect x="252" y="214" width="96" height="7" rx="3.5" fill="#0b2340"/>
+  <rect x="252" y="228" width="64" height="7" rx="3.5" fill="#0b2340"/>
+ </g>
+</svg>

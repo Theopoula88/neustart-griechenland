@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+ <!-- Laptop mit Videogespräch: zwei Sprechblasen, Sonne -->
+ <rect width="400" height="300" fill="#eaf3fc"/>
+ <circle cx="340" cy="58" r="30" fill="#ffd23f"/>
+ <rect x="80" y="60" width="240" height="150" rx="12" fill="#0d5eaf"/>
+ <rect x="94" y="74" width="212" height="122" rx="6" fill="#fff"/>
+ <path d="M112 92 h96 a10 10 0 0 1 10 10 v28 a10 10 0 0 1 -10 10 h-70 l-16 14 v-14 h-10 a10 10 0 0 1 -10 -10 v-28 a10 10 0 0 1 10 -10 z" fill="#ffd23f"/>
+ <rect x="122" y="104" width="70" height="7" rx="3.5" fill="#0b2340"/>
+ <rect x="122" y="118" width="48" height="7" rx="3.5" fill="#0b2340"/>
+ <path d="M288 128 h-80 a10 10 0 0 0 -10 10 v24 a10 10 0 0 0 10 10 h56 l14 12 v-12 h10 a10 10 0 0 0 10 -10 v-24 a10 10 0 0 0 -10 -10 z" fill="#0d5eaf"/>
+ <rect x="214" y="140" width="56" height="7" rx="3.5" fill="#fff"/>
+ <rect x="214" y="154" width="36" height="7" rx="3.5" fill="#fff"/>
+ <path d="M56 214 h288 l-18 24 h-252 z" fill="#0b2340"/>
+ <rect x="176" y="218" width="48" height="6" rx="3" fill="#ffd23f"/>
+</svg>

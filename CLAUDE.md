@@ -12,15 +12,41 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - Keine Inhalte von fremden Servern laden: Schriften, Skripte und Bilder liegen im Projekt (kein Google Fonts, kein CDN).
 
 ## Struktur
-- `index.html`: nur HTML, kein `<style>`, kein Inline-`<script>`
+- Alle `.html`-Seiten: nur HTML, kein `<style>`, kein Inline-`<script>`
+- `index.html`: Startseite (Angebotskarten stehen fest im HTML)
+- `warenkorb.html`: Warenkorb-Seite
+- `produkte/`: eine Seite pro Angebot
+- `bilder/`: selbst gezeichnete SVG-Illustrationen (keine Fotos echter Personen)
 - `css/style.css`: das komplette Design
 - `js/app.js`: das komplette JavaScript (eingebunden mit `defer`)
 - `fonts/`: Schrift „Commissioner“ als `.woff2` (Lizenz in `fonts/OFL.txt`)
 - `audio/`: Aussprache-Tondateien als `.mp3`
+- `favicon.ico`, `favicon-32.png`, `favicon-48.png`, `favicon-512.png`, `apple-touch-icon.png`: Favicons (Bilddateien nicht verändern)
+
+## Mehrere Seiten
+- Produktseiten liegen in `produkte/`. Dateinamen klein, mit Bindestrich, ohne Umlaute (z. B. `begleitung-steuernummer-afm.html`).
+- Kopf, Menü (auch Handy-Menü), Liveticker, Demo-Hinweis und Fuß auf ALLEN Seiten gleich ändern (`index.html`, `warenkorb.html`, alle Seiten in `produkte/`).
+- Pfade aus Unterordnern mit `../` (z. B. `../css/style.css`, `../index.html#kontakt`).
+- `app.js` prüft vor jedem Teil, ob sein Element auf der Seite existiert (z. B. `if ($("#words")) { … }`). Auf keiner Seite darf ein JavaScript-Fehler entstehen.
+- Jede Seite hat einen eigenen `<title>`, `lang="de"`, Bilder mit Alternativtext und einen Weg zurück (Brotkrumen + „← Zurück zur Übersicht“).
+- Neue Seiten bekommen die Favicon-Zeilen im `<head>` (in Unterordnern mit `../`).
+- Preise immer mit „inkl. MwSt.“; keine Versandkosten – es sind persönliche Dienstleistungen.
+- Produktdaten stehen fest im HTML, keine Datendatei. Jede Angebotskarte bzw. Produktseite hat `data-preis-cent` und eine Überschrift mit der Klasse `prod-name`; die Karten der Startseite zusätzlich `data-gruppen` für den Filter.
+
+## Warenkorb
+- Der Warenkorb liegt im lokalen Speicher des Browsers (`localStorage`, Schlüssel `neustart-warenkorb`).
+- Gespeichert wird erst, wenn jemand etwas hineinlegt – und nur die Angebote: `name`, `preisCent`, `menge`. Keine persönlichen Daten.
+- Ist der Warenkorb leer, wird der Eintrag gelöscht. Zugriffe auf den Speicher immer in `try/catch`.
+- Immer in Cent rechnen (ganze Zahlen), deutsch anzeigen mit `Intl.NumberFormat("de-DE")`, z. B. „89,00 €“.
+- Menge pro Angebot 1 bis 10.
+- Der Bereich für Statusmeldungen (`<div id="status" role="status">`) steht auf jeder Seite schon beim Laden im HTML, damit Screenreader die Meldungen ansagen.
+- Oben auf allen Seiten der Hinweis „Demo-Shop: keine echten Bestellungen“. „Demo-Anfrage absenden“ zeigt nur eine Bestätigung und leert den Warenkorb.
+- Die Datenschutzerklärung erwähnt den lokalen Speicher für den Warenkorb. Ändert sich, was gespeichert wird, den Text anpassen.
+- Keine zusätzlichen Pakete oder fremden Skripte.
 
 ## Design
 - Ägäis-Blau `#0d5eaf` und Weiß
-- Gelb `#ffd23f` für Wort-Buttons und Warenkorb
+- Gelb `#ffd23f` für Wort-Buttons, Warenkorb und Demo-Hinweis
 - Grün `#22a04b` für die Anhören-Taste
 
 ## Barrierefreiheit

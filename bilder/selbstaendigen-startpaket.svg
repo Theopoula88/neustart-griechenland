@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+ <!-- Aktentasche, Dokument mit Häkchen-Liste und offenes Ladenschild -->
+ <rect width="400" height="300" fill="#eaf3fc"/>
+ <rect x="56" y="110" width="190" height="140" rx="16" fill="#0d5eaf"/>
+ <path d="M116 110 v-20 a12 12 0 0 1 12 -12 h46 a12 12 0 0 1 12 12 v20" fill="none" stroke="#0b2340" stroke-width="10"/>
+ <rect x="56" y="160" width="190" height="10" fill="#0b2340" opacity=".35"/>
+ <rect x="136" y="152" width="30" height="26" rx="5" fill="#ffd23f" stroke="#0b2340" stroke-width="3"/>
+ <rect x="230" y="60" width="130" height="176" rx="10" fill="#fff" stroke="#0d5eaf" stroke-width="4"/>
+ <g fill="none" stroke="#22a04b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M248 96 l7 7 l13 -14"/><path d="M248 136 l7 7 l13 -14"/><path d="M248 176 l7 7 l13 -14"/>
+ </g>
+ <g fill="#0b2340" opacity=".8">
+  <rect x="280" y="94" width="62" height="8" rx="4"/><rect x="280" y="134" width="52" height="8" rx="4"/><rect x="280" y="174" width="60" height="8" rx="4"/>
+ </g>
+ <rect x="248" y="206" width="94" height="14" rx="7" fill="#ffd23f"/>
+ <g transform="translate(34 24)">
+  <line x1="30" y1="0" x2="10" y2="22" stroke="#0b2340" stroke-width="3"/><line x1="30" y1="0" x2="50" y2="22" stroke="#0b2340" stroke-width="3"/>
+  <rect x="0" y="22" width="60" height="30" rx="6" fill="#ffd23f" stroke="#0b2340" stroke-width="3"/>
+  <text x="30" y="43" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="800" fill="#0b2340">OPEN</text>
+ </g>
+</svg>

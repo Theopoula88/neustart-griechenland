@@ -4,11 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Neustart Griechenland</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/app.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#woerter">Zum Inhalt springen</a>
+<p class="demo-hinweis">Demo-Shop: keine echten Bestellungen</p>
 <header>
  <div class="bar">
   <a class="logo" href="#start">Neustart <span>Ελλάδα</span></a>
@@ -16,7 +22,7 @@
   <nav id="hauptmenu" aria-label="Hauptmenü">
    <a href="#woerter">Erste Wörter</a><a href="#behoerden">Behördengänge</a><a href="#angebote">Angebote</a><a href="#kontakt">Kontakt</a>
   </nav>
-  <button class="cartbtn" id="openCart" aria-label="Warenkorb öffnen">Warenkorb <b id="count">0</b></button>
+  <a class="cartbtn" href="warenkorb.html">Warenkorb <b class="cart-count">0</b><span class="sr-only"> Angebote</span></a>
  </div>
  <div class="ticker" aria-label="Liveticker Auswanderung">
   <div class="live"><i></i>LIVE</div>
@@ -70,6 +76,10 @@
     </button>
     <p class="radtext" id="radtext" role="status">Altes Leben oder neues Leben?<small>Mit der Maus drüberfahren oder antippen</small></p>
    </div>
+   <div class="rad-cta">
+    <p><strong>Damit Ihre Auswanderung kein Glücksspiel bleibt:</strong> Wir begleiten Sie durch die ersten drei Monate – bei Sprache und Behörden.</p>
+    <a class="btn blue" href="#angebote">Begleitung buchen</a>
+   </div>
   </div>
   <div class="scene" aria-hidden="true">
    <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
@@ -121,14 +131,74 @@
 <section class="band angebote" id="angebote">
  <div class="wrap">
   <h2>Angebote &amp; Preise</h2>
-  <div class="filter" role="tablist" id="filter">
-   <button class="tab" aria-selected="true" data-f="alle">Alle</button>
-   <button class="tab" aria-selected="false" data-f="auswanderer">Auswanderer</button>
-   <button class="tab" aria-selected="false" data-f="rentner">Rentner</button>
-   <button class="tab" aria-selected="false" data-f="selbst">Selbständige</button>
+  <div class="filter" id="filter" role="group" aria-label="Angebote filtern">
+   <button class="tab" type="button" aria-pressed="true" data-f="alle">Alle</button>
+   <button class="tab" type="button" aria-pressed="false" data-f="auswanderer">Auswanderer</button>
+   <button class="tab" type="button" aria-pressed="false" data-f="rentner">Rentner</button>
+   <button class="tab" type="button" aria-pressed="false" data-f="selbst">Selbständige</button>
   </div>
-  <div class="grid" id="grid"></div>
-  <p class="small">Beispielpreise für die Demo-Seite. Alle Preise sind Endpreise inkl. MwSt. Wir begleiten, übersetzen und helfen beim Ausfüllen – wir leisten keine Steuer- oder Rechtsberatung.</p>
+  <!-- Die 8 Angebote stehen fest im HTML.
+       data-gruppen: für wen das Angebot ist (für den Filter)
+       data-preis-cent: Preis in Cent (für den Warenkorb) – muss zum angezeigten Preis passen -->
+  <div class="grid" id="grid">
+   <article class="prod" data-gruppen="auswanderer rentner selbst" data-preis-cent="3900">
+    <span class="tag">Für alle</span>
+    <h3 class="prod-name">Persönliches Erstgespräch</h3>
+    <p>30 Minuten per Video: Ihre Situation, Ihre Fragen, Ihr Plan für die ersten Wochen.</p>
+    <a class="details" href="produkte/persoenliches-erstgespraech.html">Details ansehen<span class="sr-only">: Persönliches Erstgespräch</span></a>
+    <div class="row"><span class="price">39,00 €<small>inkl. MwSt.</small></span><button class="add" type="button">In den Warenkorb</button></div>
+   </article>
+   <article class="prod" data-gruppen="auswanderer rentner selbst" data-preis-cent="8900">
+    <span class="tag">Für alle</span>
+    <h3 class="prod-name">Begleitung: Steuernummer AFM</h3>
+    <p>Termin beim Finanzamt, Unterlagen vorbereiten, persönliche Begleitung und Übersetzung.</p>
+    <a class="details" href="produkte/begleitung-steuernummer-afm.html">Details ansehen<span class="sr-only">: Begleitung: Steuernummer AFM</span></a>
+    <div class="row"><span class="price">89,00 €<small>inkl. MwSt.</small></span><button class="add" type="button">In den Warenkorb</button></div>
+   </article>
+   <article class="prod" data-gruppen="auswanderer rentner selbst" data-preis-cent="6900">
+    <span class="tag">Für alle</span>
+    <h3 class="prod-name">Begleitung: AMKA beim KEP</h3>
+    <p>Wir gehen mit ins Bürgerbüro und klären alles vor Ort auf Griechisch.</p>
+    <a class="details" href="produkte/begleitung-amka-kep.html">Details ansehen<span class="sr-only">: Begleitung: AMKA beim KEP</span></a>
+    <div class="row"><span class="price">69,00 €<small>inkl. MwSt.</small></span><button class="add" type="button">In den Warenkorb</button></div>
+   </article>
+   <article class="prod" data-gruppen="auswanderer rentner selbst" data-preis-cent="9900">
+    <span class="tag">Für alle</span>
+    <h3 class="prod-name">Anmeldung EU-Bürger</h3>
+    <p>Begleitung zur Ausländerabteilung der Polizei für die Anmeldebescheinigung.</p>
+    <a class="details" href="produkte/anmeldung-eu-buerger.html">Details ansehen<span class="sr-only">: Anmeldung EU-Bürger</span></a>
+    <div class="row"><span class="price">99,00 €<small>inkl. MwSt.</small></span><button class="add" type="button">In den Warenkorb</button></div>
+   </article>
+   <article class="prod" data-gruppen="auswanderer rentner selbst" data-preis-cent="17900">
+    <span class="tag">Für alle</span>
+    <h3 class="prod-name">Sprachhilfe 3 Monate</h3>
+    <p>Jede Woche eine Stunde: Alltag, Einkaufen, Arzt und Behörde – mit Wortlisten zum Üben.</p>
+    <a class="details" href="produkte/sprachhilfe-3-monate.html">Details ansehen<span class="sr-only">: Sprachhilfe 3 Monate</span></a>
+    <div class="row"><span class="price">179,00 €<small>inkl. MwSt.</small></span><button class="add" type="button">In den Warenkorb</button></div>
+   </article>
+   <article class="prod" data-gruppen="rentner" data-preis-cent="29900">
+    <span class="tag">Für Rentner</span>
+    <h3 class="prod-name">Rentner-Startpaket</h3>
+    <p>S1-Formular, AMKA, Bankkonto und Hilfe bei der Suche nach einem Hausarzt.</p>
+    <a class="details" href="produkte/rentner-startpaket.html">Details ansehen<span class="sr-only">: Rentner-Startpaket</span></a>
+    <div class="row"><span class="price">299,00 €<small>inkl. MwSt.</small></span><button class="add" type="button">In den Warenkorb</button></div>
+   </article>
+   <article class="prod" data-gruppen="selbst" data-preis-cent="34900">
+    <span class="tag">Für Selbständige</span>
+    <h3 class="prod-name">Selbständigen-Startpaket</h3>
+    <p>Anmeldung beim Finanzamt, Versicherung e-ΕΦΚΑ und Kontakt zu einem Steuerberater.</p>
+    <a class="details" href="produkte/selbstaendigen-startpaket.html">Details ansehen<span class="sr-only">: Selbständigen-Startpaket</span></a>
+    <div class="row"><span class="price">349,00 €<small>inkl. MwSt.</small></span><button class="add" type="button">In den Warenkorb</button></div>
+   </article>
+   <article class="prod" data-gruppen="auswanderer rentner selbst" data-preis-cent="4900">
+    <span class="tag">Für alle</span>
+    <h3 class="prod-name">Notfall-Telefon (1 Monat)</h3>
+    <p>Wenn es beim Amt, Arzt oder Vermieter klemmt: Wir übersetzen am Telefon.</p>
+    <a class="details" href="produkte/notfall-telefon.html">Details ansehen<span class="sr-only">: Notfall-Telefon (1 Monat)</span></a>
+    <div class="row"><span class="price">49,00 €<small>inkl. MwSt.</small></span><button class="add" type="button">In den Warenkorb</button></div>
+   </article>
+  </div>
+  <p class="small">Beispielpreise für die Demo-Seite. Alle Preise sind Endpreise inkl. MwSt. Keine Versandkosten – persönliche Dienstleistung. Wir begleiten, übersetzen und helfen beim Ausfüllen – wir leisten keine Steuer- oder Rechtsberatung.</p>
  </div>
 </section>
 
@@ -177,6 +247,7 @@
    <p>Beim Besuch der Seite speichert unser Hosting-Anbieter technisch notwendige Daten (z. B. IP-Adresse, Datum, Uhrzeit, aufgerufene Seite, Browser) in Server-Logfiles. Das dient der sicheren Bereitstellung der Seite (Art. 6 Abs. 1 lit. f DSGVO). Die Daten werden nach spätestens 14 Tagen gelöscht. Mit dem Hosting-Anbieter besteht ein Vertrag zur Auftragsverarbeitung.</p>
    <h4>3. Keine Cookies, kein Tracking, keine externen Schriften</h4>
    <p>Diese Seite setzt keine Cookies und nutzt keine Analyse- oder Werbedienste. Schriften werden nicht von fremden Servern geladen. Die Aussprache-Tondateien sind direkt in der Seite gespeichert.</p>
+   <p>Für den Warenkorb nutzt die Seite den lokalen Speicher Ihres Browsers (localStorage): Erst wenn Sie ein Angebot hineinlegen, werden dort nur Name, Preis und Menge der gewählten Angebote gespeichert – keine persönlichen Daten –, diese Angaben verlassen Ihr Gerät nicht, der Eintrag wird gelöscht, sobald der Warenkorb leer ist, und Sie können ihn jederzeit über die Einstellungen Ihres Browsers entfernen (§ 25 Abs. 2 Nr. 2 TDDDG).</p>
    <h4>4. Kontaktformular und Warenkorb-Anfrage</h4>
    <p>Wenn Sie uns schreiben, verarbeiten wir Name, E-Mail, Ankunftsdatum und Ihre Nachricht, um Ihre Anfrage zu beantworten und ein Angebot zu erstellen (Art. 6 Abs. 1 lit. b DSGVO). Wir löschen die Daten, wenn die Anfrage erledigt ist, außer gesetzliche Aufbewahrungsfristen (z. B. für Rechnungen) verlangen eine längere Speicherung.</p>
    <h4>5. Persönliche Begleitung zu Behörden</h4>
@@ -196,18 +267,9 @@
  <div class="wrap"><span>Neustart Ελλάδα – Sprachhilfe &amp; Begleitung für die ersten drei Monate</span><span><a href="#impressum">Impressum</a> · <a href="#datenschutz">Datenschutz</a> · <a href="#agb">AGB &amp; Widerruf</a> · Übungs-Demo-Webseite</span></div>
 </footer>
 
-<button class="fab" id="fab" aria-label="Warenkorb öffnen">🛒 Warenkorb <b id="fabCount">0</b></button>
-<div class="toast" id="toast" role="status"><span id="toastText"></span><button id="toastBtn">Ansehen</button></div>
-<div class="drawer" id="drawer" aria-hidden="true">
- <div class="shade" id="shade"></div>
- <aside class="panel" role="dialog" aria-label="Warenkorb">
-  <header><h3 style="margin:0">Ihr Warenkorb</h3><button class="x" id="closeCart" aria-label="Schließen">×</button></header>
-  <div id="items"></div>
-  <div class="total"><span>Summe</span><span id="sum">0 €</span></div>
-  <p class="small" style="margin:0">Unverbindliche Anfrage – noch keine Bestellung. Sie erhalten zuerst ein Angebot per E-Mail.</p>
-  <button class="btn blue" id="checkout">Zur persönlichen Anfrage</button>
- </aside>
-</div>
+<a class="fab" id="fab" href="warenkorb.html"><span aria-hidden="true">🛒</span> Warenkorb <b class="cart-count">0</b><span class="sr-only"> Angebote</span></a>
+<!-- Statusmeldungen: steht schon beim Laden (leer) in der Seite, damit Screenreader spätere Meldungen ansagen -->
+<div class="toast" id="status" role="status" aria-live="polite"></div>
 
 </body>
 </html>

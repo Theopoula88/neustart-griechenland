@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Warenkorb – Neustart Griechenland</title>
+<meta name="description" content="Ihr Warenkorb im Demo-Shop von Neustart Griechenland.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<p class="demo-hinweis">Demo-Shop: keine echten Bestellungen</p>
+<header>
+ <div class="bar">
+  <a class="logo" href="index.html#start">Neustart <span>Ελλάδα</span></a>
+  <button class="menubtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="hauptmenu">Menü</button>
+  <nav id="hauptmenu" aria-label="Hauptmenü">
+   <a href="index.html#woerter">Erste Wörter</a><a href="index.html#behoerden">Behördengänge</a><a href="index.html#angebote">Angebote</a><a href="index.html#kontakt">Kontakt</a>
+  </nav>
+  <a class="cartbtn" href="warenkorb.html" aria-current="page">Warenkorb <b class="cart-count">0</b><span class="sr-only"> Angebote</span></a>
+ </div>
+ <div class="ticker" aria-label="Liveticker Auswanderung">
+  <div class="live"><i></i>LIVE</div>
+  <div class="track"><div class="run" id="run"></div></div>
+  <button class="tickstop" id="tickstop" aria-pressed="false">⏸ Anhalten</button>
+ </div>
+</header>
+
+<main class="band" id="inhalt">
+ <div class="wrap">
+  <nav class="crumbs" aria-label="Sie sind hier">
+   <ol><li><a href="index.html">Startseite</a></li><li aria-current="page">Warenkorb</li></ol>
+  </nav>
+
+  <h1 id="korbTitel" tabindex="-1">Ihr Warenkorb</h1>
+
+  <!-- Bestätigung nach "Demo-Anfrage absenden" (wird von app.js gefüllt) -->
+  <div class="korb-ok" id="korbBestaetigung" tabindex="-1" hidden></div>
+
+  <!-- Die Liste baut app.js aus dem lokalen Speicher des Browsers -->
+  <ul class="korb-liste" id="korbListe"></ul>
+
+  <div class="korb-leer" id="korbLeer" hidden>
+   <p>Ihr Warenkorb ist leer.</p>
+   <a class="btn blue" href="index.html#angebote">Zu den Angeboten</a>
+  </div>
+
+  <div id="korbAbschluss" hidden>
+   <p class="korb-summe"><span>Summe</span><span id="korbSumme">0,00 €</span></p>
+   <p class="korb-hinweis"><strong>inkl. MwSt., keine Versandkosten – persönliche Dienstleistung</strong></p>
+   <p class="korb-hinweis">Antwort innerhalb von 2 Werktagen, kostenlos absagen bis 48 Stunden vorher.</p>
+   <button class="btn blue" id="demoAnfrage" type="button">Demo-Anfrage absenden</button>
+   <p class="small">Demo-Shop: Es wird nichts bestellt und nichts verschickt. Der Knopf zeigt nur eine Bestätigung und leert den Warenkorb.</p>
+  </div>
+
+  <noscript><p>Für den Warenkorb wird JavaScript benötigt.</p></noscript>
+
+  <a class="zurueck" href="index.html#angebote">← Zurück zur Übersicht</a>
+ </div>
+</main>
+
+<footer class="band">
+ <div class="wrap"><span>Neustart Ελλάδα – Sprachhilfe &amp; Begleitung für die ersten drei Monate</span><span><a href="index.html#impressum">Impressum</a> · <a href="index.html#datenschutz">Datenschutz</a> · <a href="index.html#agb">AGB &amp; Widerruf</a> · Übungs-Demo-Webseite</span></div>
+</footer>
+
+<!-- Statusmeldungen: steht schon beim Laden (leer) in der Seite, damit Screenreader spätere Meldungen ansagen -->
+<div class="toast" id="status" role="status" aria-live="polite"></div>
+</body>
+</html>
