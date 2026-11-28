@@ -354,4 +354,118 @@ if(menuBtn&&menu){
  });
  matchMedia("(min-width:801px)").addEventListener("change",e=>{if(e.matches)setMenu(false)}); /* großer Bildschirm: zurücksetzen */
 }
+
+/* ===== Kopfhöhe merken (auf allen Seiten) =====
+   Der Kopf bleibt beim Scrollen oben stehen und ist je nach Bildschirm 1–3 Zeilen hoch.
+   Seine echte Höhe kommt in die CSS-Variable --kopf, damit Sprungziele
+   (z. B. #angebote) nicht unter dem Kopf verschwinden. */
+const kopf=$("header");
+if(kopf&&"ResizeObserver" in window){
+ new ResizeObserver(()=>document.documentElement.style.setProperty("--kopf",kopf.offsetHeight+"px")).observe(kopf);
+}
+
+/* ===== Vorlesen (auf allen Seiten) =====
+   Knopf "Vorlesen" liest den Inhalt der Seite vor – Absatz für Absatz.
+   Der Absatz, der gerade gelesen wird, ist gelb markiert (hilft beim Mitlesen).
+   - Nutzt die Sprachausgabe des Browsers (Web Speech API), kein fremder Server.
+   - Nur Stimmen, die auf dem Gerät installiert sind (localService). Online-Stimmen
+     würden den Text an einen Server schicken – das wollen wir nicht.
+   - Gibt es keine deutsche Stimme auf dem Gerät, bleibt der Knopf versteckt.
+   - Blinde Menschen nutzen ihren eigenen Screenreader; der Knopf ist eine
+     Zusatzhilfe, z. B. für Menschen mit Sehschwäche oder Leseschwäche. */
+const vorlesenBtn=$("#vorlesen");
+if(vorlesenBtn&&"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window){
+ const vorlesenText=vorlesenBtn.querySelector(".vorlesen-text");
+ /* Diese Teile werden NICHT vorgelesen: Knöpfe, Formularfelder, Grafiken, Brotkrumen … */
+ const AUSLASSEN="button,select,textarea,input,option,svg,script,style,noscript,[aria-hidden='true'],.crumbs,.skip,.toast";
+ /* Nächster "Block" um ein Stück Text herum – pro Block eine Markierung */
+ const BLOCK="h1,h2,h3,h4,p,li,dt,dd,summary,label,figcaption,td,th,div";
+ let stimmen={de:null,el:null};
+ const stimmenSuchen=()=>{
+  const lokal=speechSynthesis.getVoices().filter(v=>v.localService);
+  const finde=l=>lokal.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l))||null;
+  stimmen={de:finde("de"),el:finde("el")};
+  vorlesenBtn.hidden=!stimmen.de;
+ };
+ stimmenSuchen();
+ speechSynthesis.addEventListener("voiceschanged",stimmenSuchen); /* Stimmen laden oft erst später */
+
+ /* Text der Seite in kleine Stücke zerlegen: [{el, text, lang}] */
+ const stueckeSammeln=()=>{
+  const bereiche=$("main")?[$("main")]:[...$$("body > section")]; /* Startseite hat kein <main> */
+  const roh=[];
+  for(const bereich of bereiche){
+   const walker=document.createTreeWalker(bereich,NodeFilter.SHOW_TEXT);
+   while(walker.nextNode()){
+    const knoten=walker.currentNode,eltern=knoten.parentElement;
+    if(!knoten.textContent.trim()||eltern.closest(AUSLASSEN))continue;
+    if(!eltern.getClientRects().length||getComputedStyle(eltern).visibility==="hidden")continue; /* unsichtbar, z. B. zugeklappt */
+    const block=eltern.closest(BLOCK)||eltern;
+    const langEl=eltern.closest("[lang]");
+    const lang=((langEl&&langEl.lang)||"de").slice(0,2).toLowerCase();
+    const letztes=roh[roh.length-1];
+    if(letztes&&letztes.el===block&&letztes.lang===lang)letztes.text+=" "+knoten.textContent;
+    else roh.push({el:block,text:knoten.textContent,lang});
+   }
+  }
+  /* Aufräumen: Emojis und Pfeile weg, Leerzeichen glätten, lange Absätze in Sätze teilen
+     (sehr lange Sprachstücke brechen in manchen Browsern mittendrin ab) */
+  const liste=[];
+  for(const s of roh){
+   if(!stimmen[s.lang])continue; /* z. B. keine griechische Stimme -> die Umschrift daneben wird gelesen */
+   const text=s.text.replace(/\p{Extended_Pictographic}|[←→▶⏸⏹·•]/gu," ").replace(/\s+/g," ").trim();
+   if(!/[\p{L}\p{N}]/u.test(text))continue;
+   for(const satz of text.match(/[^.!?]+[.!?]*/g)||[text])if(satz.trim())liste.push({el:s.el,text:satz.trim(),lang:s.lang});
+  }
+  return liste;
+ };
+
+ let liste=[],pos=0,lauf=0; /* lauf: Nummer des aktuellen Vorlesens – alte Ereignisse werden ignoriert */
+ const markieren=el=>{
+  $$(".wird-vorgelesen").forEach(x=>x.classList.remove("wird-vorgelesen"));
+  if(!el)return;
+  el.classList.add("wird-vorgelesen");
+  const ruhig=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({block:"center",behavior:ruhig?"auto":"smooth"});
+ };
+ const knopfZeigen=aktiv=>{
+  vorlesenBtn.classList.toggle("aktiv",aktiv);
+  vorlesenBtn.firstElementChild.textContent=aktiv?"⏹":"🔊";
+  vorlesenText.textContent=aktiv?"Stopp":"Vorlesen";
+ };
+ const stoppen=(abbrechen=true)=>{
+  lauf++;
+  if(abbrechen)speechSynthesis.cancel();
+  markieren(null);knopfZeigen(false);
+ };
+ const naechstes=id=>{
+  if(id!==lauf)return;
+  if(pos>=liste.length){stoppen();return}
+  const s=liste[pos++];
+  const u=new SpeechSynthesisUtterance(s.text);
+  u.voice=stimmen[s.lang];u.lang=u.voice.lang;u.rate=s.lang==="el"?.8:.95;
+  u.onend=()=>naechstes(id);
+  u.onerror=e=>{
+   if(id!==lauf)return;
+   /* Eine andere Sprachausgabe (z. B. "▶ Anhören") hat uns unterbrochen -> Vorlesen beenden */
+   if(e.error==="interrupted"||e.error==="canceled")stoppen(false);else naechstes(id);
+  };
+  markieren(s.el);
+  speechSynthesis.speak(u);
+ };
+ vorlesenBtn.addEventListener("click",()=>{
+  if(vorlesenBtn.classList.contains("aktiv")){stoppen();return}
+  speechSynthesis.cancel();
+  liste=stueckeSammeln();pos=0;
+  if(!liste.length)return;
+  const id=++lauf;
+  knopfZeigen(true);
+  naechstes(id);
+ });
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&vorlesenBtn.classList.contains("aktiv"))stoppen()}); /* Escape = Stopp */
+ /* "▶ Anhören" bei den griechischen Wörtern: zuerst Vorlesen stoppen, damit nicht zwei Stimmen
+    gleichzeitig sprechen. "true" = dieser Teil läuft VOR dem Anhören-Code. */
+ document.addEventListener("click",e=>{if(e.target.closest(".say")&&vorlesenBtn.classList.contains("aktiv"))stoppen()},true);
+ window.addEventListener("pagehide",()=>speechSynthesis.cancel()); /* Seite verlassen = Ruhe */
+}
 }

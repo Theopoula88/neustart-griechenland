@@ -33,7 +33,7 @@
  --yellow:#ffd23f;--yellow2:#f5c518;--green:#22a04b;--line:light-dark(#d5e3f2,#24406a);--card:light-dark(#fff,#0f2645)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:120px}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--kopf,120px) + 16px)} /* --kopf = echte Kopfhöhe, setzt app.js */
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Commissioner","Segoe UI",Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0 0 .4em;overflow-wrap:break-word}
 h1{font-size:clamp(32px,5vw,52px);font-weight:800}
@@ -60,6 +60,14 @@ header{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff}
 .cartbtn{background:var(--yellow);color:#0b2340;border:0;border-radius:999px;padding:10px 16px;font-weight:700;min-height:44px;white-space:nowrap;
  text-decoration:none;display:inline-flex;align-items:center}
 .cartbtn[aria-current=page]{box-shadow:0 0 0 3px #fff}
+/* Vorlese-Knopf: erscheint erst, wenn eine deutsche Stimme auf dem Gerät gefunden wurde */
+.vorlesen{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;background:transparent;color:#fff;
+ border:2px solid #ffffffb3;border-radius:999px;font-weight:700;white-space:nowrap}
+.vorlesen:hover{background:#ffffff1f}
+.vorlesen.aktiv{background:#fff;color:var(--blue);border-color:#fff}
+.vorlesen[hidden]{display:none}
+/* Der Absatz, der gerade vorgelesen wird */
+.wird-vorgelesen{background:#ffd23f55;outline:3px solid var(--yellow2);outline-offset:3px;border-radius:4px}
 .cartbtn b{background:#0b2340;color:#fff;border-radius:999px;padding:1px 8px;margin-left:6px}
 
 /* Liveticker */
@@ -250,7 +258,8 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 @media(max-width:480px){
  .bar{row-gap:8px}
  .menubtn{order:5}
- html{scroll-padding-top:180px}
+ .vorlesen{order:6}
+ html{scroll-padding-top:calc(var(--kopf,180px) + 16px)}
  .rad-cta .btn{width:100%;justify-content:center}
 }
 @media(max-width:600px){
@@ -258,5 +267,20 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
  .word .de{grid-column:1;padding:10px 16px 0}
  .word .gr{grid-column:1;text-align:left;border:0;padding:2px 16px 10px}
  .word .say{grid-column:2;grid-row:1/3;min-width:84px;padding:0 12px}
+}
+/* Mittlere Breite (z. B. Tablet quer): Vorlese-Knopf nur mit Symbol, damit der Kopf einzeilig bleibt.
+   Das Wort "Vorlesen" bleibt für Screenreader erhalten (nur unsichtbar). */
+@media(min-width:801px) and (max-width:1100px){
+ .vorlesen{padding:0 12px}
+ .vorlesen-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ #hauptmenu a{padding:10px 7px}
+ .bar{column-gap:10px}
+}
+/* Sehr kleine Handys (unter 375 px): alles etwas kompakter, damit Logo und Warenkorb in eine Zeile passen */
+@media(max-width:374px){
+ .bar{column-gap:8px;padding-left:12px;padding-right:12px}
+ .logo{font-size:17px}
+ .cartbtn{padding:8px 12px}
+ .menubtn,.vorlesen{padding:0 14px}
 }
 @media(prefers-reduced-motion:reduce){.run{animation:none;padding-left:0;white-space:normal;flex-wrap:wrap}.rad #scheibe{transition-duration:.6s}.live i{animation:none}}

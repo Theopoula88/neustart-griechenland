@@ -58,6 +58,8 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 
 ## Barrierefreiheit
 - Bewegung muss anhaltbar sein (z. B. Liveticker mit Anhalten-Knopf).
+- Vorlese-Knopf (`#vorlesen`, im Kopf aller Seiten neben „Warenkorb“): nutzt `speechSynthesis` des Browsers, NUR Stimmen mit `localService` (keine Online-Stimmen, kein fremder Server). Ohne deutsche Stimme bleibt der Knopf `hidden`. Vorgelesen wird nur der Inhalt (`<main>` bzw. auf der Startseite die `<section>`s), ohne Knöpfe, Formularfelder und Brotkrumen. Escape stoppt. Kein Vorlesen beim Darüberfahren mit der Maus.
+- Blinde Menschen nutzen ihren eigenen Screenreader: saubere Überschriften, Alternativtexte und beschriftete Knöpfe bleiben das Wichtigste.
 - Tippflächen mindestens 44 px groß.
 - Gut lesbare Schrift, sichtbarer Fokus.
 
