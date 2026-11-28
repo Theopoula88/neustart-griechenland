@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Impressum – Neustart Griechenland</title>
+<meta name="description" content="Impressum von Neustart Griechenland – Sprachhilfe und Begleitung für Auswanderer.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<p class="demo-hinweis">Demo-Shop: keine echten Bestellungen</p>
+<header>
+ <div class="bar">
+  <a class="logo" href="index.html#start">Neustart <span>Ελλάδα</span></a>
+  <button class="menubtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="hauptmenu">Menü</button>
+  <nav id="hauptmenu" aria-label="Hauptmenü">
+   <a href="index.html#woerter">Erste Wörter</a><a href="index.html#behoerden">Behördengänge</a><a href="index.html#angebote">Angebote</a><a href="index.html#kontakt">Kontakt</a>
+  </nav>
+  <a class="cartbtn" href="warenkorb.html">Warenkorb <b class="cart-count">0</b><span class="sr-only"> Angebote</span></a>
+ </div>
+ <div class="ticker" aria-label="Liveticker Auswanderung">
+  <div class="live"><i></i>LIVE</div>
+  <div class="track"><div class="run" id="run"></div></div>
+  <button class="tickstop" id="tickstop" aria-pressed="false">⏸ Anhalten</button>
+ </div>
+</header>
+
+<main class="band rechtsseite" id="inhalt">
+ <div class="wrap">
+  <nav class="crumbs" aria-label="Sie sind hier">
+   <ol><li><a href="index.html">Startseite</a></li><li aria-current="page">Impressum</li></ol>
+  </nav>
+
+  <h1>Impressum</h1>
+  <p class="muster">Diese Seite enthält Platzhalter. Vor der Veröffentlichung alle gelb markierten Stellen mit echten Angaben ausfüllen und die Rechtstexte prüfen lassen.</p>
+
+  <h2>Angaben gemäß § 5 DDG</h2>
+  <p>Teas creative Team<br>
+   <mark class="platzhalter">AUSFÜLLEN: Vor- und Nachname der Inhaberin</mark><br>
+   <mark class="platzhalter">AUSFÜLLEN: Rechtsform (z. B. Einzelunternehmen)</mark><br>
+   Angebot: Neustart Ελλάδα – Sprachhilfe &amp; Begleitung<br>
+   <mark class="platzhalter">AUSFÜLLEN: Straße und Hausnummer</mark><br>
+   <mark class="platzhalter">AUSFÜLLEN: PLZ und Ort</mark><br>
+   <mark class="platzhalter">AUSFÜLLEN: Land</mark></p>
+
+  <h2>Kontakt</h2>
+  <p>Telefon: <mark class="platzhalter">AUSFÜLLEN: Telefonnummer</mark><br>
+   E-Mail: <mark class="platzhalter">AUSFÜLLEN: E-Mail-Adresse</mark></p>
+
+  <h2>Umsatzsteuer</h2>
+  <p><mark class="platzhalter">AUSFÜLLEN: USt-IdNr. ODER Satz „Kleinunternehmerin gemäß § 19 UStG, daher keine Umsatzsteuer“</mark><br>
+   <span class="small">(Bei der Kleinunternehmerregelung nach § 19 UStG wird keine Umsatzsteuer ausgewiesen; dann auf allen Seiten den Preis-Hinweis „inkl. MwSt.“ anpassen.)</span></p>
+
+  <h2>Verantwortlich für den Inhalt</h2>
+  <p><mark class="platzhalter">AUSFÜLLEN: Name und Anschrift</mark></p>
+
+  <h2>Verbraucherstreitbeilegung</h2>
+  <p>Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+
+  <p>Siehe auch: <a href="datenschutz.html">Datenschutzerklärung</a> · <a href="index.html#agb">AGB &amp; Widerruf</a></p>
+
+  <a class="zurueck" href="index.html">← Zurück zur Übersicht</a>
+ </div>
+</main>
+
+<footer class="band">
+ <div class="wrap"><span>Neustart Ελλάδα – Sprachhilfe &amp; Begleitung für die ersten drei Monate</span><span><a href="impressum.html" aria-current="page">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="index.html#agb">AGB &amp; Widerruf</a> · Übungs-Demo-Webseite</span></div>
+</footer>
+
+<a class="fab" id="fab" href="warenkorb.html"><span aria-hidden="true">🛒</span> Warenkorb <b class="cart-count">0</b><span class="sr-only"> Angebote</span></a>
+<!-- Statusmeldungen: steht schon beim Laden (leer) in der Seite, damit Screenreader spätere Meldungen ansagen -->
+<div class="toast" id="status" role="status" aria-live="polite"></div>
+</body>
+</html>

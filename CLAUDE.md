@@ -11,10 +11,16 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - API-Schlüssel, Passwörter und Zugangsdaten nie in den Code, sondern in eine `.env`-Datei, die in `.gitignore` steht.
 - Keine Inhalte von fremden Servern laden: Schriften, Skripte und Bilder liegen im Projekt (kein Google Fonts, kein CDN).
 
+## Rechtstexte und Platzhalter
+- In `impressum.html` und `datenschutz.html` stehen Platzhalter mit „AUSFÜLLEN:“ (`<mark class="platzhalter">AUSFÜLLEN: …</mark>`, gelb hinterlegt). Diese trägt die Inhaberin selbst aus. Claude trägt dort niemals echte persönliche Daten ein.
+- Vor einer Veröffentlichung (GitHub Pages) prüfen, ob noch „AUSFÜLLEN:“ im Projekt vorkommt, und die Inhaberin warnen.
+- Im Impressum steht „Teas creative Team“ als Anbieter; „Neustart Ελλάδα“ ist der Name des Angebots.
+
 ## Struktur
 - Alle `.html`-Seiten: nur HTML, kein `<style>`, kein Inline-`<script>`
 - `index.html`: Startseite (Angebotskarten stehen fest im HTML)
 - `warenkorb.html`: Warenkorb-Seite
+- `impressum.html`, `datenschutz.html`: Rechtstexte als eigene Seiten (Fußzeilen verlinken dorthin); „AGB & Widerruf“ steht weiter in `index.html#agb`
 - `produkte/`: eine Seite pro Angebot
 - `bilder/`: selbst gezeichnete SVG-Illustrationen (keine Fotos echter Personen)
 - `css/style.css`: das komplette Design
@@ -25,7 +31,8 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 
 ## Mehrere Seiten
 - Produktseiten liegen in `produkte/`. Dateinamen klein, mit Bindestrich, ohne Umlaute (z. B. `begleitung-steuernummer-afm.html`).
-- Kopf, Menü (auch Handy-Menü), Liveticker, Demo-Hinweis und Fuß auf ALLEN Seiten gleich ändern (`index.html`, `warenkorb.html`, alle Seiten in `produkte/`).
+- Kopf, Menü (auch Handy-Menü), Liveticker, Demo-Hinweis und Fuß auf ALLEN Seiten gleich ändern (`index.html`, `warenkorb.html`, `impressum.html`, `datenschutz.html`, alle Seiten in `produkte/`).
+- Jede Seite muss auf Handy (ab 320 px), Tablet und Desktop ohne waagerechtes Scrollen und ohne abgeschnittene Inhalte funktionieren. Nach Änderungen in schmaler Breite prüfen.
 - Pfade aus Unterordnern mit `../` (z. B. `../css/style.css`, `../index.html#kontakt`).
 - `app.js` prüft vor jedem Teil, ob sein Element auf der Seite existiert (z. B. `if ($("#words")) { … }`). Auf keiner Seite darf ein JavaScript-Fehler entstehen.
 - Jede Seite hat einen eigenen `<title>`, `lang="de"`, Bilder mit Alternativtext und einen Weg zurück (Brotkrumen + „← Zurück zur Übersicht“).
