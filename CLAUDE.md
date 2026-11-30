@@ -22,7 +22,9 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - `warenkorb.html`: Warenkorb-Seite
 - `impressum.html`, `datenschutz.html`: Rechtstexte als eigene Seiten (Fußzeilen verlinken dorthin); „AGB & Widerruf“ steht weiter in `index.html#agb`
 - `produkte/`: eine Seite pro Angebot
-- `bilder/`: selbst gezeichnete SVG-Illustrationen (keine Fotos echter Personen)
+- `bilder/`: selbst gezeichnete SVG-Illustrationen (keine Fotos echter Personen), dazu `kompass.svg` (selbst gezeichnet, Nadel zeigt nach Südosten auf „Ελλάδα“)
+- Fotos nur mit klarer Lizenz (z. B. Pexels), ohne erkennbare Personen, verkleinert als `-1600.jpg` und `-800.jpg` mit `srcset`; Quelle in `<figcaption>` nennen. Originale (mehrere MB) nicht ins Projekt legen.
+- Startseite oben rechts: Foto `thessaloniki-*.jpg` statt der früheren Postkarte, der Kompass liegt VOR der unteren rechten Fotoecke (`.kompass-schatten`, z-index 2), voll deckend, und muss gut sichtbar bleiben. Bildunterschrift deshalb unten links.
 - `css/style.css`: das komplette Design
 - `js/app.js`: das komplette JavaScript (eingebunden mit `defer`)
 - `fonts/`: Schrift „Commissioner“ als `.woff2` (Lizenz in `fonts/OFL.txt`)
@@ -58,7 +60,10 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 
 ## Barrierefreiheit
 - Bewegung muss anhaltbar sein (z. B. Liveticker mit Anhalten-Knopf).
-- Vorlese-Knopf (`#vorlesen`, im Kopf aller Seiten neben „Warenkorb“): nutzt `speechSynthesis` des Browsers, NUR Stimmen mit `localService` (keine Online-Stimmen, kein fremder Server). Ohne deutsche Stimme bleibt der Knopf `hidden`. Vorgelesen wird nur der Inhalt (`<main>` bzw. auf der Startseite die `<section>`s), ohne Knöpfe, Formularfelder und Brotkrumen. Escape stoppt. Kein Vorlesen beim Darüberfahren mit der Maus.
+- Vorlese-Knopf (`#vorlesen`, im Kopf aller Seiten neben „Warenkorb“): nutzt `speechSynthesis` des Browsers, NUR Stimmen mit `localService` (keine Online-Stimmen, kein fremder Server). Ohne deutsche Stimme bleibt der Knopf `hidden`. Vorgelesen wird nur der Inhalt (`<main>` bzw. auf der Startseite die `<section>`s), ohne Knöpfe, Knopf-Links (`a.btn`), Formularfelder und Brotkrumen. Escape stoppt. Kein Vorlesen beim Darüberfahren mit der Maus.
+- Vorlesen folgt der Person: Start = nur der Bereich, der gerade zu sehen ist. Während es eingeschaltet ist: Antippen eines Textfelds (Wortkarte, Schritt, Absatz …) liest genau dieses Feld; Klick auf Thema/Filter (`.tab`), Aufklapp-Feld (`summary`) oder Seiten-Link (`#…`) nennt das Angeklickte und liest ab dort. Am Ende bleibt es eingeschaltet und wartet, bis „Stopp“ gedrückt wird.
+- Mit griechischer Stimme wird die Umschrift (`.gr small`) nicht zusätzlich vorgelesen.
+- Inhalt: Die Wörter lernen die Kunden selbst (Sprachkarten zum Anhören). Wir begleiten persönlich zu Behörden – keine Formulierungen wie „wir üben die Wörter mit Ihnen“.
 - Blinde Menschen nutzen ihren eigenen Screenreader: saubere Überschriften, Alternativtexte und beschriftete Knöpfe bleiben das Wichtigste.
 - Tippflächen mindestens 44 px groß.
 - Gut lesbare Schrift, sichtbarer Fokus.

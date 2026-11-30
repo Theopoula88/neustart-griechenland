@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 440" width="400" height="440" role="img" aria-labelledby="t">
+ <title id="t">Alter Kompass aus Holz und Gold, die Nadel zeigt nach Südosten auf „Ελλάδα“ (Griechenland)</title>
+ <!-- Selbst gezeichnet für Neustart Ελλάδα – keine fremden Bildrechte -->
+ <defs>
+  <radialGradient id="holz" cx="42%" cy="38%" r="70%">
+   <stop offset="0" stop-color="#a56a36"/><stop offset=".55" stop-color="#6f3f1c"/><stop offset="1" stop-color="#341a09"/>
+  </radialGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+   <stop offset="0" stop-color="#fff3bf"/><stop offset=".25" stop-color="#d9b245"/><stop offset=".5" stop-color="#8a6417"/>
+   <stop offset=".72" stop-color="#f3d77a"/><stop offset="1" stop-color="#7a5612"/>
+  </linearGradient>
+  <linearGradient id="goldHell" x1="0" y1="0" x2="1" y2="0">
+   <stop offset="0" stop-color="#f7e08c"/><stop offset="1" stop-color="#c79a2b"/>
+  </linearGradient>
+  <radialGradient id="papier" cx="45%" cy="40%" r="65%">
+   <stop offset="0" stop-color="#fdf6e1"/><stop offset=".8" stop-color="#efdfb2"/><stop offset="1" stop-color="#d9c08a"/>
+  </radialGradient>
+  <linearGradient id="nadel" x1="0" y1="0" x2="1" y2="0">
+   <stop offset="0" stop-color="#0d5eaf"/><stop offset=".5" stop-color="#0d5eaf"/><stop offset=".5" stop-color="#083a6e"/><stop offset="1" stop-color="#083a6e"/>
+  </linearGradient>
+  <radialGradient id="glas" cx="35%" cy="25%" r="60%">
+   <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="maserung" x="0" y="0" width="100%" height="100%">
+   <feTurbulence type="fractalNoise" baseFrequency="0.004 0.11" numOctaves="4" seed="11"/>
+   <feColorMatrix values="0 0 0 0 .18  0 0 0 0 .08  0 0 0 0 .02  0 0 0 -3.2 1.9"/>
+   <feComposite in2="SourceGraphic" operator="in"/>
+  </filter>
+  <filter id="schatten" x="-20%" y="-20%" width="140%" height="140%">
+   <feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#1a0d04" flood-opacity=".45"/>
+  </filter>
+  <g id="spitze"><polygon points="0,-86 -13,-13 0,0" fill="#5b3a12"/><polygon points="0,-86 13,-13 0,0" fill="url(#goldHell)"/></g>
+  <g id="spitzeKlein"><polygon points="0,-58 -9,-9 0,0" fill="#8a6a3a"/><polygon points="0,-58 9,-9 0,0" fill="#d8bf86"/></g>
+ </defs>
+
+ <!-- Aufhänger -->
+ <circle cx="200" cy="34" r="19" fill="none" stroke="url(#gold)" stroke-width="7"/>
+ <rect x="184" y="50" width="32" height="18" rx="5" fill="url(#gold)" stroke="#6b4a10" stroke-width="1.5"/>
+
+ <g transform="translate(200 250)">
+  <!-- Holzgehäuse mit Maserung -->
+  <circle r="182" fill="url(#holz)" filter="url(#schatten)"/>
+  <circle r="182" fill="#000" filter="url(#maserung)" opacity=".9"/>
+  <circle r="180" fill="none" stroke="url(#gold)" stroke-width="4"/>
+  <circle r="170" fill="none" stroke="#2a1405" stroke-opacity=".35" stroke-width="2"/>
+
+  <!-- Goldener Ring und Zifferblatt -->
+  <circle r="152" fill="none" stroke="url(#gold)" stroke-width="13"/>
+  <circle r="145" fill="url(#papier)"/>
+  <circle r="141" fill="none" stroke="#8a6417" stroke-width="1"/>
+  <circle r="121" fill="none" stroke="#8a6417" stroke-width=".8"/>
+
+  <!-- Gradstriche -->
+  <g stroke="#4a2c10" stroke-linecap="round">
+   <line y1="-140" y2="-124" stroke-width="2.2" transform="rotate(0)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(5)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(10)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(15)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(20)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(25)"/>
+   <line y1="-140" y2="-124" stroke-width="2.2" transform="rotate(30)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(35)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(40)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(45)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(50)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(55)"/>
+   <line y1="-140" y2="-124" stroke-width="2.2" transform="rotate(60)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(65)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(70)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(75)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(80)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(85)"/>
+   <line y1="-140" y2="-124" stroke-width="2.2" transform="rotate(90)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(95)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(100)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(105)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(110)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(115)"/>
+   <line y1="-140" y2="-124" stroke-width="2.2" transform="rotate(120)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(125)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(130)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(135)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(140)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(145)"/>
+   <line y1="-140" y2="-124" stroke-width="2.2" transform="rotate(150)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(155)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(160)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(165)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(170)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(175)"/>
+   <line y1="-140" y2="-124" stroke-width="2.2" transform="rotate(180)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(185)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(190)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(195)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(200)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(205)"/>
+   <line y1="-140" y2="-124" stroke-width="2.2" transform="rotate(210)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(215)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(220)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(225)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(230)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(235)"/>
+   <line y1="-140" y2="-124" stroke-width="2.2" transform="rotate(240)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(245)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(250)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(255)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(260)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(265)"/>
+   <line y1="-140" y2="-124" stroke-width="2.2" transform="rotate(270)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(275)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(280)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(285)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(290)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(295)"/>
+   <line y1="-140" y2="-124" stroke-width="2.2" transform="rotate(300)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(305)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(310)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(315)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(320)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(325)"/>
+   <line y1="-140" y2="-124" stroke-width="2.2" transform="rotate(330)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(335)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(340)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(345)"/>
+   <line y1="-140" y2="-130" stroke-width="1.4" transform="rotate(350)"/>
+   <line y1="-140" y2="-134" stroke-width="1" transform="rotate(355)"/>
+  </g>
+
+  <!-- Windrose -->
+  <circle r="66" fill="none" stroke="#8a6417" stroke-width=".8" stroke-dasharray="2 3"/>
+  <use href="#spitzeKlein" transform="rotate(45)"/><use href="#spitzeKlein" transform="rotate(135)"/>
+  <use href="#spitzeKlein" transform="rotate(225)"/><use href="#spitzeKlein" transform="rotate(315)"/>
+  <use href="#spitze"/><use href="#spitze" transform="rotate(90)"/>
+  <use href="#spitze" transform="rotate(180)"/><use href="#spitze" transform="rotate(270)"/>
+
+  <!-- Himmelsrichtungen -->
+  <g font-family="Georgia,'Times New Roman',serif" font-weight="bold" font-size="21" fill="#4a2c10" text-anchor="middle">
+   <text y="-101" fill="#0d5eaf">N</text><text x="108" y="7">O</text><text y="115">S</text><text x="-108" y="7">W</text>
+  </g>
+  <!-- Ziel: Griechenland -->
+  <text transform="rotate(-45) translate(0 112)" font-family="Georgia,'Times New Roman',serif" font-style="italic" font-size="15"
+        fill="#0d5eaf" text-anchor="middle" letter-spacing=".5">Ελλάδα</text>
+  <path d="M0,-136 l5,8 h-10 z" fill="#0d5eaf" transform="rotate(135)"/>
+
+  <!-- Nadel zeigt nach Südosten -->
+  <g transform="rotate(135)" filter="url(#schatten)">
+   <polygon points="0,-100 9,0 -9,0" fill="url(#nadel)" stroke="url(#gold)" stroke-width="1.6" stroke-linejoin="round"/>
+   <polygon points="0,36 8,0 -8,0" fill="url(#goldHell)" stroke="#8a6417" stroke-width=".8"/>
+  </g>
+  <circle r="11" fill="url(#gold)" stroke="#6b4a10" stroke-width="1.2"/>
+  <circle r="4" fill="#fff3bf"/>
+
+  <!-- Glas-Spiegelung -->
+  <circle r="145" fill="url(#glas)"/>
+ </g>
+</svg>

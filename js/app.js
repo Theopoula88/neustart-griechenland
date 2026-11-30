@@ -365,7 +365,10 @@ if(kopf&&"ResizeObserver" in window){
 }
 
 /* ===== Vorlesen (auf allen Seiten) =====
-   Knopf "Vorlesen" liest den Inhalt der Seite vor – Absatz für Absatz.
+   Knopf "Vorlesen" liest den BEREICH vor, den man gerade sieht (z. B. "Die ersten Wörter"),
+   Absatz für Absatz, und hört am Ende des Bereichs auf.
+   Klickt man beim Vorlesen auf ein Thema, einen Filter, ein Aufklapp-Feld oder einen Link
+   auf der Seite, springt die Stimme mit: sie nennt kurz das Angeklickte und liest ab dort.
    Der Absatz, der gerade gelesen wird, ist gelb markiert (hilft beim Mitlesen).
    - Nutzt die Sprachausgabe des Browsers (Web Speech API), kein fremder Server.
    - Nur Stimmen, die auf dem Gerät installiert sind (localService). Online-Stimmen
@@ -377,7 +380,7 @@ const vorlesenBtn=$("#vorlesen");
 if(vorlesenBtn&&"speechSynthesis" in window&&"SpeechSynthesisUtterance" in window){
  const vorlesenText=vorlesenBtn.querySelector(".vorlesen-text");
  /* Diese Teile werden NICHT vorgelesen: Knöpfe, Formularfelder, Grafiken, Brotkrumen … */
- const AUSLASSEN="button,select,textarea,input,option,svg,script,style,noscript,[aria-hidden='true'],.crumbs,.skip,.toast";
+ const AUSLASSEN="button,select,textarea,input,option,svg,script,style,noscript,[aria-hidden='true'],.crumbs,.skip,.toast,a.btn";
  /* Nächster "Block" um ein Stück Text herum – pro Block eine Markierung */
  const BLOCK="h1,h2,h3,h4,p,li,dt,dd,summary,label,figcaption,td,th,div";
  let stimmen={de:null,el:null};
@@ -390,15 +393,28 @@ if(vorlesenBtn&&"speechSynthesis" in window&&"SpeechSynthesisUtterance" in windo
  stimmenSuchen();
  speechSynthesis.addEventListener("voiceschanged",stimmenSuchen); /* Stimmen laden oft erst später */
 
- /* Text der Seite in kleine Stücke zerlegen: [{el, text, lang}] */
- const stueckeSammeln=()=>{
-  const bereiche=$("main")?[$("main")]:[...$$("body > section")]; /* Startseite hat kein <main> */
+ /* Bereiche: auf Unterseiten das <main>, auf der Startseite (ohne <main>) jede <section> */
+ const BEREICH="main, body > section";
+ const bereichVon=el=>el&&el.closest(BEREICH);
+ /* Bereich, den man gerade sieht: der, der eine Linie bei 35 % der Fensterhöhe kreuzt
+    (knapp unter der festen Kopfzeile) */
+ const sichtbarerBereich=()=>{
+  const linie=innerHeight*.35,alle=[...$$(BEREICH)];
+  return alle.find(b=>{const r=b.getBoundingClientRect();return r.top<=linie&&r.bottom>linie})||alle[0];
+ };
+
+ /* Text eines Bereichs in kleine Stücke zerlegen: [{el, text, lang}]
+    ab: nur Text, der im Dokument NACH diesem Element steht (oder darin) */
+ const stueckeSammeln=(bereich,ab)=>{
+  /* Mit griechischer Stimme wird die Umschrift (z. B. "Kaliméra") übersprungen – sonst doppelt */
+  const auslassen=AUSLASSEN+(stimmen.el?",.gr small":"");
   const roh=[];
-  for(const bereich of bereiche){
+  {
    const walker=document.createTreeWalker(bereich,NodeFilter.SHOW_TEXT);
    while(walker.nextNode()){
     const knoten=walker.currentNode,eltern=knoten.parentElement;
-    if(!knoten.textContent.trim()||eltern.closest(AUSLASSEN))continue;
+    if(!knoten.textContent.trim()||eltern.closest(auslassen))continue;
+    if(ab&&!(ab.compareDocumentPosition(knoten)&Node.DOCUMENT_POSITION_FOLLOWING))continue;
     if(!eltern.getClientRects().length||getComputedStyle(eltern).visibility==="hidden")continue; /* unsichtbar, z. B. zugeklappt */
     const block=eltern.closest(BLOCK)||eltern;
     const langEl=eltern.closest("[lang]");
@@ -440,7 +456,8 @@ if(vorlesenBtn&&"speechSynthesis" in window&&"SpeechSynthesisUtterance" in windo
  };
  const naechstes=id=>{
   if(id!==lauf)return;
-  if(pos>=liste.length){stoppen();return}
+  /* Ende erreicht: Vorlesen bleibt eingeschaltet und wartet auf das nächste Antippen */
+  if(pos>=liste.length){markieren(null);return}
   const s=liste[pos++];
   const u=new SpeechSynthesisUtterance(s.text);
   u.voice=stimmen[s.lang];u.lang=u.voice.lang;u.rate=s.lang==="el"?.8:.95;
@@ -453,14 +470,52 @@ if(vorlesenBtn&&"speechSynthesis" in window&&"SpeechSynthesisUtterance" in windo
   markieren(s.el);
   speechSynthesis.speak(u);
  };
- vorlesenBtn.addEventListener("click",()=>{
-  if(vorlesenBtn.classList.contains("aktiv")){stoppen();return}
+ /* Vorlesen (neu) starten: bereich = was gelesen wird, ab = Startpunkt darin,
+    ansage = kurzer Satz vorneweg (z. B. der Name des angeklickten Themas) */
+ const starten=(bereich,ab,ansage)=>{
+  if(!bereich)return;
   speechSynthesis.cancel();
-  liste=stueckeSammeln();pos=0;
-  if(!liste.length)return;
+  liste=stueckeSammeln(bereich,ab);pos=0;
+  if(ansage)liste.unshift({el:ab,text:ansage,lang:"de"});
+  if(!liste.length){stoppen();return}
   const id=++lauf;
   knopfZeigen(true);
   naechstes(id);
+ };
+ const laeuft=()=>vorlesenBtn.classList.contains("aktiv");
+ vorlesenBtn.addEventListener("click",()=>{
+  if(laeuft()){stoppen();return}
+  starten(sichtbarerBereich());
+ });
+
+ /* Mitspringen: Klick auf Thema/Filter (.tab), Aufklapp-Feld (summary) oder Link auf der Seite (#…).
+    Kurz warten, bis die Seite den neuen Inhalt angezeigt hat, dann ab dort vorlesen. */
+ /* Ein "Feld" = das kleinste sinnvolle Stück, das man antippen kann */
+ const FELD=".word,.step,article,figcaption,li,p,h1,h2,h3,h4,dt,dd,td,th,blockquote,.radtext";
+ document.addEventListener("click",e=>{
+  if(!laeuft()||e.target.closest("#vorlesen,.say"))return;
+  const ziel=e.target.closest(".tab,[role='tab'],summary,a[href^='#']");
+  if(!ziel){
+   /* Antippen eines Textfelds: nur dieses Feld vorlesen (Knöpfe, Links, Formulare ausgenommen) */
+   if(e.target.closest("a,button,input,select,textarea,label,.rad"))return;
+   const feld=e.target.closest(FELD);
+   if(feld&&bereichVon(feld))starten(feld);
+   return;
+  }
+  setTimeout(()=>{
+   if(!laeuft())return;
+   if(ziel.tagName==="A"){
+    const id=decodeURIComponent(ziel.getAttribute("href").slice(1));
+    const z=id&&document.getElementById(id);
+    if(!z)return;
+    const b=bereichVon(z)||z;
+    starten(b,z===b?null:z);             /* Abschnitt: von vorn; Teil davon (z. B. AGB): ab dort */
+   }else if(ziel.tagName==="SUMMARY"){
+    starten(bereichVon(ziel),ziel);       /* Überschrift des Aufklapp-Felds + Inhalt */
+   }else{
+    starten(bereichVon(ziel),ziel,ziel.textContent.trim()+".");  /* Thema/Filter nennen, dann neuen Inhalt */
+   }
+  },120);
  });
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&vorlesenBtn.classList.contains("aktiv"))stoppen()}); /* Escape = Stopp */
  /* "▶ Anhören" bei den griechischen Wörtern: zuerst Vorlesen stoppen, damit nicht zwei Stimmen
