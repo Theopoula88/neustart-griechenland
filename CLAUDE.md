@@ -28,7 +28,7 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - `css/style.css`: das komplette Design
 - `js/app.js`: das komplette JavaScript (eingebunden mit `defer`)
 - `fonts/`: Schrift „Commissioner“ als `.woff2` (Lizenz in `fonts/OFL.txt`)
-- `audio/`: Aussprache-Tondateien als `.mp3`
+- `audio/`: Aussprache-Tondateien als `.m4a` – eigene Aufnahmen der Inhaberin (Windows-Sprachrekorder), ein Wort pro Datei, Dateiname = Umschrift (z. B. `kalimera.m4a`)
 - `favicon.ico`, `favicon-32.png`, `favicon-48.png`, `favicon-512.png`, `apple-touch-icon.png`: Favicons (Bilddateien nicht verändern)
 
 ## Mehrere Seiten
@@ -65,7 +65,8 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - Mit griechischer Stimme wird die Umschrift (`.gr small`) nicht zusätzlich vorgelesen.
 - Inhalt: Die Wörter lernen die Kunden selbst (Sprachkarten zum Anhören). Wir begleiten persönlich zu Behörden – keine Formulierungen wie „wir üben die Wörter mit Ihnen“.
 - Blinde Menschen nutzen ihren eigenen Screenreader: saubere Überschriften, Alternativtexte und beschriftete Knöpfe bleiben das Wichtigste.
-- Tippflächen mindestens 44 px groß.
+- Tippflächen mindestens 44 px groß (auch Logo, „Anhalten“, Fußzeilen-Links). Ausnahme: Links mitten im Satz.
+- Kontrast (WCAG AA): normaler Text mindestens 4,5 : 1, große Schrift (ab 19 px fett bzw. 24 px) mindestens 3 : 1 – im hellen UND dunklen Modus prüfen. Weiß auf Grün `#22a04b` nur bei großer fetter Schrift (Anhören-Knopf 19 px fett). Grüne Schrift auf hellem Grund: `--green-text`.
 - Gut lesbare Schrift, sichtbarer Fokus.
 
 ## Feste Regel

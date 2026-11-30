@@ -30,7 +30,7 @@
 :root{color-scheme:light dark;
  --bg:light-dark(#ffffff,#0a1d36);--soft:light-dark(#eaf3fc,#10284a);--ink:light-dark(#0b2340,#eef5ff);
  --muted:light-dark(#4a5d75,#a9bdd8);--blue:#0d5eaf;--blue2:light-dark(#0d5eaf,#5aa6f2);
- --yellow:#ffd23f;--yellow2:#f5c518;--green:#22a04b;--line:light-dark(#d5e3f2,#24406a);--card:light-dark(#fff,#0f2645)}
+ --yellow:#ffd23f;--yellow2:#f5c518;--green:#22a04b;--green-text:light-dark(#17773a,#4cc47a);--line:light-dark(#d5e3f2,#24406a);--card:light-dark(#fff,#0f2645)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--kopf,120px) + 16px)} /* --kopf = echte Kopfhöhe, setzt app.js */
@@ -50,7 +50,7 @@ button{cursor:pointer}
 /* Kopfzeile */
 header{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff}
 .bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:1240px;margin:0 auto;padding:10px max(5vw,16px)}
-.logo{font-weight:800;font-size:19px;color:#fff;text-decoration:none;margin-right:auto}
+.logo{font-weight:800;font-size:19px;color:#fff;text-decoration:none;margin-right:auto;display:inline-block;padding:9px 0}
 .logo span{color:var(--yellow)}
 #hauptmenu{display:flex;gap:4px;flex-wrap:wrap}
 #hauptmenu a{color:#fff;text-decoration:none;padding:10px 10px;border-radius:8px;font-weight:500}
@@ -77,7 +77,7 @@ header{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff}
 .track{overflow:hidden;flex:1}
 .run{display:inline-flex;gap:48px;white-space:nowrap;padding-left:100%;animation:run 90s linear infinite}
 .ticker:hover .run,.run.halt{animation-play-state:paused}
-.tickstop{flex:none;background:#08447f;color:#fff;border:0;border-left:1px solid #ffffff33;padding:0 14px;min-height:40px;font-weight:700;white-space:nowrap}
+.tickstop{flex:none;background:#08447f;color:#fff;border:0;border-left:1px solid #ffffff33;padding:0 14px;min-height:44px;font-weight:700;white-space:nowrap}
 .tickstop:hover{background:#0a5299}
 .run span::before{content:"●";color:var(--yellow);margin-right:10px;font-size:11px}
 @keyframes run{to{transform:translateX(-100%)}}
@@ -132,7 +132,7 @@ header{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff}
 .word .gr{padding:10px 14px;text-align:center;align-self:center;border-inline:2px dashed #0b234033}
 .word .gr b{display:block;font-size:20px}
 .word .gr small{font-size:13px;color:#3d4d60}
-.word .say{background:var(--green);color:#fff;border:0;padding:0 22px;font-weight:700;min-width:120px;display:flex;align-items:center;justify-content:center;gap:6px}
+.word .say{background:var(--green);color:#fff;border:0;padding:0 22px;font-weight:700;font-size:19px;min-width:120px;display:flex;align-items:center;justify-content:center;gap:6px}
 .word .say:hover{filter:brightness(1.1)}
 .word.playing .say{background:#167a37}
 
@@ -148,7 +148,7 @@ header{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff}
 .filter{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 22px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
 .prod{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}
-.prod .tag{font-size:13px;font-weight:700;color:var(--green)}
+.prod .tag{font-size:13px;font-weight:700;color:var(--green-text)}
 .prod p{margin:0;color:var(--muted);font-size:15px;flex:1}
 .prod .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
 .price{font-size:24px;font-weight:800;white-space:nowrap}
@@ -176,7 +176,7 @@ header{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff}
 /* Produktseiten */
 .produkt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
 .produkt-bild img{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 18px 40px #0b234033}
-.produkt .tag{font-size:14px;font-weight:700;color:var(--green)}
+.produkt .tag{font-size:14px;font-weight:700;color:var(--green-text)}
 .produkt .lead{font-size:18px;color:var(--muted)}
 .produkt .price{font-size:34px;margin:16px 0 0;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .produkt .price small{display:inline;font-size:16px}
@@ -230,9 +230,9 @@ input,textarea,select{font-size:16px;padding:12px;border-radius:10px;border:1px 
 /* Lange Wörter wie „Datenschutzerklärung“ auf kleinen Handys trennen statt abschneiden */
 .rechtsseite h1,.rechtsseite h2{hyphens:auto;overflow-wrap:break-word}
 .rechtsseite p{overflow-wrap:anywhere;line-height:1.75}
-.check{display:flex;gap:10px;align-items:flex-start;font-weight:400}.check input{min-height:auto;width:22px;height:22px;margin-top:2px;flex:none}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400}.check input{min-height:auto;width:26px;height:26px;margin-top:2px;flex:none}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;z-index:99;background:#fff;color:#0b2340;padding:10px}
-footer a{color:#fff}
+footer a{color:#fff;display:inline-flex;align-items:center;min-height:44px;padding:0 2px}
 .fab{position:fixed;right:16px;bottom:16px;z-index:30;display:none;align-items:center;gap:8px;background:var(--yellow);color:#0b2340;border:0;border-radius:999px;padding:14px 20px;font-weight:800;box-shadow:0 8px 24px #0b234055;min-height:52px;text-decoration:none}
 .fab.show{display:flex}
 .fab b{background:#0b2340;color:#fff;border-radius:999px;padding:1px 9px}
