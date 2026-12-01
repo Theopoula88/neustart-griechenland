@@ -53,6 +53,11 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - Die Datenschutzerklärung erwähnt den lokalen Speicher für den Warenkorb. Ändert sich, was gespeichert wird, den Text anpassen.
 - Keine zusätzlichen Pakete oder fremden Skripte.
 
+## Datenmodell
+- Das geplante Datenmodell (Tabellen, Schlüssel, ER-Diagramm) steht in `datenmodell.md`.
+- Änderungen am Datenmodell immer ZUERST in `datenmodell.md` eintragen und erklären, erst danach im Code umsetzen.
+- Geld in Cent (ganze Zahlen), Zeitpunkte mit Zeitzone, Postleitzahlen als Text. Keine Passwörter im Klartext.
+
 ## Design
 - Ägäis-Blau `#0d5eaf` und Weiß
 - Gelb `#ffd23f` für Wort-Buttons, Warenkorb und Demo-Hinweis
