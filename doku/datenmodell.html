@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Datenmodell – Neustart Ελλάδα</title>
+  <meta name="description" content="Datenmodell des Demo-Shops Neustart Ελλάδα: Tabellen, Beziehungen und ER-Diagramm in Krähenfuß-Notation.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="stylesheet" href="doku.css">
+</head>
+<body>
+<main>
+
+  <h1>Datenmodell – Neustart Ελλάδα</h1>
+  <p class="unterzeile">Übersicht für Onboarding, externe Entwickler und Partner · Stand 01.12.2026 · Quelle: <code>datenmodell.md</code></p>
+  <p class="hinweis">Übungsprojekt: Alle Beispieldaten sind erfunden. Login und Tracking sind noch nicht enthalten.</p>
+
+  <h2>Worum geht es?</h2>
+  <p>Neustart Ελλάδα verkauft persönliche Dienstleistungen für Menschen, die nach Griechenland auswandern: Begleitung zu Behörden, Sprachhilfe und Startpakete. Es gibt keinen Versand. Das Datenmodell beschreibt, welche Daten der Shop speichert und wie sie zusammenhängen.</p>
+
+  <h2>ER-Diagramm</h2>
+  <figure class="diagramm">
+    <svg viewBox="0 0 860 430" role="img" aria-labelledby="dia-titel dia-text">
+      <title id="dia-titel">ER-Diagramm des Shops in Krähenfuß-Notation</title>
+      <desc id="dia-text">Ein Kunde gibt keine oder viele Bestellungen auf. Eine Bestellung enthält eine oder viele Bestellpositionen. Ein Produkt kommt in keiner oder vielen Bestellpositionen vor. Produkte und Zielgruppen sind über die Verbindungstabelle Produkt_Zielgruppen verknüpft.</desc>
+
+      <!-- ===== Linien (zuerst, damit Kästen darüber liegen) ===== -->
+      <!-- 1 Kunden || — o{ Bestellungen -->
+      <line class="linie" x1="240" y1="94" x2="320" y2="94"/>
+      <line class="linie" x1="248" y1="86" x2="248" y2="102"/>
+      <line class="linie" x1="254" y1="86" x2="254" y2="102"/>
+      <path class="linie" d="M304 94 L320 86 M304 94 L320 94 M304 94 L320 102"/>
+      <circle class="kreis" cx="296" cy="94" r="5"/>
+      <text class="beschriftung" x="280" y="78" text-anchor="middle">gibt auf</text>
+
+      <!-- 2 Bestellungen || — |{ Bestellpositionen -->
+      <line class="linie" x1="540" y1="94" x2="620" y2="94"/>
+      <line class="linie" x1="548" y1="86" x2="548" y2="102"/>
+      <line class="linie" x1="554" y1="86" x2="554" y2="102"/>
+      <path class="linie" d="M604 94 L620 86 M604 94 L620 94 M604 94 L620 102"/>
+      <line class="linie" x1="598" y1="86" x2="598" y2="102"/>
+      <text class="beschriftung" x="580" y="78" text-anchor="middle">enthält</text>
+
+      <!-- 3 Produkte || — o{ Bestellpositionen (senkrecht) -->
+      <line class="linie" x1="730" y1="168" x2="730" y2="260"/>
+      <path class="linie" d="M730 184 L722 168 M730 184 L730 168 M730 184 L738 168"/>
+      <circle class="kreis" cx="730" cy="192" r="5"/>
+      <line class="linie" x1="722" y1="252" x2="738" y2="252"/>
+      <line class="linie" x1="722" y1="246" x2="738" y2="246"/>
+      <text class="beschriftung" x="744" y="224">kommt vor in</text>
+
+      <!-- 4 Produkte || — o{ Produkt_Zielgruppen -->
+      <line class="linie" x1="540" y1="300" x2="620" y2="300"/>
+      <path class="linie" d="M556 300 L540 292 M556 300 L540 300 M556 300 L540 308"/>
+      <circle class="kreis" cx="564" cy="300" r="5"/>
+      <line class="linie" x1="612" y1="292" x2="612" y2="308"/>
+      <line class="linie" x1="606" y1="292" x2="606" y2="308"/>
+      <text class="beschriftung" x="580" y="284" text-anchor="middle">passt zu</text>
+
+      <!-- 5 Zielgruppen || — o{ Produkt_Zielgruppen -->
+      <line class="linie" x1="240" y1="300" x2="320" y2="300"/>
+      <line class="linie" x1="248" y1="292" x2="248" y2="308"/>
+      <line class="linie" x1="254" y1="292" x2="254" y2="308"/>
+      <path class="linie" d="M304 300 L320 292 M304 300 L320 300 M304 300 L320 308"/>
+      <circle class="kreis" cx="296" cy="300" r="5"/>
+      <text class="beschriftung" x="280" y="284" text-anchor="middle">umfasst</text>
+
+      <!-- ===== Kästen ===== -->
+      <!-- KUNDEN -->
+      <rect class="box" x="20" y="20" width="220" height="148" rx="6"/>
+      <rect class="kopf" x="20" y="20" width="220" height="30" rx="6"/>
+      <text class="kopf-text" x="30" y="40">KUNDEN</text>
+      <text class="schluessel" x="30" y="66">PK</text><text class="zeile" x="64" y="66">kunde_id</text>
+      <text class="schluessel" x="30" y="88">UK</text><text class="zeile" x="64" y="88">email</text>
+      <text class="zeile" x="64" y="110">vorname, nachname</text>
+      <text class="zeile" x="64" y="132">plz (Text), ort, land</text>
+      <text class="zeile" x="64" y="154">angelegt_am (mit Zeitzone)</text>
+
+      <!-- BESTELLUNGEN -->
+      <rect class="box" x="320" y="20" width="220" height="148" rx="6"/>
+      <rect class="kopf" x="320" y="20" width="220" height="30" rx="6"/>
+      <text class="kopf-text" x="330" y="40">BESTELLUNGEN</text>
+      <text class="schluessel" x="330" y="66">PK</text><text class="zeile" x="364" y="66">bestellung_id</text>
+      <text class="schluessel" x="330" y="88">FK</text><text class="zeile" x="364" y="88">kunde_id</text>
+      <text class="zeile" x="364" y="110">bestellt_am (Zeitzone)</text>
+      <text class="zeile" x="364" y="132">status</text>
+      <text class="zeile" x="364" y="154">rechnung_… (Kopie)</text>
+
+      <!-- BESTELLPOSITIONEN -->
+      <rect class="box" x="620" y="20" width="220" height="148" rx="6"/>
+      <rect class="kopf" x="620" y="20" width="220" height="30" rx="6"/>
+      <text class="kopf-text" x="630" y="40">BESTELLPOSITIONEN</text>
+      <text class="schluessel" x="630" y="66">PK</text><text class="zeile" x="664" y="66">position_id</text>
+      <text class="schluessel" x="630" y="88">FK</text><text class="zeile" x="664" y="88">bestellung_id</text>
+      <text class="schluessel" x="630" y="110">FK</text><text class="zeile" x="664" y="110">produkt_id</text>
+      <text class="zeile" x="664" y="132">menge (1–10)</text>
+      <text class="zeile" x="664" y="154">einzelpreis_cent (Kopie)</text>
+
+      <!-- ZIELGRUPPEN -->
+      <rect class="box" x="20" y="260" width="220" height="104" rx="6"/>
+      <rect class="kopf" x="20" y="260" width="220" height="30" rx="6"/>
+      <text class="kopf-text" x="30" y="280">ZIELGRUPPEN</text>
+      <text class="schluessel" x="30" y="306">PK</text><text class="zeile" x="64" y="306">zielgruppe_id</text>
+      <text class="schluessel" x="30" y="328">UK</text><text class="zeile" x="64" y="328">kuerzel</text>
+      <text class="zeile" x="64" y="350">bezeichnung</text>
+
+      <!-- PRODUKT_ZIELGRUPPEN -->
+      <rect class="box" x="320" y="260" width="220" height="82" rx="6"/>
+      <rect class="kopf" x="320" y="260" width="220" height="30" rx="6"/>
+      <text class="kopf-text" x="330" y="280">PRODUKT_ZIELGRUPPEN</text>
+      <text class="schluessel" x="330" y="306">PK, FK</text><text class="zeile" x="384" y="306">produkt_id</text>
+      <text class="schluessel" x="330" y="328">PK, FK</text><text class="zeile" x="384" y="328">zielgruppe_id</text>
+
+      <!-- PRODUKTE -->
+      <rect class="box" x="620" y="260" width="220" height="148" rx="6"/>
+      <rect class="kopf" x="620" y="260" width="220" height="30" rx="6"/>
+      <text class="kopf-text" x="630" y="280">PRODUKTE</text>
+      <text class="schluessel" x="630" y="306">PK</text><text class="zeile" x="664" y="306">produkt_id</text>
+      <text class="schluessel" x="630" y="328">UK</text><text class="zeile" x="664" y="328">slug</text>
+      <text class="zeile" x="664" y="350">name</text>
+      <text class="zeile" x="664" y="372">preis_cent (inkl. MwSt.)</text>
+      <text class="zeile" x="664" y="394">aktiv (ja/nein)</text>
+    </svg>
+    <figcaption>PK = Primärschlüssel · FK = Fremdschlüssel · UK = eindeutig. Die Kästen zeigen die wichtigsten Spalten, alle Spalten stehen in <code>datenmodell.md</code>. Auf schmalen Bildschirmen lässt sich das Diagramm seitlich verschieben.</figcaption>
+  </figure>
+
+  <h2>Legende der Linienenden</h2>
+  <p>Das Zeichen am Ende einer Linie sagt, wie viele Zeilen <em>auf dieser Seite</em> zu einer Zeile der anderen Seite gehören. Jede Linie liest man in beide Richtungen.</p>
+  <ul class="legende">
+    <li>
+      <svg viewBox="0 0 70 30" aria-hidden="true">
+        <line class="linie" x1="4" y1="15" x2="66" y2="15"/><line class="linie" x1="66" y1="4" x2="66" y2="26"/>
+        <line class="linie" x1="58" y1="7" x2="58" y2="23"/><line class="linie" x1="52" y1="7" x2="52" y2="23"/>
+      </svg>
+      <span><strong>genau eins</strong><br><code>||</code></span>
+    </li>
+    <li>
+      <svg viewBox="0 0 70 30" aria-hidden="true">
+        <line class="linie" x1="4" y1="15" x2="66" y2="15"/><line class="linie" x1="66" y1="4" x2="66" y2="26"/>
+        <line class="linie" x1="58" y1="7" x2="58" y2="23"/><circle class="kreis" cx="47" cy="15" r="5"/>
+      </svg>
+      <span><strong>keins oder eins</strong><br><code>o|</code></span>
+    </li>
+    <li>
+      <svg viewBox="0 0 70 30" aria-hidden="true">
+        <line class="linie" x1="4" y1="15" x2="66" y2="15"/><line class="linie" x1="66" y1="4" x2="66" y2="26"/>
+        <path class="linie" d="M50 15 L66 7 M50 15 L66 23"/><line class="linie" x1="44" y1="7" x2="44" y2="23"/>
+      </svg>
+      <span><strong>eins oder viele</strong><br><code>|{</code></span>
+    </li>
+    <li>
+      <svg viewBox="0 0 70 30" aria-hidden="true">
+        <line class="linie" x1="4" y1="15" x2="66" y2="15"/><line class="linie" x1="66" y1="4" x2="66" y2="26"/>
+        <path class="linie" d="M50 15 L66 7 M50 15 L66 23"/><circle class="kreis" cx="42" cy="15" r="5"/>
+      </svg>
+      <span><strong>keins oder viele</strong><br><code>o{</code></span>
+    </li>
+  </ul>
+  <p><strong>Beispiel:</strong> Ein Kunde gibt <em>keine oder viele</em> Bestellungen auf. Eine Bestellung gehört zu <em>genau einem</em> Kunden.</p>
+
+  <h2>Die Tabellen kurz erklärt</h2>
+  <div class="karten">
+    <section class="karte">
+      <h3>kunden</h3>
+      <p>Wer bei uns bestellt, mit Kontaktdaten und Adresse. Gelöschte Kunden werden anonymisiert und nicht entfernt, weil ihre Bestellungen aufbewahrt werden müssen.</p>
+      <p class="spalten">Beispiel: Mira Testmann, <code>01067</code> Dresden</p>
+    </section>
+    <section class="karte">
+      <h3>produkte</h3>
+      <p>Die Angebote, z. B. Begleitung zur Steuernummer AFM. Der Preis steht in Cent. Angebote, die es nicht mehr gibt, werden auf „nicht aktiv“ gesetzt.</p>
+      <p class="spalten">Beispiel: <code>8900</code> = 89,00 € inkl. MwSt.</p>
+    </section>
+    <section class="karte">
+      <h3>zielgruppen</h3>
+      <p>Für wen ein Angebot gedacht ist: Auswanderer, Rentner oder Selbständige. Der Filter auf der Startseite nutzt diese Gruppen.</p>
+      <p class="spalten">Beispiel: <code>rentner</code></p>
+    </section>
+    <section class="karte">
+      <h3>produkt_zielgruppen</h3>
+      <p>Verbindungstabelle für die n : m-Beziehung: Ein Angebot passt zu mehreren Zielgruppen, und eine Zielgruppe hat mehrere Angebote.</p>
+      <p class="spalten">Beispiel: Rentner-Startpaket ↔ rentner</p>
+    </section>
+    <section class="karte">
+      <h3>bestellungen</h3>
+      <p>Der Kopf einer Bestellung: wer, wann (mit Zeitzone) und welcher Status. Die Rechnungsadresse wird beim Kauf kopiert, damit sie auch nach einem Umzug stimmt.</p>
+      <p class="spalten">Status: offen, bezahlt, erledigt, storniert</p>
+    </section>
+    <section class="karte">
+      <h3>bestellpositionen</h3>
+      <p>Die einzelnen Zeilen einer Bestellung. Preis, Name und MwSt. werden beim Kauf festgehalten, damit spätere Preisänderungen alte Rechnungen nicht verändern.</p>
+      <p class="spalten">Beispiel: 1 × Begleitung AFM zu <code>8900</code> Cent</p>
+    </section>
+  </div>
+
+  <h2>Wichtige Regeln</h2>
+  <ul class="entscheidungen">
+    <li><strong>Geld in Cent</strong> als ganze Zahl, damit keine Rundungsfehler entstehen.</li>
+    <li><strong>Zeitpunkte mit Zeitzone</strong>, weil die Kunden in Deutschland und in Griechenland sitzen.</li>
+    <li><strong>Postleitzahl als Text</strong>, damit führende Nullen und Leerzeichen erhalten bleiben (<code>01067</code>, <code>546 24</code>).</li>
+    <li><strong>Die Summe wird berechnet</strong>, nicht gespeichert.</li>
+    <li><strong>Keine Passwörter</strong> in diesem Modell. Das Login wird separat und sicher geplant.</li>
+  </ul>
+
+  <footer>
+    Erfundenes Übungsprojekt der DSP Academy. Änderungen am Datenmodell immer zuerst in <code>datenmodell.md</code> eintragen.
+  </footer>
+
+</main>
+</body>
+</html>
