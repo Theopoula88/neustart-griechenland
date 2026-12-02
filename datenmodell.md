@@ -1,7 +1,7 @@
 # Datenmodell – Neustart Ελλάδα
 
-Stand: 01.12.2026 · Grundlage für eine spätere Datenbank des Demo-Shops.
-**Alle Beispielwerte sind erfunden.** Login und Tracking kommen später (Tag 48) – deshalb gibt es hier **keine Passwörter**.
+Stand: 02.12.2026 · Grundlage für die Datenbank des Demo-Shops bei Supabase (SQL in `supabase/schema.sql` und `supabase/seed.sql`).
+**Alle Beispielwerte sind erfunden.** Passwörter speichern wir **nie selbst**: Das Login übernimmt Supabase Auth (Tabelle `auth.users`, Passwörter nur als Hash). Unsere Tabellen verweisen nur darauf.
 
 Der Shop verkauft persönliche Dienstleistungen (Begleitung zu Behörden, Sprachhilfe, Startpakete). Es gibt **keinen Versand**, also keine Lieferadresse und keine Versandkosten.
 
@@ -11,7 +11,7 @@ Der Shop verkauft persönliche Dienstleistungen (Begleitung zu Behörden, Sprach
 
 | Tabelle | Wofür? |
 |---|---|
-| `kunden` | Wer bestellt (Kontaktdaten) |
+| `profiles` | Zu jedem Benutzerkonto: Name, Kontaktdaten, Adresse und Rolle (`kunde` oder `admin`) |
 | `produkte` | Die Angebote mit aktuellem Preis |
 | `zielgruppen` | Auswanderer, Rentner, Selbständige (für den Filter) |
 | `produkt_zielgruppen` | Verbindungstabelle: welches Angebot passt zu welcher Zielgruppe |
@@ -20,37 +20,45 @@ Der Shop verkauft persönliche Dienstleistungen (Begleitung zu Behörden, Sprach
 
 **PK** = Primärschlüssel (eindeutige Nummer jeder Zeile) · **FK** = Fremdschlüssel (Verweis auf eine andere Tabelle)
 
+### Änderung an Tag 48: `kunden` wird zu `profiles`
+
+Bis Tag 47 gab es die Tabelle `kunden` mit Pflicht-Adresse. Mit dem Login (Supabase Auth) gilt jetzt:
+
+- Jedes Konto bekommt beim Registrieren **automatisch** eine Zeile in `profiles` (Trigger). Zu diesem Zeitpunkt gibt es noch **keine Adresse**. Deshalb dürfen Name und Adresse in `profiles` **leer** sein. Ausgefüllt werden sie später bei „Mein Konto“.
+- Die **E-Mail** steht nur in `auth.users` (dort meldet man sich damit an), nicht doppelt in `profiles`.
+- Die **Rolle** steht nur in `profiles`. Kunden dürfen dort nur Name und Adresse ändern, die Rolle nicht. Admin wird man nur, wenn die Inhaberin das im SQL Editor von Supabase einträgt.
+- Eine eigene Tabelle `kunden` gibt es nicht mehr. So steht der Name nur an **einer** Stelle.
+
 ---
 
 ## Tabellen
 
-### `kunden`
+### `profiles`
 
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|
-| `kunde_id` | INTEGER | **PK**, automatisch hochgezählt | `1` |
-| `vorname` | TEXT | Pflicht | `Mira` |
-| `nachname` | TEXT | Pflicht | `Testmann` |
-| `email` | TEXT | Pflicht, **eindeutig** | `mira.testmann@example.org` |
+| `user_id` | UUID | **PK**, **FK** → `auth.users`, beim Löschen des Kontos mitlöschen (CASCADE) | `3f2a…` |
+| `vorname` | TEXT | optional (leer, wenn bei der Registrierung keiner angegeben wurde) | `Mira` |
+| `nachname` | TEXT | optional | `Testmann` |
 | `telefon` | TEXT | optional, Text wegen `+` und Leerzeichen | `+49 151 0000000` |
-| `strasse` | TEXT | Pflicht | `Musterweg` |
-| `hausnummer` | TEXT | Pflicht, Text wegen `12a` | `12a` |
-| `plz` | TEXT | Pflicht, **Text** (führende Null, z. B. `01067`; griechische PLZ `546 24`) | `01067` |
-| `ort` | TEXT | Pflicht | `Dresden` |
-| `land` | TEXT | Pflicht, 2-Buchstaben-Code (ISO 3166) | `DE` |
-| `angelegt_am` | TIMESTAMPTZ | Pflicht, Standard: jetzt | `2026-12-01 10:15:00+01` |
-| `geloescht_am` | TIMESTAMPTZ | optional – gesetzt = Kunde gelöscht/anonymisiert | `NULL` |
+| `strasse` | TEXT | optional | `Musterweg` |
+| `hausnummer` | TEXT | optional, Text wegen `12a` | `12a` |
+| `plz` | TEXT | optional, **Text** (führende Null, z. B. `01067`; griechische PLZ `546 24`) | `01067` |
+| `ort` | TEXT | optional | `Dresden` |
+| `land` | TEXT | optional, wenn gesetzt: 2 Großbuchstaben (ISO 3166) | `DE` |
+| `rolle` | TEXT | Pflicht, nur `kunde` oder `admin`, Standard `kunde` | `kunde` |
+| `angelegt_am` | TIMESTAMPTZ | Pflicht, Standard: jetzt | `2026-12-02 09:00:00+01` |
 
 ### `produkte`
 
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|
-| `produkt_id` | INTEGER | **PK** | `2` |
+| `produkt_id` | INTEGER | **PK**, automatisch hochgezählt | `2` |
 | `slug` | TEXT | Pflicht, **eindeutig**, = Dateiname der Produktseite | `begleitung-steuernummer-afm` |
 | `name` | TEXT | Pflicht | `Begleitung: Steuernummer AFM` |
-| `beschreibung` | TEXT | optional | `Wir begleiten Sie zur Eforia …` |
+| `beschreibung` | TEXT | optional | `Termin beim Finanzamt, …` |
 | `preis_cent` | INTEGER | Pflicht, ≥ 0, **in Cent**, inkl. MwSt. | `8900` (= 89,00 €) |
-| `mwst_satz_prozent` | INTEGER | Pflicht, Standard 19 | `19` |
+| `mwst_satz_prozent` | INTEGER | Pflicht, 0 bis 100, Standard 19 | `19` |
 | `aktiv` | BOOLEAN | Pflicht, Standard `true` – `false` = nicht mehr im Angebot | `true` |
 
 ### `zielgruppen`
@@ -74,15 +82,16 @@ Primärschlüssel = beide Spalten zusammen → dieselbe Kombination kann es nur 
 
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|
-| `bestellung_id` | INTEGER | **PK** | `1001` |
-| `kunde_id` | INTEGER | **FK** → `kunden`, Pflicht | `1` |
+| `bestellung_id` | INTEGER | **PK**, beginnt bei 1001 | `1001` |
+| `user_id` | UUID | optional, **FK** → `profiles`. Leer = Gast-Bestellung (Bonus) oder Konto gelöscht | `3f2a…` |
 | `bestellt_am` | TIMESTAMPTZ | Pflicht, **mit Zeitzone**, Standard: jetzt | `2026-12-01 10:20:00+01` |
 | `status` | TEXT | Pflicht, nur: `offen`, `bezahlt`, `erledigt`, `storniert` | `offen` |
 | `rechnung_name` | TEXT | Pflicht – **Kopie** beim Kauf | `Mira Testmann` |
+| `rechnung_email` | TEXT | Pflicht – Kopie, damit man auch Gäste erreicht | `mira.testmann@example.org` |
 | `rechnung_strasse` | TEXT | Pflicht – Kopie | `Musterweg 12a` |
 | `rechnung_plz` | TEXT | Pflicht – Kopie, Text | `01067` |
 | `rechnung_ort` | TEXT | Pflicht – Kopie | `Dresden` |
-| `rechnung_land` | TEXT | Pflicht – Kopie | `DE` |
+| `rechnung_land` | TEXT | Pflicht – Kopie, 2 Großbuchstaben | `DE` |
 | `notiz` | TEXT | optional (z. B. Wunschtermin) | `Bitte vormittags` |
 
 Die **Summe wird nicht gespeichert**, sondern aus den Positionen berechnet (sonst könnte sie von den Positionen abweichen).
@@ -91,7 +100,7 @@ Die **Summe wird nicht gespeichert**, sondern aus den Positionen berechnet (sons
 
 | Spalte | Datentyp | Regel | Beispielwert |
 |---|---|---|---|
-| `position_id` | INTEGER | **PK** | `5001` |
+| `position_id` | INTEGER | **PK**, beginnt bei 5001 | `5001` |
 | `bestellung_id` | INTEGER | **FK** → `bestellungen`, Pflicht | `1001` |
 | `produkt_id` | INTEGER | **FK** → `produkte`, Pflicht | `2` |
 | `menge` | INTEGER | Pflicht, 1 bis 10 | `1` |
@@ -107,7 +116,8 @@ Regel: Dasselbe Produkt nur einmal pro Bestellung (**eindeutig**: `bestellung_id
 
 | Von | Nach | Art | In Worten |
 |---|---|---|---|
-| `kunden` | `bestellungen` | 1 : n | Ein Kunde hat keine, eine oder viele Bestellungen. Jede Bestellung gehört zu genau einem Kunden. |
+| `auth.users` | `profiles` | 1 : 1 | Jedes Konto hat genau ein Profil. Jedes Profil gehört zu genau einem Konto. |
+| `profiles` | `bestellungen` | 1 : n | Ein Profil hat keine, eine oder viele Bestellungen. Eine Bestellung gehört zu keinem Profil (Gast) oder genau einem. |
 | `bestellungen` | `bestellpositionen` | 1 : n | Eine Bestellung hat mindestens eine Position. Jede Position gehört zu genau einer Bestellung. |
 | `produkte` | `bestellpositionen` | 1 : n | Ein Produkt kommt in keiner, einer oder vielen Positionen vor. Jede Position betrifft genau ein Produkt. |
 | `produkte` | `zielgruppen` | **n : m** | Ein Produkt passt zu mehreren Zielgruppen, eine Zielgruppe zu mehreren Produkten → aufgelöst über `produkt_zielgruppen`. |
@@ -116,29 +126,51 @@ Regel: Dasselbe Produkt nur einmal pro Bestellung (**eindeutig**: `bestellung_id
 
 ---
 
+## Rechte (Row Level Security, RLS)
+
+Bei Supabase ist die Website öffentlich: Jeder kann den Publishable Key im Browser sehen. **Schutz entsteht nur durch Rechte (`grant`) und RLS**. Jede Tabelle hat RLS eingeschaltet. Erlaubt ist nur, was unten steht.
+
+| Tabelle | Besucher (nicht angemeldet) | Angemeldet | Admin |
+|---|---|---|---|
+| `produkte` | lesen, nur `aktiv = true` | lesen, nur aktive | alle lesen, anlegen, ändern |
+| `zielgruppen`, `produkt_zielgruppen` | lesen | lesen | lesen, anlegen, ändern, löschen |
+| `profiles` | **nichts** | **eigenes** lesen; Name, Telefon und Adresse ändern | alle lesen |
+| `bestellungen`, `bestellpositionen` | **nichts** | **eigene** lesen | alle lesen |
+
+- Die **Rolle** kann über die Website niemand ändern: Für `rolle` gibt es kein Änderungsrecht. Admin wird man nur über den SQL Editor.
+- Profile legt nur der **Trigger** beim Registrieren an, nicht die Website.
+- Niemand darf über die Website löschen (Profile, Produkte, Bestellungen): siehe „Entscheidungen“.
+- Bestellen (auch als Gast) kommt im Bonus-Teil, mit eigenen Regeln gegen Missbrauch.
+
+---
+
 ## ER-Diagramm (Krähenfuß-Notation)
 
 ```mermaid
 erDiagram
-    KUNDEN ||--o{ BESTELLUNGEN : "gibt auf"
+    AUTH_USERS ||--|| PROFILES : "hat"
+    PROFILES |o--o{ BESTELLUNGEN : "gibt auf"
     BESTELLUNGEN ||--|{ BESTELLPOSITIONEN : "enthält"
     PRODUKTE ||--o{ BESTELLPOSITIONEN : "kommt vor in"
     PRODUKTE ||--o{ PRODUKT_ZIELGRUPPEN : "passt zu"
     ZIELGRUPPEN ||--o{ PRODUKT_ZIELGRUPPEN : "umfasst"
 
-    KUNDEN {
-        int kunde_id PK
+    AUTH_USERS {
+        uuid id PK
+        text email
+    }
+    PROFILES {
+        uuid user_id PK, FK
         text vorname
         text nachname
-        text email UK
         text telefon
         text strasse
         text hausnummer
         text plz
         text ort
         text land
+        text rolle
         timestamptz angelegt_am
-        timestamptz geloescht_am
     }
     PRODUKTE {
         int produkt_id PK
@@ -160,10 +192,11 @@ erDiagram
     }
     BESTELLUNGEN {
         int bestellung_id PK
-        int kunde_id FK
+        uuid user_id FK
         timestamptz bestellt_am
         text status
         text rechnung_name
+        text rechnung_email
         text rechnung_strasse
         text rechnung_plz
         text rechnung_ort
@@ -192,7 +225,8 @@ erDiagram
 
 ### Jede Linie in beide Richtungen gelesen
 
-- **Kunden – Bestellungen:** Ein Kunde gibt *keine oder viele* Bestellungen auf. Eine Bestellung gehört zu *genau einem* Kunden.
+- **Konto – Profil:** Ein Konto hat *genau ein* Profil. Ein Profil gehört zu *genau einem* Konto.
+- **Profil – Bestellungen:** Ein Profil gibt *keine oder viele* Bestellungen auf. Eine Bestellung gehört zu *keinem* (Gast) *oder einem* Profil.
 - **Bestellungen – Bestellpositionen:** Eine Bestellung enthält *eine oder viele* Positionen (leere Bestellung gibt es nicht). Eine Position gehört zu *genau einer* Bestellung.
 - **Produkte – Bestellpositionen:** Ein Produkt kommt in *keiner oder vielen* Positionen vor (neues Produkt = noch nie bestellt). Eine Position betrifft *genau ein* Produkt.
 - **Produkte – Produkt_Zielgruppen:** Ein Produkt hat *keine oder viele* Zielgruppen-Zuordnungen. Eine Zuordnung gehört zu *genau einem* Produkt.
@@ -205,18 +239,21 @@ erDiagram
 1. **Ist jeder Wert atomar?** Ja. Name in `vorname`/`nachname`, Adresse in Straße/Hausnummer/PLZ/Ort/Land getrennt. Zielgruppen stehen nicht als Liste `"auswanderer rentner selbst"` in einer Spalte, sondern in einer eigenen Tabelle.
 2. **Hat jede Tabelle einen Primärschlüssel?** Ja, jede Tabelle hat eine eindeutige ID (bei `produkt_zielgruppen` die Kombination aus beiden Spalten).
 3. **Hängt jede Spalte vom ganzen Schlüssel ab?** Ja. In `produkt_zielgruppen` gibt es nur die Schlüsselspalten. Produktdaten stehen in `produkte`, nicht in der Verbindungstabelle.
-4. **Gibt es Wiederholungen / Spalten, die von anderen Nicht-Schlüssel-Spalten abhängen?** Kundendaten stehen nur in `kunden`, Produktdaten nur in `produkte`. Die Summe wird berechnet statt gespeichert.
-   **Bewusste Ausnahme:** Preis, Produktname, MwSt. und Rechnungsadresse werden beim Kauf in die Bestellung **kopiert**. Das ist keine Doppelung, sondern ein *historischer Wert*: Ändert sich später der Preis oder zieht der Kunde um, muss die alte Rechnung trotzdem stimmen.
+4. **Gibt es Wiederholungen / Spalten, die von anderen Nicht-Schlüssel-Spalten abhängen?** Personendaten stehen nur in `profiles` (E-Mail nur in `auth.users`), Produktdaten nur in `produkte`. Die Summe wird berechnet statt gespeichert.
+   **Bewusste Ausnahme:** Preis, Produktname, MwSt., Rechnungsadresse und E-Mail werden beim Kauf in die Bestellung **kopiert**. Das ist keine Doppelung, sondern ein *historischer Wert*: Ändert sich später der Preis oder zieht der Kunde um, muss die alte Rechnung trotzdem stimmen.
 
 ## Entscheidungen (B2: selbst hinterfragt)
 
 - **Geld in Cent (INTEGER):** keine Rundungsfehler wie bei Kommazahlen (0,1 + 0,2 ≠ 0,3). Passt zu `data-preis-cent` und dem Warenkorb im Projekt.
 - **Zeit mit Zeitzone (TIMESTAMPTZ):** Kunden in Deutschland (UTC+1) und Griechenland (UTC+2) – ohne Zeitzone wäre „10:00 Uhr“ mehrdeutig.
 - **PLZ als Text:** führende Nullen (`01067`) und Leerzeichen (`546 24`) bleiben erhalten; mit einer PLZ rechnet man nicht.
-- **Kunde löschen:** Bestellungen müssen aus steuerlichen Gründen aufbewahrt werden. Deshalb Kunden **nicht hart löschen**, sondern `geloescht_am` setzen und Name/E-Mail/Telefon anonymisieren. Die Rechnungsdaten bleiben als Kopie in der Bestellung. Fremdschlüssel `bestellungen.kunde_id` → **ON DELETE RESTRICT**.
+- **Name und Adresse im Profil optional:** Beim Registrieren gibt es noch keine Adresse. Fehlt sogar der Name, bleibt das Feld leer, damit **keine Registrierung am Trigger scheitert**.
+- **Konto löschen:** Bestellungen müssen aus steuerlichen Gründen aufbewahrt werden. Wird ein Konto gelöscht, verschwindet das Profil (CASCADE). Die Bestellungen bleiben, nur `bestellungen.user_id` wird leer (**ON DELETE SET NULL**). Die Rechnungsdaten sind als Kopie in der Bestellung gespeichert.
 - **Produkt löschen:** nicht löschen, sondern `aktiv = false`. So bleiben alte Bestellpositionen gültig. `bestellpositionen.produkt_id` → **ON DELETE RESTRICT**.
 - **Bestellung löschen:** dann auch ihre Positionen → `bestellpositionen.bestellung_id` → **ON DELETE CASCADE** (in der Praxis lieber `status = storniert`).
-- **Keine Passwörter** in `kunden` – Login kommt morgen und wird gesondert und sicher geplant.
+- **Keine Passwörter** in unseren Tabellen: Das Login macht Supabase Auth. Wir speichern nur den Verweis `user_id`.
+- **Rolle nur in `profiles` und ohne Änderungsrecht:** So kann sich niemand selbst zum Admin machen.
+- **Das SQL darf mehrfach laufen:** `if not exists`, `create or replace` und `drop … if exists` vor Policies und Trigger. Ein zweiter Lauf löscht keine Daten.
 
 ## Offene Fragen
 
@@ -225,4 +262,5 @@ erDiagram
 - Gilt für Kunden in Griechenland eine andere **MwSt.** (24 %)? Wer legt das fest – Steuerberatung fragen.
 - Soll ein Kunde **mehrere Adressen** haben können (eigene Tabelle `adressen`)? Bisher reicht eine.
 - **Zahlungen** (Rechnung, Überweisung …) als eigene Tabelle?
-- **Login und Tracking** (Tag 48): Wie verknüpfen wir ein Benutzerkonto mit `kunden`? Passwörter nur als Hash, nie im Klartext.
+- Soll der Admin den **Bestellstatus** über die Website ändern dürfen? Bisher nur lesen.
+- **Tracking:** Was messen wir überhaupt, und braucht das eine Einwilligung (Cookie-Banner)?

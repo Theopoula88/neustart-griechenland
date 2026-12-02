@@ -13,8 +13,8 @@
 <main>
 
   <h1>Datenmodell – Neustart Ελλάδα</h1>
-  <p class="unterzeile">Übersicht für Onboarding, externe Entwickler und Partner · Stand 01.12.2026 · Quelle: <code>datenmodell.md</code></p>
-  <p class="hinweis">Übungsprojekt: Alle Beispieldaten sind erfunden. Login und Tracking sind noch nicht enthalten.</p>
+  <p class="unterzeile">Übersicht für Onboarding, externe Entwickler und Partner · Stand 02.12.2026 · Quelle: <code>datenmodell.md</code></p>
+  <p class="hinweis">Übungsprojekt: Alle Beispieldaten sind erfunden. Das Login übernimmt Supabase Auth, Passwörter liegen nie in unseren Tabellen. Tracking ist noch nicht enthalten.</p>
 
   <h2>Worum geht es?</h2>
   <p>Neustart Ελλάδα verkauft persönliche Dienstleistungen für Menschen, die nach Griechenland auswandern: Begleitung zu Behörden, Sprachhilfe und Startpakete. Es gibt keinen Versand. Das Datenmodell beschreibt, welche Daten der Shop speichert und wie sie zusammenhängen.</p>
@@ -23,13 +23,13 @@
   <figure class="diagramm">
     <svg viewBox="0 0 860 430" role="img" aria-labelledby="dia-titel dia-text">
       <title id="dia-titel">ER-Diagramm des Shops in Krähenfuß-Notation</title>
-      <desc id="dia-text">Ein Kunde gibt keine oder viele Bestellungen auf. Eine Bestellung enthält eine oder viele Bestellpositionen. Ein Produkt kommt in keiner oder vielen Bestellpositionen vor. Produkte und Zielgruppen sind über die Verbindungstabelle Produkt_Zielgruppen verknüpft.</desc>
+      <desc id="dia-text">Ein Profil gibt keine oder viele Bestellungen auf. Eine Bestellung gehört zu keinem Profil (Gast) oder genau einem. Eine Bestellung enthält eine oder viele Bestellpositionen. Ein Produkt kommt in keiner oder vielen Bestellpositionen vor. Produkte und Zielgruppen sind über die Verbindungstabelle Produkt_Zielgruppen verknüpft.</desc>
 
       <!-- ===== Linien (zuerst, damit Kästen darüber liegen) ===== -->
-      <!-- 1 Kunden || — o{ Bestellungen -->
+      <!-- 1 Profiles o| — o{ Bestellungen -->
       <line class="linie" x1="240" y1="94" x2="320" y2="94"/>
       <line class="linie" x1="248" y1="86" x2="248" y2="102"/>
-      <line class="linie" x1="254" y1="86" x2="254" y2="102"/>
+      <circle class="kreis" cx="260" cy="94" r="5"/>
       <path class="linie" d="M304 94 L320 86 M304 94 L320 94 M304 94 L320 102"/>
       <circle class="kreis" cx="296" cy="94" r="5"/>
       <text class="beschriftung" x="280" y="78" text-anchor="middle">gibt auf</text>
@@ -67,14 +67,14 @@
       <text class="beschriftung" x="280" y="284" text-anchor="middle">umfasst</text>
 
       <!-- ===== Kästen ===== -->
-      <!-- KUNDEN -->
+      <!-- PROFILES -->
       <rect class="box" x="20" y="20" width="220" height="148" rx="6"/>
       <rect class="kopf" x="20" y="20" width="220" height="30" rx="6"/>
-      <text class="kopf-text" x="30" y="40">KUNDEN</text>
-      <text class="schluessel" x="30" y="66">PK</text><text class="zeile" x="64" y="66">kunde_id</text>
-      <text class="schluessel" x="30" y="88">UK</text><text class="zeile" x="64" y="88">email</text>
-      <text class="zeile" x="64" y="110">vorname, nachname</text>
-      <text class="zeile" x="64" y="132">plz (Text), ort, land</text>
+      <text class="kopf-text" x="30" y="40">PROFILES</text>
+      <text class="schluessel" x="30" y="66">PK, FK</text><text class="zeile" x="84" y="66">user_id</text>
+      <text class="zeile" x="64" y="88">vorname, nachname</text>
+      <text class="zeile" x="64" y="110">plz (Text), ort, land</text>
+      <text class="zeile" x="64" y="132">rolle (kunde/admin)</text>
       <text class="zeile" x="64" y="154">angelegt_am (mit Zeitzone)</text>
 
       <!-- BESTELLUNGEN -->
@@ -82,7 +82,7 @@
       <rect class="kopf" x="320" y="20" width="220" height="30" rx="6"/>
       <text class="kopf-text" x="330" y="40">BESTELLUNGEN</text>
       <text class="schluessel" x="330" y="66">PK</text><text class="zeile" x="364" y="66">bestellung_id</text>
-      <text class="schluessel" x="330" y="88">FK</text><text class="zeile" x="364" y="88">kunde_id</text>
+      <text class="schluessel" x="330" y="88">FK</text><text class="zeile" x="364" y="88">user_id (leer = Gast)</text>
       <text class="zeile" x="364" y="110">bestellt_am (Zeitzone)</text>
       <text class="zeile" x="364" y="132">status</text>
       <text class="zeile" x="364" y="154">rechnung_… (Kopie)</text>
@@ -122,7 +122,7 @@
       <text class="zeile" x="664" y="372">preis_cent (inkl. MwSt.)</text>
       <text class="zeile" x="664" y="394">aktiv (ja/nein)</text>
     </svg>
-    <figcaption>PK = Primärschlüssel · FK = Fremdschlüssel · UK = eindeutig. Die Kästen zeigen die wichtigsten Spalten, alle Spalten stehen in <code>datenmodell.md</code>. Auf schmalen Bildschirmen lässt sich das Diagramm seitlich verschieben.</figcaption>
+    <figcaption>PK = Primärschlüssel · FK = Fremdschlüssel · UK = eindeutig. <code>profiles.user_id</code> verweist auf das Benutzerkonto bei Supabase (<code>auth.users</code>, dort liegen E-Mail und Passwort-Hash). Die Kästen zeigen die wichtigsten Spalten, alle Spalten stehen in <code>datenmodell.md</code>. Auf schmalen Bildschirmen lässt sich das Diagramm seitlich verschieben.</figcaption>
   </figure>
 
   <h2>Legende der Linienenden</h2>
@@ -157,14 +157,14 @@
       <span><strong>keins oder viele</strong><br><code>o{</code></span>
     </li>
   </ul>
-  <p><strong>Beispiel:</strong> Ein Kunde gibt <em>keine oder viele</em> Bestellungen auf. Eine Bestellung gehört zu <em>genau einem</em> Kunden.</p>
+  <p><strong>Beispiel:</strong> Ein Profil gibt <em>keine oder viele</em> Bestellungen auf. Eine Bestellung gehört zu <em>keinem</em> Profil (Gast) <em>oder einem</em>.</p>
 
   <h2>Die Tabellen kurz erklärt</h2>
   <div class="karten">
     <section class="karte">
-      <h3>kunden</h3>
-      <p>Wer bei uns bestellt, mit Kontaktdaten und Adresse. Gelöschte Kunden werden anonymisiert und nicht entfernt, weil ihre Bestellungen aufbewahrt werden müssen.</p>
-      <p class="spalten">Beispiel: Mira Testmann, <code>01067</code> Dresden</p>
+      <h3>profiles</h3>
+      <p>Zu jedem Benutzerkonto: Name, Telefon, Adresse und Rolle. Beim Registrieren legt die Datenbank das Profil automatisch an. Name und Adresse dürfen anfangs leer sein. Die Rolle <code>admin</code> vergibt nur die Inhaberin im SQL Editor.</p>
+      <p class="spalten">Beispiel: Mira Testmann, <code>01067</code> Dresden, Rolle <code>kunde</code></p>
     </section>
     <section class="karte">
       <h3>produkte</h3>
@@ -183,7 +183,7 @@
     </section>
     <section class="karte">
       <h3>bestellungen</h3>
-      <p>Der Kopf einer Bestellung: wer, wann (mit Zeitzone) und welcher Status. Die Rechnungsadresse wird beim Kauf kopiert, damit sie auch nach einem Umzug stimmt.</p>
+      <p>Der Kopf einer Bestellung: wer, wann (mit Zeitzone) und welcher Status. Rechnungsadresse und E-Mail werden beim Kauf kopiert, damit sie auch nach einem Umzug oder einem gelöschten Konto stimmen.</p>
       <p class="spalten">Status: offen, bezahlt, erledigt, storniert</p>
     </section>
     <section class="karte">
@@ -199,7 +199,17 @@
     <li><strong>Zeitpunkte mit Zeitzone</strong>, weil die Kunden in Deutschland und in Griechenland sitzen.</li>
     <li><strong>Postleitzahl als Text</strong>, damit führende Nullen und Leerzeichen erhalten bleiben (<code>01067</code>, <code>546 24</code>).</li>
     <li><strong>Die Summe wird berechnet</strong>, nicht gespeichert.</li>
-    <li><strong>Keine Passwörter</strong> in diesem Modell. Das Login wird separat und sicher geplant.</li>
+    <li><strong>Keine Passwörter</strong> in unseren Tabellen. Das Login übernimmt Supabase Auth.</li>
+    <li><strong>Konto gelöscht:</strong> Das Profil verschwindet, die Bestellungen bleiben (aus steuerlichen Gründen), nur der Verweis wird leer.</li>
+  </ul>
+
+  <h2>Wer darf was? (Rechte)</h2>
+  <p>Die Website ist öffentlich. Geschützt sind die Daten durch Rechte (<code>grant</code>) und Row Level Security (RLS) in der Datenbank. RLS ist bei allen Tabellen eingeschaltet.</p>
+  <ul class="entscheidungen">
+    <li><strong>Besucher</strong> (nicht angemeldet): lesen nur aktive Produkte, Zielgruppen und Zuordnungen. Profile und Bestellungen sehen sie nicht.</li>
+    <li><strong>Angemeldete Kunden:</strong> lesen ihr eigenes Profil und ändern darin Name, Telefon und Adresse. Sie lesen nur ihre eigenen Bestellungen.</li>
+    <li><strong>Admin:</strong> liest alles und pflegt Produkte, Zielgruppen und Zuordnungen.</li>
+    <li><strong>Die Rolle</strong> kann über die Website niemand ändern, auch nicht die eigene.</li>
   </ul>
 
   <footer>
