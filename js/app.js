@@ -234,15 +234,96 @@ document.addEventListener("click",e=>{
    Jede Karte hat data-gruppen="auswanderer rentner selbst".
    Passt die Gruppe nicht, wird die Karte mit "hidden" ausgeblendet. */
 const filter=$("#filter"),grid=$("#grid");
+function filterAnwenden(){
+ if(!filter||!grid)return;
+ const aktiv=filter.querySelector('[aria-pressed="true"]');
+ const f=aktiv?aktiv.dataset.f:"alle";
+ grid.querySelectorAll("[data-gruppen]").forEach(karte=>{
+  karte.hidden=!(f==="alle"||karte.dataset.gruppen.split(" ").includes(f));
+ });
+}
 if(filter&&grid){
  filter.addEventListener("click",e=>{
   const b=e.target.closest("[data-f]");if(!b)return;
-  const f=b.dataset.f;
   filter.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  grid.querySelectorAll("[data-gruppen]").forEach(karte=>{
-   karte.hidden=!(f==="alle"||karte.dataset.gruppen.split(" ").includes(f));
-  });
+  filterAnwenden();
  });
+}
+
+/* ===== Datenbank (Supabase): Angebote laden =====
+   URL und Publishable Key stehen in js/supabase-config.js.
+   Gelesen wird über die REST-Schnittstelle von Supabase mit fetch –
+   ohne zusätzliche Bibliothek. Besucher dürfen nur aktive Produkte lesen
+   (RLS in supabase/schema.sql).
+   Klappt das Laden nicht (offline, Supabase noch nicht eingerichtet),
+   bleiben die Angebote aus dem HTML stehen: Die Seite funktioniert trotzdem. */
+const DB=window.SUPABASE_KONFIG||{};
+const dbBereit=typeof DB.url==="string"&&/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(DB.url)
+ &&typeof DB.publishableKey==="string"&&DB.publishableKey.startsWith("sb_publishable_");
+
+async function dbLesen(pfad){
+ if(!dbBereit)throw new Error("Supabase ist noch nicht eingerichtet (js/supabase-config.js)");
+ const antwort=await fetch(DB.url+"/rest/v1/"+pfad,{headers:{apikey:DB.publishableKey,Accept:"application/json"}});
+ if(!antwort.ok)throw new Error("Datenbank antwortet mit Status "+antwort.status);
+ return antwort.json();
+}
+
+const GRUPPEN_NAMEN={auswanderer:"Auswanderer",rentner:"Rentner",selbst:"Selbständige"};
+function zielgruppenText(kuerzel){
+ if(kuerzel.length===0||kuerzel.length===Object.keys(GRUPPEN_NAMEN).length)return "Für alle";
+ return "Für "+kuerzel.map(k=>GRUPPEN_NAMEN[k]||k).join(" & ");
+}
+
+/* Eine Angebotskarte bauen – genau wie im HTML. Mit textContent statt
+   innerHTML, damit Text aus der Datenbank nie als Code ausgeführt wird. */
+function karteBauen(p){
+ const neu=(tag,klasse,text)=>{const el=document.createElement(tag);if(klasse)el.className=klasse;if(text!=null)el.textContent=text;return el};
+ const kuerzel=(p.produkt_zielgruppen||[]).map(z=>z.zielgruppen&&z.zielgruppen.kuerzel).filter(Boolean);
+ const karte=neu("article","prod");
+ karte.dataset.gruppen=kuerzel.join(" ");
+ karte.dataset.preisCent=String(p.preis_cent);
+ const link=neu("a","details","Details ansehen");
+ link.href="produkte/"+encodeURIComponent(p.slug)+".html";
+ link.append(neu("span","sr-only",": "+p.name));
+ const preis=neu("span","price",euro(p.preis_cent));
+ preis.append(neu("small",null,"inkl. MwSt."));
+ const knopf=neu("button","add","In den Warenkorb");knopf.type="button";
+ const zeile=neu("div","row");zeile.append(preis,knopf);
+ karte.append(neu("span","tag",zielgruppenText(kuerzel)),neu("h3","prod-name",p.name),neu("p",null,p.beschreibung||""),link,zeile);
+ return karte;
+}
+
+/* Startseite: Karten aus der Datenbank */
+if(grid){
+ dbLesen("produkte?select=slug,name,beschreibung,preis_cent,produkt_zielgruppen(zielgruppen(kuerzel))&aktiv=eq.true&order=produkt_id")
+  .then(liste=>{
+   if(!Array.isArray(liste)||liste.length===0)return;   /* nichts bekommen: HTML-Karten behalten */
+   grid.replaceChildren(...liste.map(karteBauen));
+   grid.dataset.quelle="datenbank";
+   filterAnwenden();                                     /* gewählten Filter beibehalten */
+  })
+  .catch(err=>console.info("Angebote aus dem HTML angezeigt –",err.message));
+}
+
+/* Produktseite: Name und Preis aus der Datenbank (Slug = Dateiname) */
+const produktSeite=$("article.produkt[data-preis-cent]");
+if(produktSeite){
+ const slug=decodeURIComponent(location.pathname.split("/").pop().replace(/\.html$/,""));
+ dbLesen("produkte?select=name,preis_cent&slug=eq."+encodeURIComponent(slug))
+  .then(liste=>{
+   if(!Array.isArray(liste))return;
+   const knopf=produktSeite.querySelector(".add");
+   if(liste.length===0){                                 /* nicht (mehr) aktiv */
+    if(knopf){knopf.disabled=true;knopf.textContent="Zurzeit nicht buchbar"}
+    return;
+   }
+   const p=liste[0];
+   produktSeite.dataset.preisCent=String(p.preis_cent);
+   const name=produktSeite.querySelector(".prod-name");if(name)name.textContent=p.name;
+   const preis=produktSeite.querySelector(".price");
+   if(preis&&preis.firstChild&&preis.firstChild.nodeType===Node.TEXT_NODE)preis.firstChild.nodeValue=euro(p.preis_cent)+" ";
+  })
+  .catch(err=>console.info("Preis aus dem HTML angezeigt –",err.message));
 }
 
 /* ===== Warenkorb-Seite (nur warenkorb.html) ===== */

@@ -9,7 +9,8 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 ## Daten und Sicherheit
 - Alle Namen, Adressen, Kunden- und Kontaktdaten sind erfunden (Musterdaten). Niemals echte personenbezogene Daten verwenden.
 - API-Schlüssel, Passwörter und Zugangsdaten nie in den Code, sondern in eine `.env`-Datei, die in `.gitignore` steht.
-- Keine Inhalte von fremden Servern laden: Schriften, Skripte und Bilder liegen im Projekt (kein Google Fonts, kein CDN).
+- Ausnahme Supabase: Project URL und **Publishable Key** stehen in `js/supabase-config.js` (sie sind für den Browser gedacht, Schutz kommt von grant + RLS). Der **Secret Key** (`sb_secret_…`/service_role) kommt NIE in die Website, nie auf GitHub, nie in den Chat.
+- Keine Inhalte von fremden Servern laden: Schriften, Skripte und Bilder liegen im Projekt (kein Google Fonts, kein CDN). Einzige Ausnahme: Daten (kein Code) von der eigenen Supabase-Datenbank per `fetch` – ohne Bibliothek.
 
 ## Rechtstexte und Platzhalter
 - In `impressum.html` und `datenschutz.html` stehen Platzhalter mit „AUSFÜLLEN:“ (`<mark class="platzhalter">AUSFÜLLEN: …</mark>`, gelb hinterlegt). Diese trägt die Inhaberin selbst aus. Claude trägt dort niemals echte persönliche Daten ein.
@@ -40,7 +41,8 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - Jede Seite hat einen eigenen `<title>`, `lang="de"`, Bilder mit Alternativtext und einen Weg zurück (Brotkrumen + „← Zurück zur Übersicht“).
 - Neue Seiten bekommen die Favicon-Zeilen im `<head>` (in Unterordnern mit `../`).
 - Preise immer mit „inkl. MwSt.“; keine Versandkosten – es sind persönliche Dienstleistungen.
-- Produktdaten stehen fest im HTML, keine Datendatei. Jede Angebotskarte bzw. Produktseite hat `data-preis-cent` und eine Überschrift mit der Klasse `prod-name`; die Karten der Startseite zusätzlich `data-gruppen` für den Filter.
+- Produktdaten kommen aus der Datenbank (Supabase, Tabelle `produkte`): `app.js` baut die Karten der Startseite neu und aktualisiert Name/Preis auf den Produktseiten (Slug = Dateiname). Die Karten und Preise im HTML bleiben als Reserve, falls die Datenbank nicht erreichbar ist – Änderungen an Preisen daher in der Datenbank UND im HTML. Jede Angebotskarte bzw. Produktseite hat `data-preis-cent` und eine Überschrift mit der Klasse `prod-name`; die Karten der Startseite zusätzlich `data-gruppen` für den Filter.
+- `js/supabase-config.js` wird auf allen Seiten VOR `app.js` eingebunden (beide mit `defer`).
 
 ## Warenkorb
 - Der Warenkorb liegt im lokalen Speicher des Browsers (`localStorage`, Schlüssel `neustart-warenkorb`).

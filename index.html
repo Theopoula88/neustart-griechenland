@@ -10,6 +10,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
+<script src="js/supabase-config.js" defer></script>
 <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -128,7 +129,9 @@
    <button class="tab" type="button" aria-pressed="false" data-f="rentner">Rentner</button>
    <button class="tab" type="button" aria-pressed="false" data-f="selbst">Selbständige</button>
   </div>
-  <!-- Die 8 Angebote stehen fest im HTML.
+  <!-- Die Angebote kommen aus der Datenbank (Supabase, Tabelle produkte): app.js ersetzt
+       diese Karten beim Laden. Die 8 Karten hier sind die Reserve, falls die Datenbank
+       nicht erreichbar ist – Preise und Namen hier also gleich halten wie in der Datenbank.
        data-gruppen: für wen das Angebot ist (für den Filter)
        data-preis-cent: Preis in Cent (für den Warenkorb) – muss zum angezeigten Preis passen -->
   <div class="grid" id="grid">
