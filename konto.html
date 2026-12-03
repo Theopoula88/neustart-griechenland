@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mein Konto – Neustart Griechenland</title>
+<meta name="description" content="Anmelden, registrieren und das eigene Kundenkonto bei Neustart Griechenland verwalten.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/supabase-config.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<p class="demo-hinweis">Demo-Shop: keine echten Bestellungen</p>
+<header>
+ <div class="bar">
+  <a class="logo" href="index.html#start">Neustart <span>Ελλάδα</span></a>
+  <button class="menubtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="hauptmenu">Menü</button>
+  <nav id="hauptmenu" aria-label="Hauptmenü">
+   <a href="index.html#woerter">Erste Wörter</a><a href="index.html#behoerden">Behördengänge</a><a href="index.html#angebote">Angebote</a><a href="index.html#kontakt">Kontakt</a><a class="konto-link" href="konto.html" aria-current="page">Anmelden</a>
+  </nav>
+  <button class="vorlesen" id="vorlesen" type="button" hidden><span aria-hidden="true">🔊</span> <span class="vorlesen-text">Vorlesen</span></button>
+  <a class="cartbtn" href="warenkorb.html">Warenkorb <b class="cart-count">0</b><span class="sr-only"> Angebote</span></a>
+ </div>
+ <div class="ticker" aria-label="Liveticker Auswanderung">
+  <div class="live"><i></i>LIVE</div>
+  <div class="track"><div class="run" id="run"></div></div>
+  <button class="tickstop" id="tickstop" aria-pressed="false">⏸ Anhalten</button>
+ </div>
+</header>
+
+<main class="band" id="inhalt">
+ <div class="wrap">
+  <nav class="crumbs" aria-label="Sie sind hier">
+   <ol><li><a href="index.html">Startseite</a></li><li aria-current="page">Mein Konto</li></ol>
+  </nav>
+
+  <h1 id="kontoTitel" tabindex="-1">Mein Konto</h1>
+
+  <!-- NICHT angemeldet: Anmelden und Registrieren (app.js blendet um) -->
+  <div id="kontoGast">
+   <p class="muster">Demo-Shop: Bitte nur erfundene Testdaten verwenden, z. B. eine Adresse mit <strong>@example.org</strong>. Ihr Passwort sieht diese Seite nicht – es geht direkt an den Anmelde-Dienst und wird dort verschlüsselt gespeichert.</p>
+
+   <div class="konto-spalten">
+    <section class="konto-karte" aria-labelledby="anmeldenTitel">
+     <h2 id="anmeldenTitel">Anmelden</h2>
+     <form id="anmeldenForm">
+      <label>E-Mail <input type="email" name="email" autocomplete="username" required></label>
+      <label>Passwort <input type="password" name="passwort" autocomplete="current-password" required></label>
+      <button class="btn blue" type="submit">Anmelden</button>
+      <p class="form-fehler" id="anmeldenFehler" role="alert"></p>
+     </form>
+    </section>
+
+    <section class="konto-karte" aria-labelledby="registrierenTitel">
+     <h2 id="registrierenTitel">Neu registrieren</h2>
+     <form id="registrierenForm">
+      <label>Vorname <span class="small">(freiwillig)</span> <input type="text" name="vorname" autocomplete="given-name" maxlength="80"></label>
+      <label>Nachname <span class="small">(freiwillig)</span> <input type="text" name="nachname" autocomplete="family-name" maxlength="80"></label>
+      <label>E-Mail <input type="email" name="email" autocomplete="email" required></label>
+      <label>Passwort <span class="small">(mindestens 8 Zeichen)</span> <input type="password" name="passwort" autocomplete="new-password" minlength="8" required></label>
+      <button class="btn blue" type="submit">Konto anlegen</button>
+      <p class="form-fehler" id="registrierenFehler" role="alert"></p>
+     </form>
+    </section>
+   </div>
+  </div>
+
+  <!-- ANGEMELDET: Mein Konto -->
+  <div id="kontoBereich" hidden>
+   <div class="konto-kopf">
+    <p>Angemeldet als <strong id="kontoEmail"></strong><br>Konto-Art: <strong id="kontoRolle">…</strong></p>
+    <button class="btn line" id="abmelden" type="button">Abmelden</button>
+   </div>
+
+   <section class="konto-karte" aria-labelledby="profilTitel">
+    <h2 id="profilTitel">Name und Adresse</h2>
+    <p class="small">Alle Angaben sind freiwillig. Wir brauchen sie erst für eine Rechnung.</p>
+    <form id="profilForm" class="profil-form">
+     <label>Vorname <input type="text" name="vorname" autocomplete="given-name" maxlength="80"></label>
+     <label>Nachname <input type="text" name="nachname" autocomplete="family-name" maxlength="80"></label>
+     <label>Telefon <input type="tel" name="telefon" autocomplete="tel" maxlength="40"></label>
+     <label>Straße <input type="text" name="strasse" autocomplete="address-line1" maxlength="120"></label>
+     <label>Hausnummer <input type="text" name="hausnummer" maxlength="20"></label>
+     <label>PLZ <input type="text" name="plz" autocomplete="postal-code" maxlength="12"></label>
+     <label>Ort <input type="text" name="ort" autocomplete="address-level2" maxlength="80"></label>
+     <label>Land <span class="small">(2 Buchstaben, z. B. DE oder GR)</span> <input type="text" name="land" autocomplete="country" maxlength="2" pattern="[A-Za-z]{2}"></label>
+     <button class="btn blue" type="submit">Speichern</button>
+     <p class="form-fehler" id="profilFehler" role="alert"></p>
+    </form>
+   </section>
+
+   <section class="konto-karte" aria-labelledby="bestellTitel">
+    <h2 id="bestellTitel">Meine Bestellungen</h2>
+    <div id="meineBestellungen"><p>Wird geladen …</p></div>
+   </section>
+  </div>
+
+  <noscript><p>Für das Kundenkonto wird JavaScript benötigt.</p></noscript>
+
+  <a class="zurueck" href="index.html">← Zurück zur Übersicht</a>
+ </div>
+</main>
+
+<footer class="band">
+ <div class="wrap"><span>Neustart Ελλάδα – Sprachhilfe &amp; Begleitung für die ersten drei Monate</span><span><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="index.html#agb">AGB &amp; Widerruf</a> · Übungs-Demo-Webseite</span></div>
+</footer>
+
+<a class="fab" id="fab" href="warenkorb.html"><span aria-hidden="true">🛒</span> Warenkorb <b class="cart-count">0</b><span class="sr-only"> Angebote</span></a>
+<!-- Statusmeldungen: steht schon beim Laden (leer) in der Seite, damit Screenreader spätere Meldungen ansagen -->
+<div class="toast" id="status" role="status" aria-live="polite"></div>
+</body>
+</html>

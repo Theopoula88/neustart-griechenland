@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verwaltung – Neustart Griechenland</title>
+<meta name="description" content="Verwaltung des Demo-Shops (nur für Admins).">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/supabase-config.js" defer></script>
+<script src="js/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#inhalt">Zum Inhalt springen</a>
+<p class="demo-hinweis">Demo-Shop: keine echten Bestellungen</p>
+<header>
+ <div class="bar">
+  <a class="logo" href="index.html#start">Neustart <span>Ελλάδα</span></a>
+  <button class="menubtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="hauptmenu">Menü</button>
+  <nav id="hauptmenu" aria-label="Hauptmenü">
+   <a href="index.html#woerter">Erste Wörter</a><a href="index.html#behoerden">Behördengänge</a><a href="index.html#angebote">Angebote</a><a href="index.html#kontakt">Kontakt</a><a class="konto-link" href="konto.html">Anmelden</a>
+  </nav>
+  <button class="vorlesen" id="vorlesen" type="button" hidden><span aria-hidden="true">🔊</span> <span class="vorlesen-text">Vorlesen</span></button>
+  <a class="cartbtn" href="warenkorb.html">Warenkorb <b class="cart-count">0</b><span class="sr-only"> Angebote</span></a>
+ </div>
+ <div class="ticker" aria-label="Liveticker Auswanderung">
+  <div class="live"><i></i>LIVE</div>
+  <div class="track"><div class="run" id="run"></div></div>
+  <button class="tickstop" id="tickstop" aria-pressed="false">⏸ Anhalten</button>
+ </div>
+</header>
+
+<main class="band" id="inhalt">
+ <div class="wrap">
+  <nav class="crumbs" aria-label="Sie sind hier">
+   <ol><li><a href="index.html">Startseite</a></li><li><a href="konto.html">Mein Konto</a></li><li aria-current="page">Verwaltung</li></ol>
+  </nav>
+
+  <h1>Verwaltung</h1>
+
+  <!-- Zugang wird geprüft. Die Daten selbst schützt die Datenbank (RLS):
+       Ohne Admin-Rolle liefert sie nichts aus, egal was diese Seite anzeigt. -->
+  <div id="adminInfo">
+   <p id="adminText">Zugang wird geprüft …</p>
+   <a class="btn blue" id="adminLogin" href="konto.html" hidden>Zur Anmeldung</a>
+  </div>
+
+  <div id="adminBereich" hidden>
+   <section class="konto-karte" aria-labelledby="admProdTitel">
+    <h2 id="admProdTitel">Produkte</h2>
+    <p class="small">Preis in Euro inkl. MwSt. Inaktive Produkte sind im Shop nicht sichtbar. Hinweis: Die Preise im HTML (Reserve, falls die Datenbank nicht erreichbar ist) bei Änderungen ebenfalls anpassen.</p>
+    <div class="admin-liste" id="adminProdukte"></div>
+   </section>
+
+   <section class="konto-karte" aria-labelledby="admBestTitel">
+    <h2 id="admBestTitel">Alle Bestellungen</h2>
+    <div id="adminBestellungen"></div>
+   </section>
+
+   <section class="konto-karte" aria-labelledby="admKundTitel">
+    <h2 id="admKundTitel">Kundenprofile</h2>
+    <p class="small">Die E-Mail-Adressen stehen nur im Anmelde-Dienst (Supabase → Authentication), nicht in dieser Liste.</p>
+    <div id="adminProfile"></div>
+   </section>
+  </div>
+
+  <noscript><p>Für die Verwaltung wird JavaScript benötigt.</p></noscript>
+
+  <a class="zurueck" href="konto.html">← Zurück zu Mein Konto</a>
+ </div>
+</main>
+
+<footer class="band">
+ <div class="wrap"><span>Neustart Ελλάδα – Sprachhilfe &amp; Begleitung für die ersten drei Monate</span><span><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="index.html#agb">AGB &amp; Widerruf</a> · Übungs-Demo-Webseite</span></div>
+</footer>
+
+<a class="fab" id="fab" href="warenkorb.html"><span aria-hidden="true">🛒</span> Warenkorb <b class="cart-count">0</b><span class="sr-only"> Angebote</span></a>
+<!-- Statusmeldungen: steht schon beim Laden (leer) in der Seite, damit Screenreader spätere Meldungen ansagen -->
+<div class="toast" id="status" role="status" aria-live="polite"></div>
+</body>
+</html>

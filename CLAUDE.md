@@ -21,6 +21,7 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - Alle `.html`-Seiten: nur HTML, kein `<style>`, kein Inline-`<script>`
 - `index.html`: Startseite (Angebotskarten stehen fest im HTML)
 - `warenkorb.html`: Warenkorb-Seite
+- `konto.html`: Anmelden, Registrieren, „Mein Konto“ (Name/Adresse ändern, eigene Bestellungen); `admin.html`: Verwaltung (nur Admins). Beide mit `noindex`.
 - `impressum.html`, `datenschutz.html`: Rechtstexte als eigene Seiten (Fußzeilen verlinken dorthin); „AGB & Widerruf“ steht weiter in `index.html#agb`
 - `produkte/`: eine Seite pro Angebot
 - `bilder/`: selbst gezeichnete SVG-Illustrationen (keine Fotos echter Personen), dazu `kompass.svg` (selbst gezeichnet, Nadel zeigt nach Südosten auf „Ελλάδα“)
@@ -34,7 +35,7 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 
 ## Mehrere Seiten
 - Produktseiten liegen in `produkte/`. Dateinamen klein, mit Bindestrich, ohne Umlaute (z. B. `begleitung-steuernummer-afm.html`).
-- Kopf, Menü (auch Handy-Menü), Liveticker, Demo-Hinweis und Fuß auf ALLEN Seiten gleich ändern (`index.html`, `warenkorb.html`, `impressum.html`, `datenschutz.html`, alle Seiten in `produkte/`).
+- Kopf, Menü (auch Handy-Menü), Liveticker, Demo-Hinweis und Fuß auf ALLEN Seiten gleich ändern (`index.html`, `warenkorb.html`, `konto.html`, `admin.html`, `impressum.html`, `datenschutz.html`, alle Seiten in `produkte/`).
 - Jede Seite muss auf Handy (ab 320 px), Tablet und Desktop ohne waagerechtes Scrollen und ohne abgeschnittene Inhalte funktionieren. Nach Änderungen in schmaler Breite prüfen.
 - Pfade aus Unterordnern mit `../` (z. B. `../css/style.css`, `../index.html#kontakt`).
 - `app.js` prüft vor jedem Teil, ob sein Element auf der Seite existiert (z. B. `if ($("#words")) { … }`). Auf keiner Seite darf ein JavaScript-Fehler entstehen.
@@ -43,6 +44,13 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - Preise immer mit „inkl. MwSt.“; keine Versandkosten – es sind persönliche Dienstleistungen.
 - Produktdaten kommen aus der Datenbank (Supabase, Tabelle `produkte`): `app.js` baut die Karten der Startseite neu und aktualisiert Name/Preis auf den Produktseiten (Slug = Dateiname). Die Karten und Preise im HTML bleiben als Reserve, falls die Datenbank nicht erreichbar ist – Änderungen an Preisen daher in der Datenbank UND im HTML. Jede Angebotskarte bzw. Produktseite hat `data-preis-cent` und eine Überschrift mit der Klasse `prod-name`; die Karten der Startseite zusätzlich `data-gruppen` für den Filter.
 - `js/supabase-config.js` wird auf allen Seiten VOR `app.js` eingebunden (beide mit `defer`).
+
+## Anmeldung und Rollen
+- Login über Supabase Auth (`/auth/v1/`) per `fetch`, ohne Bibliothek. Das Passwort wird nirgends auf der Seite gespeichert.
+- Der Zugangs-Token liegt im `localStorage` (Schlüssel `neustart-anmeldung`) und gilt in allen Tabs, bis „Abmelden“ gedrückt wird (die Inhaberin hat sessionStorage beim Testen als zu umständlich empfunden). Zugriffe immer in `try/catch`.
+- Im Menü aller Seiten steht der Link `a.konto-link` („Anmelden“ / „Mein Konto“); `app.js` ergänzt für Admins „Verwaltung“.
+- Die Rolle (`kunde`/`admin`) steht nur in `profiles` und wird nur im SQL Editor vergeben. Was jemand sehen und ändern darf, entscheidet die Datenbank (grant + RLS), nie das JavaScript.
+- Testkonten nur mit erfundenen Adressen (`@example.org`). Passwörter nie in den Code oder den Chat.
 
 ## Warenkorb
 - Der Warenkorb liegt im lokalen Speicher des Browsers (`localStorage`, Schlüssel `neustart-warenkorb`).

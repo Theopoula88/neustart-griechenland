@@ -326,6 +326,325 @@ if(produktSeite){
   .catch(err=>console.info("Preis aus dem HTML angezeigt –",err.message));
 }
 
+/* ===== Anmeldung (Supabase Auth, auf allen Seiten) =====
+   Registrieren, Anmelden und Abmelden laufen über den Anmelde-Dienst von
+   Supabase (/auth/v1/) – mit fetch, ohne Bibliothek.
+   - Das Passwort geht direkt an Supabase und wird auf der Seite nirgends gespeichert.
+   - Nach dem Anmelden bekommt der Browser einen Zugangs-Token (eine Art
+     Eintrittskarte, gilt 1 Stunde). Er liegt im localStorage und gilt in allen Tabs,
+     bis man auf „Abmelden“ klickt.
+   - Mit dem Token fragt die Seite die Datenbank „als diese Person“. Was sie sehen
+     und ändern darf, entscheiden die Regeln (grant + RLS) in supabase/schema.sql.
+   - Die Rolle merken wir uns nur, um im Menü „Verwaltung“ zu zeigen. Ob jemand
+     wirklich Admin ist, prüft immer die Datenbank. */
+const LOGIN_SCHLUESSEL="neustart-anmeldung";
+function loginLaden(){
+ try{const s=JSON.parse(localStorage.getItem(LOGIN_SCHLUESSEL));return s&&s.access_token?s:null}
+ catch(e){return null}
+}
+function loginSpeichern(s){
+ try{if(s)localStorage.setItem(LOGIN_SCHLUESSEL,JSON.stringify(s));else localStorage.removeItem(LOGIN_SCHLUESSEL)}
+ catch(e){}
+}
+
+/* Anfrage an den Anmelde-Dienst. Fehler bekommen einen Code (z. B. "invalid_credentials") */
+async function authAnfrage(pfad,daten,token){
+ if(!dbBereit)throw new Error("Supabase ist noch nicht eingerichtet (js/supabase-config.js)");
+ const kopfzeilen={apikey:DB.publishableKey,"Content-Type":"application/json"};
+ if(token)kopfzeilen.Authorization="Bearer "+token;
+ const antwort=await fetch(DB.url+"/auth/v1/"+pfad,{method:"POST",headers:kopfzeilen,body:JSON.stringify(daten||{})});
+ let j={};try{j=await antwort.json()}catch(e){}   /* Abmelden antwortet ohne Inhalt */
+ if(!antwort.ok){
+  const f=new Error(j.msg||j.error_description||j.message||"Status "+antwort.status);
+  f.code=j.error_code||j.error||"";f.status=antwort.status;throw f;
+ }
+ return j;
+}
+
+/* Aus der Antwort von Supabase nur das Nötige merken */
+const sitzungBauen=(j,rolle)=>({
+ access_token:j.access_token,refresh_token:j.refresh_token,
+ expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),
+ user_id:j.user&&j.user.id,email:j.user&&j.user.email,rolle:rolle||"kunde"
+});
+
+/* Gültige Sitzung holen. Läuft der Token in weniger als 1 Minute ab,
+   holt der refresh_token einen neuen (ohne erneute Passwort-Eingabe). */
+async function sitzungHolen(){
+ const s=loginLaden();if(!s)return null;
+ if(s.expires_at-60>Date.now()/1000)return s;
+ try{
+  const neu=sitzungBauen(await authAnfrage("token?grant_type=refresh_token",{refresh_token:s.refresh_token}),s.rolle);
+  loginSpeichern(neu);return neu;
+ }catch(e){loginSpeichern(null);return null}
+}
+
+/* Datenbank-Anfrage ALS angemeldete Person (Token im Authorization-Kopf) */
+async function dbAlsNutzer(pfad,{methode="GET",daten}={}){
+ const s=await sitzungHolen();
+ if(!s)throw Object.assign(new Error("Nicht angemeldet"),{code:"nicht_angemeldet"});
+ const kopfzeilen={apikey:DB.publishableKey,Authorization:"Bearer "+s.access_token,Accept:"application/json"};
+ if(daten){kopfzeilen["Content-Type"]="application/json";kopfzeilen.Prefer="return=representation"}
+ const antwort=await fetch(DB.url+"/rest/v1/"+pfad,{method:methode,headers:kopfzeilen,body:daten?JSON.stringify(daten):undefined});
+ if(antwort.status===401){loginSpeichern(null);kopfAnmeldung();throw Object.assign(new Error("Anmeldung abgelaufen"),{code:"nicht_angemeldet"})}
+ if(!antwort.ok)throw new Error("Datenbank antwortet mit Status "+antwort.status);
+ return antwort.json();
+}
+
+/* Menü: „Anmelden“ bzw. „Mein Konto“; Admins sehen zusätzlich „Verwaltung“ */
+const kontoLink=$("#hauptmenu .konto-link");
+function kopfAnmeldung(){
+ if(!kontoLink)return;
+ const s=loginLaden();
+ kontoLink.textContent=s?"Mein Konto":"Anmelden";
+ let adminLink=$("#hauptmenu .admin-link");
+ if(s&&s.rolle==="admin"){
+  if(!adminLink){
+   adminLink=document.createElement("a");
+   adminLink.className="admin-link";adminLink.textContent="Verwaltung";
+   adminLink.href=kontoLink.getAttribute("href").replace(/konto\.html$/,"admin.html");
+   if(/\/admin\.html$/.test(location.pathname))adminLink.setAttribute("aria-current","page");
+   kontoLink.after(adminLink);
+  }
+ }else if(adminLink)adminLink.remove();
+}
+kopfAnmeldung();
+window.addEventListener("pageshow",kopfAnmeldung);
+window.addEventListener("storage",e=>{if(e.key===LOGIN_SCHLUESSEL||e.key===null)kopfAnmeldung()}); /* An- oder Abmelden in einem anderen Tab */
+
+/* Verständliche Fehlermeldungen statt englischer Codes */
+function authFehlerText(f){
+ const c=f.code||"";
+ if(f instanceof TypeError)return "Keine Verbindung zum Anmelde-Dienst. Bitte die Internetverbindung prüfen.";
+ if(c==="invalid_credentials"||c==="invalid_grant")return "E-Mail oder Passwort stimmt nicht.";
+ if(c==="email_not_confirmed")return "Die E-Mail-Adresse ist noch nicht bestätigt. Bitte zuerst den Link in der Bestätigungs-E-Mail öffnen.";
+ if(c==="user_already_exists"||c==="email_exists")return "Für diese E-Mail gibt es schon ein Konto. Bitte stattdessen anmelden.";
+ if(c==="weak_password")return "Das Passwort ist zu schwach. Bitte mindestens 8 Zeichen verwenden.";
+ if(c==="email_address_invalid")return "Diese E-Mail-Adresse nimmt der Anmelde-Dienst nicht an.";
+ if(c==="signup_disabled")return "Registrieren ist zurzeit ausgeschaltet.";
+ if(f.status===429||c.startsWith("over_"))return "Zu viele Versuche in kurzer Zeit. Bitte etwas später erneut versuchen.";
+ return "Das hat nicht geklappt ("+f.message+").";
+}
+
+/* Kleine Hilfe: Element mit Klasse und Text bauen (textContent = Daten nie als Code) */
+function neuesEl(tag,klasse,text){
+ const el=document.createElement(tag);if(klasse)el.className=klasse;if(text!=null)el.textContent=text;return el;
+}
+const datumFormat=new Intl.DateTimeFormat("de-DE",{dateStyle:"medium",timeStyle:"short"});
+const euroFeld=cent=>(cent/100).toFixed(2).replace(".",",");   /* 8900 -> "89,00" für Eingabefelder */
+
+/* Bestellungen als Liste zeigen (Mein Konto und Verwaltung) */
+function bestellungenZeigen(ziel,liste,mitKunde){
+ ziel.replaceChildren();
+ if(!liste.length){ziel.append(neuesEl("p",null,"Noch keine Bestellungen."));return}
+ const ul=neuesEl("ul","bestell-liste");
+ for(const b of liste){
+  const pos=b.bestellpositionen||[];
+  const li=neuesEl("li","bestellung");
+  li.append(neuesEl("h3",null,"Bestellung Nr. "+b.bestellung_id),
+   neuesEl("p","small",datumFormat.format(new Date(b.bestellt_am))+" · Status: "+b.status));
+  if(mitKunde)li.append(neuesEl("p",null,"Rechnung an: "+[b.rechnung_name,b.rechnung_email,b.rechnung_ort].filter(Boolean).join(", ")+(b.user_id?"":" (Gast)")));
+  const pl=neuesEl("ul","positionen");
+  for(const p of pos)pl.append(neuesEl("li",null,p.menge+" × "+p.produktname+" – "+euro(p.menge*p.einzelpreis_cent)));
+  li.append(pl,neuesEl("p","bestell-summe","Summe: "+euro(pos.reduce((s,p)=>s+p.menge*p.einzelpreis_cent,0))+" inkl. MwSt."));
+  ul.append(li);
+ }
+ ziel.append(ul);
+}
+
+/* ===== Mein Konto (nur konto.html) ===== */
+const kontoGast=$("#kontoGast");
+if(kontoGast){
+ const kontoBereich=$("#kontoBereich"),profilForm=$("#profilForm");
+ const PROFIL_FELDER=["vorname","nachname","telefon","strasse","hausnummer","plz","ort","land"];
+ const hinweis=(id,text)=>{$(id).textContent=text||""};
+
+ /* Je nach Anmeldung: Formulare ODER Mein Konto zeigen */
+ async function kontoZeigen(){
+  const s=await sitzungHolen();
+  kopfAnmeldung();
+  kontoGast.hidden=!!s;kontoBereich.hidden=!s;
+  if(!s)return;
+  $("#kontoEmail").textContent=s.email||"";
+  try{
+   const [p]=await dbAlsNutzer("profiles?select="+PROFIL_FELDER.join(",")+",rolle&user_id=eq."+encodeURIComponent(s.user_id));
+   if(p){
+    for(const f of PROFIL_FELDER)profilForm.elements[f].value=p[f]||"";
+    $("#kontoRolle").textContent=p.rolle==="admin"?"Admin (Verwaltung)":"Kundenkonto";
+    if(p.rolle!==s.rolle){s.rolle=p.rolle;loginSpeichern(s);kopfAnmeldung()}
+   }else $("#kontoRolle").textContent="Kundenkonto";
+  }catch(f){hinweis("#profilFehler","Name und Adresse konnten nicht geladen werden.")}
+  try{
+   /* nur die EIGENEN Bestellungen (auch für Admins, die sonst alle sehen dürften) */
+   const liste=await dbAlsNutzer("bestellungen?select=bestellung_id,bestellt_am,status,bestellpositionen(produktname,menge,einzelpreis_cent)&user_id=eq."+encodeURIComponent(s.user_id)+"&order=bestellt_am.desc");
+   bestellungenZeigen($("#meineBestellungen"),liste,false);
+  }catch(f){$("#meineBestellungen").textContent="Bestellungen konnten nicht geladen werden."}
+ }
+
+ /* Anmelden */
+ $("#anmeldenForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const form=e.currentTarget,knopf=form.querySelector("button");
+  hinweis("#anmeldenFehler","");knopf.disabled=true;
+  try{
+   const j=await authAnfrage("token?grant_type=password",{email:form.elements.email.value.trim(),password:form.elements.passwort.value});
+   loginSpeichern(sitzungBauen(j));
+   form.reset();
+   await kontoZeigen();
+   meldung("Sie sind angemeldet.");
+   $("#kontoTitel").focus();
+  }catch(f){hinweis("#anmeldenFehler",authFehlerText(f))}
+  finally{knopf.disabled=false}
+ });
+
+ /* Registrieren: Vor- und Nachname gehen als "data" mit – daraus legt der
+    Trigger in der Datenbank das Profil an (siehe supabase/schema.sql) */
+ $("#registrierenForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const form=e.currentTarget,knopf=form.querySelector("button");
+  const wert=n=>form.elements[n].value.trim();
+  hinweis("#registrierenFehler","");knopf.disabled=true;
+  try{
+   const j=await authAnfrage("signup",{email:wert("email"),password:form.elements.passwort.value,
+    data:{vorname:wert("vorname"),nachname:wert("nachname")}});
+   form.reset();
+   if(j.access_token){                       /* ohne E-Mail-Bestätigung: sofort angemeldet */
+    loginSpeichern(sitzungBauen(j));
+    await kontoZeigen();
+    meldung("Willkommen! Ihr Konto ist angelegt.");
+    $("#kontoTitel").focus();
+   }else{                                    /* mit E-Mail-Bestätigung */
+    hinweis("#registrierenFehler","Fast geschafft: Bitte bestätigen Sie Ihre E-Mail-Adresse über den Link in der E-Mail. Danach können Sie sich anmelden.");
+   }
+  }catch(f){hinweis("#registrierenFehler",authFehlerText(f))}
+  finally{knopf.disabled=false}
+ });
+
+ /* Abmelden: Token bei Supabase ungültig machen und hier löschen */
+ $("#abmelden").addEventListener("click",async()=>{
+  const s=loginLaden();
+  if(s){try{await authAnfrage("logout",{},s.access_token)}catch(f){}}
+  loginSpeichern(null);profilForm.reset();hinweis("#profilFehler","");
+  await kontoZeigen();
+  meldung("Sie sind abgemeldet.");
+  $("#kontoTitel").focus();
+ });
+
+ /* Name und Adresse speichern. Die Rolle fehlt hier absichtlich:
+    Die Datenbank erlaubt nur diese Spalten (grant update (...) in schema.sql). */
+ profilForm.addEventListener("submit",async e=>{
+  e.preventDefault();
+  const knopf=profilForm.querySelector("button");
+  hinweis("#profilFehler","");
+  const daten={};
+  for(const f of PROFIL_FELDER){const v=profilForm.elements[f].value.trim();daten[f]=v===""?null:v}
+  if(daten.land)daten.land=daten.land.toUpperCase();
+  if(daten.land&&!/^[A-Z]{2}$/.test(daten.land)){hinweis("#profilFehler","Land bitte mit 2 Buchstaben angeben, z. B. DE oder GR.");return}
+  knopf.disabled=true;
+  try{
+   const s=await sitzungHolen();
+   if(!s)throw Object.assign(new Error("Nicht angemeldet"),{code:"nicht_angemeldet"});
+   const neu=await dbAlsNutzer("profiles?user_id=eq."+encodeURIComponent(s.user_id),{methode:"PATCH",daten});
+   if(!neu.length)throw new Error("Nichts gespeichert");
+   profilForm.elements.land.value=daten.land||"";
+   meldung("Name und Adresse gespeichert.");
+  }catch(f){
+   if(f.code==="nicht_angemeldet"){await kontoZeigen();meldung("Bitte erneut anmelden.")}
+   else hinweis("#profilFehler","Speichern hat nicht geklappt. Bitte später erneut versuchen.");
+  }
+  finally{knopf.disabled=false}
+ });
+
+ kontoZeigen();
+ window.addEventListener("pageshow",e=>{if(e.persisted)kontoZeigen()});
+}
+
+/* ===== Verwaltung (nur admin.html) =====
+   Die Seite selbst ist für jeden aufrufbar – die DATEN schützt die Datenbank:
+   Ohne Admin-Rolle liefert sie keine fremden Profile und Bestellungen aus
+   und lässt keine Preisänderung zu (RLS in supabase/schema.sql). */
+const adminBereich=$("#adminBereich");
+if(adminBereich){
+ const adminInfo=$("#adminInfo");
+ const keinZugang=(text,mitLogin)=>{
+  adminInfo.hidden=false;adminBereich.hidden=true;
+  $("#adminText").textContent=text;$("#adminLogin").hidden=!mitLogin;
+ };
+ /* "89,00" oder "89.5" -> 8900 bzw. 8950 Cent (ohne Kommazahl-Rundungsfehler) */
+ const centAusEuro=t=>{const m=String(t).trim().match(/^(\d{1,5})(?:[.,](\d{1,2}))?$/);return m?Number(m[1])*100+Number((m[2]||"0").padEnd(2,"0")):null};
+
+ function adminProdukteZeigen(liste){
+  const ziel=$("#adminProdukte");ziel.replaceChildren();
+  for(const p of liste){
+   const form=neuesEl("form","admin-produkt");form.dataset.id=p.produkt_id;
+   const preisLabel=neuesEl("label",null,"Preis in € ");
+   const preis=neuesEl("input");preis.name="preis";preis.inputMode="decimal";preis.required=true;preis.value=euroFeld(p.preis_cent);
+   preisLabel.append(preis);
+   const aktivLabel=neuesEl("label","check");
+   const aktiv=neuesEl("input");aktiv.type="checkbox";aktiv.name="aktiv";aktiv.checked=p.aktiv;
+   aktivLabel.append(aktiv," Aktiv (im Shop sichtbar)");
+   const knopf=neuesEl("button","btn blue","Speichern");knopf.type="submit";knopf.append(neuesEl("span","sr-only",": "+p.name));
+   const fehler=neuesEl("p","form-fehler");fehler.setAttribute("role","alert");
+   form.append(neuesEl("h3",null,p.name),neuesEl("p","small","Seite: produkte/"+p.slug+".html"),preisLabel,aktivLabel,knopf,fehler);
+   ziel.append(form);
+  }
+ }
+
+ function profileZeigen(liste){
+  const ziel=$("#adminProfile");ziel.replaceChildren();
+  if(!liste.length){ziel.append(neuesEl("p",null,"Noch keine Profile."));return}
+  const ul=neuesEl("ul","profil-liste");
+  for(const p of liste){
+   const li=neuesEl("li");
+   li.append(neuesEl("strong",null,[p.vorname,p.nachname].filter(Boolean).join(" ")||"(ohne Namen)"),
+    neuesEl("span",null," – "+(p.rolle==="admin"?"Admin":"Kundenkonto")+(p.ort?" – "+p.ort:"")+" – seit "+datumFormat.format(new Date(p.angelegt_am))));
+   ul.append(li);
+  }
+  ziel.append(ul);
+ }
+
+ /* Produkt speichern: Preis (in Cent) und aktiv/inaktiv */
+ $("#adminProdukte").addEventListener("submit",async e=>{
+  const form=e.target.closest("form.admin-produkt");if(!form)return;
+  e.preventDefault();
+  const fehler=form.querySelector(".form-fehler"),knopf=form.querySelector("button"),name=form.querySelector("h3").textContent;
+  fehler.textContent="";
+  const cent=centAusEuro(form.elements.preis.value);
+  if(cent===null){fehler.textContent="Preis bitte als Zahl angeben, z. B. 89,00.";form.elements.preis.focus();return}
+  knopf.disabled=true;
+  try{
+   const neu=await dbAlsNutzer("produkte?produkt_id=eq."+encodeURIComponent(form.dataset.id),{methode:"PATCH",daten:{preis_cent:cent,aktiv:form.elements.aktiv.checked}});
+   if(!neu.length)throw new Error("Nichts gespeichert");
+   form.elements.preis.value=euroFeld(neu[0].preis_cent);
+   meldung("Gespeichert: "+name+", "+euro(neu[0].preis_cent)+(neu[0].aktiv?", aktiv.":", inaktiv."));
+  }catch(f){fehler.textContent="Speichern hat nicht geklappt. Bitte erneut anmelden oder später versuchen."}
+  finally{knopf.disabled=false}
+ });
+
+ (async()=>{
+  const s=await sitzungHolen();
+  kopfAnmeldung();
+  if(!s)return keinZugang("Bitte zuerst mit einem Admin-Konto anmelden.",true);
+  try{
+   const [p]=await dbAlsNutzer("profiles?select=rolle&user_id=eq."+encodeURIComponent(s.user_id));
+   const rolle=p?p.rolle:"kunde";
+   if(rolle!==s.rolle){s.rolle=rolle;loginSpeichern(s);kopfAnmeldung()}
+   if(rolle!=="admin")return keinZugang("Kein Zugriff: Diese Seite ist nur für die Verwaltung.",false);
+   const [produkte,bestellungen,profile]=await Promise.all([
+    dbAlsNutzer("produkte?select=produkt_id,slug,name,preis_cent,aktiv&order=produkt_id"),
+    dbAlsNutzer("bestellungen?select=bestellung_id,user_id,bestellt_am,status,rechnung_name,rechnung_email,rechnung_ort,bestellpositionen(produktname,menge,einzelpreis_cent)&order=bestellt_am.desc"),
+    dbAlsNutzer("profiles?select=vorname,nachname,ort,rolle,angelegt_am&order=angelegt_am")
+   ]);
+   adminInfo.hidden=true;adminBereich.hidden=false;
+   adminProdukteZeigen(produkte);
+   bestellungenZeigen($("#adminBestellungen"),bestellungen,true);
+   profileZeigen(profile);
+  }catch(f){
+   keinZugang(f.code==="nicht_angemeldet"?"Bitte erneut anmelden.":"Die Daten konnten nicht geladen werden.",f.code==="nicht_angemeldet");
+  }
+ })();
+}
+
 /* ===== Warenkorb-Seite (nur warenkorb.html) ===== */
 const korbListe=$("#korbListe");
 if(korbListe){
