@@ -51,6 +51,13 @@
   </div>
 
   <div id="adminBereich" hidden>
+   <!-- Zwei Tabs: Verwaltung und Statistik (nur für Admins sichtbar, weil #adminBereich sonst versteckt bleibt) -->
+   <div class="tabs admin-tabs" role="tablist" aria-label="Bereiche der Verwaltung">
+    <button class="tab" type="button" role="tab" id="tabVerwaltung" aria-selected="true" aria-controls="panelVerwaltung">Verwaltung</button>
+    <button class="tab" type="button" role="tab" id="tabStatistik" aria-selected="false" aria-controls="panelStatistik" tabindex="-1">Statistik</button>
+   </div>
+
+   <div id="panelVerwaltung" role="tabpanel" aria-labelledby="tabVerwaltung">
    <section class="konto-karte" aria-labelledby="admProdTitel">
     <h2 id="admProdTitel">Produkte</h2>
     <p class="small">Preis in Euro inkl. MwSt. Inaktive Produkte sind im Shop nicht sichtbar. Hinweis: Die Preise im HTML (Reserve, falls die Datenbank nicht erreichbar ist) bei Änderungen ebenfalls anpassen.</p>
@@ -67,6 +74,29 @@
     <p class="small">Die E-Mail-Adressen stehen nur im Anmelde-Dienst (Supabase → Authentication), nicht in dieser Liste.</p>
     <div id="adminProfile"></div>
    </section>
+   </div>
+
+   <!-- Tab Statistik: Zahlen berechnet die Datenbank (Funktion statistik in supabase/statistik.sql) -->
+   <div id="panelStatistik" role="tabpanel" aria-labelledby="tabStatistik" hidden>
+    <section class="konto-karte" aria-labelledby="statTitel">
+     <h2 id="statTitel">Statistik</h2>
+     <p class="small">Gezählt wird nur, wer im Banner „Annehmen“ gewählt hat – anonym, ohne Namen. Admins werden nicht gezählt. Ereignisse, die älter als 30 Tage sind, löscht die Datenbank automatisch.</p>
+     <div class="filter" role="group" aria-label="Zeitraum">
+      <button class="tab" type="button" data-tage="7" aria-pressed="false">7 Tage</button>
+      <button class="tab" type="button" data-tage="30" aria-pressed="true">30 Tage</button>
+      <button class="btn line" type="button" id="statNeu">Aktualisieren</button>
+     </div>
+     <p id="statHinweis">Wird geladen …</p>
+     <div class="kennzahlen" id="statKennzahlen"></div>
+     <h3>Trichter: Wie weit kommen die Besuche?</h3>
+     <p class="small">Pro Schritt: Wie viele Besuche haben ihn erreicht. Prozent = Anteil an allen Besuchen.</p>
+     <ol class="trichter" id="statTrichter"></ol>
+     <h3>Top-Angebote</h3>
+     <ul class="profil-liste" id="statAngebote"></ul>
+     <h3>Alle Ereignisse (zum Nachzählen)</h3>
+     <ul class="profil-liste" id="statJe"></ul>
+    </section>
+   </div>
   </div>
 
   <noscript><p>Für die Verwaltung wird JavaScript benötigt.</p></noscript>
@@ -76,7 +106,7 @@
 </main>
 
 <footer class="band">
- <div class="wrap"><span>Neustart Ελλάδα – Sprachhilfe &amp; Begleitung für die ersten drei Monate</span><span><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="index.html#agb">AGB &amp; Widerruf</a> · Übungs-Demo-Webseite</span></div>
+ <div class="wrap"><span>Neustart Ελλάδα – Sprachhilfe &amp; Begleitung für die ersten drei Monate</span><span><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="index.html#agb">AGB &amp; Widerruf</a> · <a class="einstellungen-link" href="datenschutz.html#statistik">Datenschutz-Einstellungen</a> · Übungs-Demo-Webseite</span></div>
 </footer>
 
 <a class="fab" id="fab" href="warenkorb.html"><span aria-hidden="true">🛒</span> Warenkorb <b class="cart-count">0</b><span class="sr-only"> Angebote</span></a>

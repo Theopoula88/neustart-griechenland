@@ -52,6 +52,18 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - Die Rolle (`kunde`/`admin`) steht nur in `profiles` und wird nur im SQL Editor vergeben. Was jemand sehen und ändern darf, entscheidet die Datenbank (grant + RLS), nie das JavaScript.
 - Testkonten nur mit erfundenen Adressen (`@example.org`). Passwörter nie in den Code oder den Chat.
 
+## Statistik und Einwilligung (Tag 49)
+- Plan in `implementierungsplan.md`, Tabelle `ereignisse` in `supabase/statistik.sql` (führt die Inhaberin im SQL Editor aus), Test in `supabase/test_statistik.sql`.
+- Kein Google Analytics, keine fremden Skripte, keine Cookies: Ereignisse gehen per `fetch` als einzelne Zeile an die eigene Supabase-Datenbank.
+- **Vor dem Ja im Banner wird nichts gezählt und nichts gesendet.** „Ablehnen“ und „Annehmen“ sind gleich groß und gleich gestaltet, nichts ist vorausgewählt. Das Banner steht oben unter dem Demo-Hinweis und verdeckt nichts.
+- Die Wahl steht im `localStorage` (`neustart-einwilligung`: `statistik` true/false, `datum`). Die zufällige Besuchs-Nummer steht erst nach dem Ja im `sessionStorage` (`neustart-besuch`) und wird beim Widerruf gelöscht.
+- Widerruf: Link `a.einstellungen-link` „Datenschutz-Einstellungen“ im Fuß ALLER Seiten (Ziel ohne JavaScript: `datenschutz.html#statistik`).
+- Ereignisnamen wie bei Google Analytics: `page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `generate_lead`, `sign_up`, `login`. Neue Ereignisse zuerst in `implementierungsplan.md`, `datenmodell.md` und im `check` der Tabelle ergänzen.
+- Gespeichert werden nur Ereignis, Seite (`name.html` / `produkte/name.html`), ggf. Produkt-Slug und Betrag in Cent, Besuchs-Nummer, Zeitpunkt (setzt die Datenbank). Keine Namen, E-Mails, Konten oder IP-Adressen. Löschen nach 30 Tagen (pg_cron).
+- Rechte: Besucher und Kunden dürfen nur eintragen; lesen darf nur der Admin (grant + RLS). Der Admin zählt sich nicht selbst (JavaScript UND Datenbank).
+- Tab „Statistik“ in `admin.html`: Kennzahlen und Trichter kommen aus der Datenbank-Funktion `statistik(tage)`.
+- Ändert sich, was gezählt oder gespeichert wird: Abschnitt 4 in `datenschutz.html` anpassen.
+
 ## Warenkorb
 - Der Warenkorb liegt im lokalen Speicher des Browsers (`localStorage`, Schlüssel `neustart-warenkorb`).
 - Gespeichert wird erst, wenn jemand etwas hineinlegt – und nur die Angebote: `name`, `preisCent`, `menge`. Keine persönlichen Daten.

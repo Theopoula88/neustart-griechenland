@@ -13,7 +13,7 @@
 <main>
 
   <h1>Datenmodell – Neustart Ελλάδα</h1>
-  <p class="unterzeile">Übersicht für Onboarding, externe Entwickler und Partner · Stand 02.12.2026 · Quelle: <code>datenmodell.md</code></p>
+  <p class="unterzeile">Übersicht für Onboarding, externe Entwickler und Partner · Stand 04.12.2026 · Quelle: <code>datenmodell.md</code></p>
   <p class="hinweis">Übungsprojekt: Alle Beispieldaten sind erfunden. Das Login übernimmt Supabase Auth, Passwörter liegen nie in unseren Tabellen. Tracking ist noch nicht enthalten.</p>
 
   <h2>Worum geht es?</h2>
@@ -21,9 +21,9 @@
 
   <h2>ER-Diagramm</h2>
   <figure class="diagramm">
-    <svg viewBox="0 0 860 430" role="img" aria-labelledby="dia-titel dia-text">
+    <svg viewBox="0 0 860 620" role="img" aria-labelledby="dia-titel dia-text">
       <title id="dia-titel">ER-Diagramm des Shops in Krähenfuß-Notation</title>
-      <desc id="dia-text">Ein Profil gibt keine oder viele Bestellungen auf. Eine Bestellung gehört zu keinem Profil (Gast) oder genau einem. Eine Bestellung enthält eine oder viele Bestellpositionen. Ein Produkt kommt in keiner oder vielen Bestellpositionen vor. Produkte und Zielgruppen sind über die Verbindungstabelle Produkt_Zielgruppen verknüpft.</desc>
+      <desc id="dia-text">Ein Profil gibt keine oder viele Bestellungen auf. Eine Bestellung gehört zu keinem Profil (Gast) oder genau einem. Eine Bestellung enthält eine oder viele Bestellpositionen. Ein Produkt kommt in keiner oder vielen Bestellpositionen vor. Produkte und Zielgruppen sind über die Verbindungstabelle Produkt_Zielgruppen verknüpft. Ein Produkt kommt in keinem oder vielen Statistik-Ereignissen vor, ein Ereignis betrifft kein oder genau ein Produkt.</desc>
 
       <!-- ===== Linien (zuerst, damit Kästen darüber liegen) ===== -->
       <!-- 1 Profiles o| — o{ Bestellungen -->
@@ -121,6 +121,28 @@
       <text class="zeile" x="664" y="350">name</text>
       <text class="zeile" x="664" y="372">preis_cent (inkl. MwSt.)</text>
       <text class="zeile" x="664" y="394">aktiv (ja/nein)</text>
+
+      <!-- 6 Produkte o| — o{ Ereignisse (senkrecht, Tag 49) -->
+      <line class="linie" x1="730" y1="408" x2="730" y2="480"/>
+      <line class="linie" x1="722" y1="416" x2="738" y2="416"/>
+      <circle class="kreis" cx="730" cy="428" r="5"/>
+      <path class="linie" d="M730 464 L722 480 M730 464 L730 480 M730 464 L738 480"/>
+      <circle class="kreis" cx="730" cy="456" r="5"/>
+      <text class="beschriftung" x="744" y="446">betrifft</text>
+
+      <!-- EREIGNISSE (Statistik, Tag 49) -->
+      <rect class="box" x="620" y="480" width="220" height="126" rx="6"/>
+      <rect class="kopf" x="620" y="480" width="220" height="30" rx="6"/>
+      <text class="kopf-text" x="630" y="500">EREIGNISSE</text>
+      <text class="schluessel" x="630" y="526">PK</text><text class="zeile" x="664" y="526">ereignis_id</text>
+      <text class="schluessel" x="630" y="548">FK</text><text class="zeile" x="664" y="548">produkt_slug (optional)</text>
+      <text class="zeile" x="664" y="570">name, seite, wert_cent</text>
+      <text class="zeile" x="664" y="592">sitzung_id, erstellt_am</text>
+
+      <!-- Hinweis links neben Ereignisse -->
+      <text class="beschriftung" x="600" y="530" text-anchor="end">absichtlich ohne Verbindung</text>
+      <text class="beschriftung" x="600" y="548" text-anchor="end">zu Profilen: Statistik anonym,</text>
+      <text class="beschriftung" x="600" y="566" text-anchor="end">nur mit Einwilligung, 30 Tage</text>
     </svg>
     <figcaption>PK = Primärschlüssel · FK = Fremdschlüssel · UK = eindeutig. <code>profiles.user_id</code> verweist auf das Benutzerkonto bei Supabase (<code>auth.users</code>, dort liegen E-Mail und Passwort-Hash). Die Kästen zeigen die wichtigsten Spalten, alle Spalten stehen in <code>datenmodell.md</code>. Auf schmalen Bildschirmen lässt sich das Diagramm seitlich verschieben.</figcaption>
   </figure>
@@ -191,6 +213,11 @@
       <p>Die einzelnen Zeilen einer Bestellung. Preis, Name und MwSt. werden beim Kauf festgehalten, damit spätere Preisänderungen alte Rechnungen nicht verändern.</p>
       <p class="spalten">Beispiel: 1 × Begleitung AFM zu <code>8900</code> Cent</p>
     </section>
+    <section class="karte">
+      <h3>ereignisse <span class="spalten">(neu, Tag 49)</span></h3>
+      <p>Die Statistik: ein Eintrag pro gezähltem Ereignis, z. B. „in den Warenkorb gelegt“. Nur mit Einwilligung, ohne Namen und ohne IP-Adresse, nur mit einer zufälligen Besuchs-Nummer. Nach 30 Tagen wird alles automatisch gelöscht.</p>
+      <p class="spalten">Beispiel: <code>add_to_cart</code>, rentner-startpaket, <code>29900</code> Cent</p>
+    </section>
   </div>
 
   <h2>Wichtige Regeln</h2>
@@ -210,6 +237,7 @@
     <li><strong>Angemeldete Kunden:</strong> lesen ihr eigenes Profil und ändern darin Name, Telefon und Adresse. Sie lesen nur ihre eigenen Bestellungen.</li>
     <li><strong>Admin:</strong> liest alles und pflegt Produkte, Zielgruppen und Zuordnungen.</li>
     <li><strong>Die Rolle</strong> kann über die Website niemand ändern, auch nicht die eigene.</li>
+    <li><strong>Statistik (<code>ereignisse</code>):</strong> Besucher und Kunden dürfen nur eintragen, nichts lesen. Nur der Admin liest die Zahlen und wird selbst nicht gezählt.</li>
   </ul>
 
   <footer>

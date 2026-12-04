@@ -1,6 +1,6 @@
 # Datenmodell – Neustart Ελλάδα
 
-Stand: 02.12.2026 · Grundlage für die Datenbank des Demo-Shops bei Supabase (SQL in `supabase/schema.sql` und `supabase/seed.sql`).
+Stand: 04.12.2026 · Grundlage für die Datenbank des Demo-Shops bei Supabase (SQL in `supabase/schema.sql`, `supabase/seed.sql` und – für die Statistik – `supabase/statistik.sql`).
 **Alle Beispielwerte sind erfunden.** Passwörter speichern wir **nie selbst**: Das Login übernimmt Supabase Auth (Tabelle `auth.users`, Passwörter nur als Hash). Unsere Tabellen verweisen nur darauf.
 
 Der Shop verkauft persönliche Dienstleistungen (Begleitung zu Behörden, Sprachhilfe, Startpakete). Es gibt **keinen Versand**, also keine Lieferadresse und keine Versandkosten.
@@ -17,6 +17,7 @@ Der Shop verkauft persönliche Dienstleistungen (Begleitung zu Behörden, Sprach
 | `produkt_zielgruppen` | Verbindungstabelle: welches Angebot passt zu welcher Zielgruppe |
 | `bestellungen` | Kopf einer Bestellung: wer, wann, Status, Rechnungsadresse |
 | `bestellpositionen` | Die einzelnen Zeilen einer Bestellung: welches Angebot, wie oft, zu welchem Preis |
+| `ereignisse` | Statistik (Tag 49): ein Eintrag pro gezähltem Ereignis – nur mit Einwilligung, anonym, höchstens 30 Tage |
 
 **PK** = Primärschlüssel (eindeutige Nummer jeder Zeile) · **FK** = Fremdschlüssel (Verweis auf eine andere Tabelle)
 
@@ -28,6 +29,16 @@ Bis Tag 47 gab es die Tabelle `kunden` mit Pflicht-Adresse. Mit dem Login (Supab
 - Die **E-Mail** steht nur in `auth.users` (dort meldet man sich damit an), nicht doppelt in `profiles`.
 - Die **Rolle** steht nur in `profiles`. Kunden dürfen dort nur Name und Adresse ändern, die Rolle nicht. Admin wird man nur, wenn die Inhaberin das im SQL Editor von Supabase einträgt.
 - Eine eigene Tabelle `kunden` gibt es nicht mehr. So steht der Name nur an **einer** Stelle.
+
+### Neu an Tag 49: Tabelle `ereignisse` (Statistik)
+
+Für die Statistik kommt **eine neue Tabelle** dazu (Plan: `implementierungsplan.md`):
+
+- Jede Zeile ist **ein gezähltes Ereignis**, z. B. „Produkt angesehen“ oder „in den Warenkorb gelegt“. Die Namen sind wie bei Google Analytics (`page_view`, `add_to_cart` …).
+- Gezählt wird **nur nach Einwilligung** im Banner.
+- Die Tabelle ist **absichtlich nicht mit `profiles` verbunden**: kein Name, keine E-Mail, keine `user_id`. Nur eine **zufällige Besuchs-Nummer**, die der Browser beim Schließen des Tabs vergisst. So ist die Statistik anonym.
+- Sie verweist nur auf `produkte` (über den `slug`), damit keine erfundenen Produkte eingetragen werden können.
+- Einträge werden **nach 30 Tagen automatisch gelöscht**.
 
 ---
 
@@ -110,6 +121,18 @@ Die **Summe wird nicht gespeichert**, sondern aus den Positionen berechnet (sons
 
 Regel: Dasselbe Produkt nur einmal pro Bestellung (**eindeutig**: `bestellung_id` + `produkt_id`) – mehr Stück über `menge`.
 
+### `ereignisse` (Statistik, Tag 49)
+
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| `ereignis_id` | BIGINT | **PK**, automatisch hochgezählt (BIGINT, weil es viele werden können) | `1` |
+| `name` | TEXT | Pflicht, nur: `page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `generate_lead`, `sign_up`, `login` | `add_to_cart` |
+| `seite` | TEXT | Pflicht, nur die Seite ohne Domain, Form `name.html` oder `produkte/name.html`, höchstens 100 Zeichen | `produkte/rentner-startpaket.html` |
+| `produkt_slug` | TEXT | optional, **FK** → `produkte.slug` (nur echte Produkte) | `rentner-startpaket` |
+| `wert_cent` | INTEGER | optional, 0 bis 1.000.000 (= 10.000 €), **in Cent** | `29900` |
+| `sitzung_id` | UUID | Pflicht, zufällige Besuchs-Nummer (nur für einen Tab, kein Konto) | `9b1c…` |
+| `erstellt_am` | TIMESTAMPTZ | Pflicht, **mit Zeitzone**, setzt immer die Datenbank (jetzt) | `2026-12-04 10:15:00+01` |
+
 ---
 
 ## Schlüssel und Beziehungen
@@ -122,7 +145,11 @@ Regel: Dasselbe Produkt nur einmal pro Bestellung (**eindeutig**: `bestellung_id
 | `produkte` | `bestellpositionen` | 1 : n | Ein Produkt kommt in keiner, einer oder vielen Positionen vor. Jede Position betrifft genau ein Produkt. |
 | `produkte` | `zielgruppen` | **n : m** | Ein Produkt passt zu mehreren Zielgruppen, eine Zielgruppe zu mehreren Produkten → aufgelöst über `produkt_zielgruppen`. |
 
+| `produkte` | `ereignisse` | 1 : n | Ein Produkt kommt in keinem, einem oder vielen Ereignissen vor. Ein Ereignis betrifft kein (z. B. `page_view`) oder genau ein Produkt. |
+
 `bestellungen` ↔ `produkte` ist ebenfalls n : m – aufgelöst über `bestellpositionen`.
+
+`ereignisse` hat **keine** Verbindung zu `profiles` oder `bestellungen` – absichtlich, damit die Statistik anonym bleibt.
 
 ---
 
@@ -136,11 +163,13 @@ Bei Supabase ist die Website öffentlich: Jeder kann den Publishable Key im Brow
 | `zielgruppen`, `produkt_zielgruppen` | lesen | lesen | lesen, anlegen, ändern, löschen |
 | `profiles` | **nichts** | **eigenes** lesen; Name, Telefon und Adresse ändern | alle lesen |
 | `bestellungen`, `bestellpositionen` | **nichts** | **eigene** lesen | alle lesen |
+| `ereignisse` | nur **eintragen** (nach Einwilligung) | nur **eintragen** | **lesen** (Statistik); wird selbst **nicht** gezählt |
 
 - Die **Rolle** kann über die Website niemand ändern: Für `rolle` gibt es kein Änderungsrecht. Admin wird man nur über den SQL Editor.
 - Profile legt nur der **Trigger** beim Registrieren an, nicht die Website.
 - Niemand darf über die Website löschen (Profile, Produkte, Bestellungen): siehe „Entscheidungen“.
 - Bestellen (auch als Gast) kommt im Bonus-Teil, mit eigenen Regeln gegen Missbrauch.
+- `ereignisse`: Eintragen dürfen nur die Spalten `name`, `seite`, `produkt_slug`, `wert_cent`, `sitzung_id` – den Zeitpunkt setzt die Datenbank. Niemand darf über die Website ändern oder löschen; das Löschen nach 30 Tagen macht ein Zeitplan in der Datenbank (pg_cron).
 
 ---
 
@@ -154,6 +183,7 @@ erDiagram
     PRODUKTE ||--o{ BESTELLPOSITIONEN : "kommt vor in"
     PRODUKTE ||--o{ PRODUKT_ZIELGRUPPEN : "passt zu"
     ZIELGRUPPEN ||--o{ PRODUKT_ZIELGRUPPEN : "umfasst"
+    PRODUKTE |o--o{ EREIGNISSE : "betrifft"
 
     AUTH_USERS {
         uuid id PK
@@ -212,6 +242,15 @@ erDiagram
         text produktname
         int mwst_satz_prozent
     }
+    EREIGNISSE {
+        bigint ereignis_id PK
+        text name
+        text seite
+        text produkt_slug FK
+        int wert_cent
+        uuid sitzung_id
+        timestamptz erstellt_am
+    }
 ```
 
 ### Linienenden lesen (Legende)
@@ -231,6 +270,7 @@ erDiagram
 - **Produkte – Bestellpositionen:** Ein Produkt kommt in *keiner oder vielen* Positionen vor (neues Produkt = noch nie bestellt). Eine Position betrifft *genau ein* Produkt.
 - **Produkte – Produkt_Zielgruppen:** Ein Produkt hat *keine oder viele* Zielgruppen-Zuordnungen. Eine Zuordnung gehört zu *genau einem* Produkt.
 - **Zielgruppen – Produkt_Zielgruppen:** Eine Zielgruppe hat *keine oder viele* Zuordnungen. Eine Zuordnung gehört zu *genau einer* Zielgruppe.
+- **Produkte – Ereignisse:** Ein Produkt kommt in *keinem oder vielen* Ereignissen vor. Ein Ereignis betrifft *kein* Produkt (z. B. Seitenaufruf) *oder genau eines*.
 
 ---
 
@@ -253,6 +293,9 @@ erDiagram
 - **Bestellung löschen:** dann auch ihre Positionen → `bestellpositionen.bestellung_id` → **ON DELETE CASCADE** (in der Praxis lieber `status = storniert`).
 - **Keine Passwörter** in unseren Tabellen: Das Login macht Supabase Auth. Wir speichern nur den Verweis `user_id`.
 - **Rolle nur in `profiles` und ohne Änderungsrecht:** So kann sich niemand selbst zum Admin machen.
+- **Statistik anonym (Tag 49):** `ereignisse` speichert keine Person und keine IP-Adresse, nur eine zufällige Besuchs-Nummer pro Tab. Deshalb **kein** Fremdschlüssel zu `profiles`. Nachteil: Wir wissen nicht, ob zwei Besuche von derselben Person kommen – das ist gewollt.
+- **Ereignisse nur 30 Tage:** Für unsere Fragen reichen die letzten Wochen. Weniger Daten = weniger Risiko (Datensparsamkeit).
+- **Ereignisse als Zeilen, Zahlen berechnet:** Wir speichern einzelne Ereignisse und berechnen Besuche, Quoten und Trichter in der Datenbank (Funktion `statistik`). Gespeicherte Summen könnten von den Ereignissen abweichen.
 - **Das SQL darf mehrfach laufen:** `if not exists`, `create or replace` und `drop … if exists` vor Policies und Trigger. Ein zweiter Lauf löscht keine Daten.
 
 ## Offene Fragen
@@ -263,4 +306,5 @@ erDiagram
 - Soll ein Kunde **mehrere Adressen** haben können (eigene Tabelle `adressen`)? Bisher reicht eine.
 - **Zahlungen** (Rechnung, Überweisung …) als eigene Tabelle?
 - Soll der Admin den **Bestellstatus** über die Website ändern dürfen? Bisher nur lesen.
-- **Tracking:** Was messen wir überhaupt, und braucht das eine Einwilligung (Cookie-Banner)?
+- ~~**Tracking:** Was messen wir überhaupt, und braucht das eine Einwilligung?~~ → geklärt an Tag 49: Messplan in `implementierungsplan.md`, Tabelle `ereignisse`, nur mit Einwilligung.
+- Ab Tag 50 (A/B-Testing): Braucht `ereignisse` eine Spalte `variante` (A oder B)?

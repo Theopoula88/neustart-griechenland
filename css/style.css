@@ -234,6 +234,34 @@ header{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff}
 .profil-liste li{background:var(--soft);border-radius:10px;padding:10px 14px;overflow-wrap:anywhere}
 #kontoTitel:focus{outline:none}
 
+/* Einwilligungs-Banner (Statistik): steht oben unter dem Demo-Hinweis und verdeckt nichts.
+   "Ablehnen" und "Annehmen" sehen absichtlich GLEICH aus – keiner wird hervorgehoben. */
+.einwilligung{background:var(--soft);border-bottom:3px solid var(--blue2);padding:16px max(5vw,16px)}
+.einw-inhalt{max-width:1240px;margin:0 auto;display:grid;gap:10px}
+.einwilligung h2{font-size:clamp(20px,2.4vw,24px);margin:0}
+.einwilligung h2:focus{outline:none}
+.einwilligung p{margin:0}
+.einwilligung a{color:var(--blue2);font-weight:600}
+.einw-stand{font-weight:600}
+.einw-stand:empty{display:none}
+.einw-knoepfe{display:flex;gap:12px;flex-wrap:wrap}
+.einw-knopf{flex:1 1 140px;max-width:240px;min-height:48px;padding:10px 18px;border:2px solid var(--blue);border-radius:12px;
+ background:var(--blue);color:#fff;font-weight:700;font-size:17px}
+.einw-knopf:hover{background:#0a4d91}
+
+/* Verwaltung: Tabs und Statistik */
+.admin-tabs{margin:0 0 4px}
+.kennzahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:14px 0 22px}
+.kennzahl{background:var(--soft);border-radius:14px;padding:14px 16px;display:grid;gap:2px}
+.kennzahl b{font-size:30px;font-weight:800;line-height:1.1}
+.kennzahl span{font-weight:700}
+.kennzahl small{color:var(--muted);font-size:14px}
+#panelStatistik h3{margin-top:1.2em}
+.trichter{list-style:none;padding:0;margin:8px 0 20px;display:grid;gap:10px}
+.trichter li{display:grid;gap:4px}
+.trichter .balken{height:14px;background:var(--line);border-radius:999px;overflow:hidden}
+.trichter .balken i{display:block;height:100%;background:var(--blue2);border-radius:999px}
+
 /* Kontakt */
 form{display:grid;gap:14px;max-width:560px}
 label{font-weight:600;display:grid;gap:6px}

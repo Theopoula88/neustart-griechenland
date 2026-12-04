@@ -226,6 +226,7 @@ document.addEventListener("click",e=>{
  if(zeile)zeile.menge++;else korb.push({name,preisCent,menge:1});
  korbSpeichern(korb);
  zaehlerAktualisieren();
+ zaehlen("add_to_cart",{produkt:produktSlug(angebot),wertCent:preisCent});   /* Statistik (nur mit Einwilligung) */
  meldung("„"+name+"“ liegt im Warenkorb. Insgesamt "+angeboteText(korbAnzahl(korb))+".");
  const fab=$("#fab");if(fab){fab.classList.remove("pop");void fab.offsetWidth;fab.classList.add("pop")}
 });
@@ -490,7 +491,8 @@ if(kontoGast){
    const j=await authAnfrage("token?grant_type=password",{email:form.elements.email.value.trim(),password:form.elements.passwort.value});
    loginSpeichern(sitzungBauen(j));
    form.reset();
-   await kontoZeigen();
+   await kontoZeigen();                      /* holt auch die Rolle – erst danach zählen (Admin zählt nicht) */
+   zaehlen("login");
    meldung("Sie sind angemeldet.");
    $("#kontoTitel").focus();
   }catch(f){hinweis("#anmeldenFehler",authFehlerText(f))}
@@ -508,6 +510,7 @@ if(kontoGast){
    const j=await authAnfrage("signup",{email:wert("email"),password:form.elements.passwort.value,
     data:{vorname:wert("vorname"),nachname:wert("nachname")}});
    form.reset();
+   zaehlen("sign_up");
    if(j.access_token){                       /* ohne E-Mail-Bestätigung: sofort angemeldet */
     loginSpeichern(sitzungBauen(j));
     await kontoZeigen();
@@ -621,6 +624,96 @@ if(adminBereich){
   finally{knopf.disabled=false}
  });
 
+ /* ----- Tabs "Verwaltung" und "Statistik" (Pfeiltasten wechseln den Tab) ----- */
+ const tabs=[...document.querySelectorAll(".admin-tabs [role='tab']")];
+ let statistikGeladen=false;
+ function tabWaehlen(tab,fokus){
+  for(const t of tabs){
+   const an=t===tab;
+   t.setAttribute("aria-selected",String(an));t.tabIndex=an?0:-1;
+   document.getElementById(t.getAttribute("aria-controls")).hidden=!an;
+  }
+  if(fokus)tab.focus();
+  if(tab.id==="tabStatistik"&&!statistikGeladen){statistikGeladen=true;statistikLaden()}
+ }
+ tabs.forEach((t,i)=>{
+  t.addEventListener("click",()=>tabWaehlen(t,false));
+  t.addEventListener("keydown",e=>{
+   if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;
+   e.preventDefault();
+   tabWaehlen(tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length],true);
+  });
+ });
+
+ /* ----- Statistik laden und zeigen ----- */
+ const prozent=new Intl.NumberFormat("de-DE",{style:"percent",maximumFractionDigits:1});
+ const zahl=new Intl.NumberFormat("de-DE");
+ const anteil=(teil,ganz)=>ganz?prozent.format(teil/ganz):"–";
+ const EREIGNIS_TEXT={page_view:"Seite aufgerufen",view_item:"Produktseite angesehen",add_to_cart:"In den Warenkorb gelegt",
+  remove_from_cart:"Aus dem Warenkorb entfernt",view_cart:"Warenkorb angesehen",generate_lead:"Demo-Anfrage abgesendet",sign_up:"Konto angelegt",login:"Angemeldet"};
+ let statTage=30;
+
+ function kennzahl(wert,titel,zusatz){
+  const k=neuesEl("div","kennzahl");
+  k.append(neuesEl("b",null,wert),neuesEl("span",null,titel));
+  if(zusatz)k.append(neuesEl("small",null,zusatz));
+  return k;
+ }
+
+ function statistikZeigen(d){
+  const besuche=d.besuche||0;
+  const schritt=n=>(d.trichter.find(s=>s.schritt===n)||{besuche:0}).besuche;
+  const imKorb=schritt("In den Warenkorb"),anfragen=schritt("Demo-Anfrage");
+  $("#statHinweis").textContent=(besuche?"":"Noch keine Ereignisse in diesem Zeitraum. ")+
+   "Zeitraum: letzte "+d.tage+" Tage · Stand: "+datumFormat.format(new Date(d.stand));
+  $("#statKennzahlen").replaceChildren(
+   kennzahl(zahl.format(besuche),"Besuche"),
+   kennzahl(zahl.format(d.seitenaufrufe||0),"Seitenaufrufe"),
+   kennzahl(anteil(imKorb,besuche),"Warenkorb-Quote",imKorb+" von "+besuche+" Besuchen"),
+   kennzahl(anteil(anfragen,besuche),"Anfrage-Quote",anfragen+" von "+besuche+" Besuchen"));
+  /* Trichter: Balkenbreite = Anteil an allen Besuchen */
+  $("#statTrichter").replaceChildren(...d.trichter.map(s=>{
+   const li=neuesEl("li");
+   li.append(neuesEl("span",null,s.schritt+": "+s.besuche+" "+(s.besuche===1?"Besuch":"Besuche")+" ("+anteil(s.besuche,besuche)+")"));
+   const balken=neuesEl("div","balken");balken.setAttribute("aria-hidden","true");
+   const fuell=neuesEl("i");fuell.style.width=(besuche?Math.round(s.besuche/besuche*100):0)+"%";
+   balken.append(fuell);li.append(balken);
+   return li;
+  }));
+  const angebote=d.angebote||[];
+  $("#statAngebote").replaceChildren(...(angebote.length?angebote.map(a=>{
+   const li=neuesEl("li");
+   li.append(neuesEl("strong",null,a.name),neuesEl("span",null," – angesehen: "+a.angesehen+" · in den Warenkorb: "+a.warenkorb));
+   return li;
+  }):[neuesEl("li",null,"Noch keine Angebote angesehen.")]));
+  const je=d.je_ereignis||{};
+  $("#statJe").replaceChildren(...Object.keys(EREIGNIS_TEXT).map(n=>{
+   const li=neuesEl("li");
+   li.append(neuesEl("strong",null,EREIGNIS_TEXT[n]),neuesEl("span",null," ("+n+"): "+(je[n]||0)));
+   return li;
+  }));
+ }
+
+ async function statistikLaden(){
+  const hinweis=$("#statHinweis");
+  hinweis.textContent="Wird geladen …";
+  try{
+   statistikZeigen(await dbAlsNutzer("rpc/statistik",{methode:"POST",daten:{tage:statTage}}));
+  }catch(f){
+   hinweis.textContent=/404/.test(f.message)
+    ?"Die Statistik ist noch nicht eingerichtet: Bitte supabase/statistik.sql im SQL Editor ausführen."
+    :"Die Statistik konnte nicht geladen werden ("+f.message+").";
+  }
+ }
+ $("#panelStatistik .filter").addEventListener("click",e=>{
+  const b=e.target.closest("[data-tage]");
+  if(b){
+   statTage=Number(b.dataset.tage);
+   $$("#panelStatistik [data-tage]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  }else if(!e.target.closest("#statNeu"))return;
+  statistikLaden();
+ });
+
  (async()=>{
   const s=await sitzungHolen();
   kopfAnmeldung();
@@ -680,12 +773,14 @@ if(korbListe){
   const korb=korbLaden(),i=+b.dataset.i;if(!korb[i])return;
   const [weg]=korb.splice(i,1);
   korbSpeichern(korb);zeigen();
+  zaehlen("remove_from_cart",{wertCent:weg.preisCent*weg.menge});
   $("#korbTitel").focus();
   meldung("„"+weg.name+"“ wurde entfernt. Insgesamt "+angeboteText(korbAnzahl(korb))+".");
  });
  /* Demo-Anfrage: zeigt nur eine Bestätigung und leert den Warenkorb – es wird nichts verschickt */
  $("#demoAnfrage").addEventListener("click",()=>{
   const korb=korbLaden();if(!korb.length)return;
+  zaehlen("generate_lead",{wertCent:korbSumme(korb)});
   bestaetigung.innerHTML=`<strong>Danke! Ihre Demo-Anfrage über ${angeboteText(korbAnzahl(korb))} (${euro(korbSumme(korb))}) ist angekommen.</strong>
    Dies ist ein Demo-Shop: Es wurde nichts bestellt und nichts verschickt.`;
   bestaetigung.hidden=false;
@@ -923,4 +1018,131 @@ if(vorlesenBtn&&"speechSynthesis" in window&&"SpeechSynthesisUtterance" in windo
  document.addEventListener("click",e=>{if(e.target.closest(".say")&&vorlesenBtn.classList.contains("aktiv"))stoppen()},true);
  window.addEventListener("pagehide",()=>speechSynthesis.cancel()); /* Seite verlassen = Ruhe */
 }
+
+/* ===== Statistik mit Einwilligung (auf allen Seiten, Tag 49) =====
+   Plan: implementierungsplan.md · Tabelle: supabase/statistik.sql
+   - VOR dem Ja im Banner wird NICHTS gezählt und nichts gesendet.
+   - Die Wahl steht im localStorage ("neustart-einwilligung"), damit nicht
+     bei jedem Besuch gefragt wird.
+   - Nach dem Ja bekommt der Tab eine zufällige Besuchs-Nummer (sessionStorage,
+     "neustart-besuch"): weg, sobald der Tab geschlossen wird. Kein Name, keine
+     E-Mail, kein Cookie.
+   - Jedes Ereignis geht per fetch als EINE Zeile an die eigene Datenbank.
+     Ereignisnamen wie bei Google Analytics: page_view, view_item, add_to_cart …
+   - Der Admin wird nicht gezählt (hier UND in der Datenbank).
+   - Widerruf: Link "Datenschutz-Einstellungen" im Fuß jeder Seite. */
+const EINW_SCHLUESSEL="neustart-einwilligung",BESUCH_SCHLUESSEL="neustart-besuch";
+function einwilligungLaden(){
+ try{const w=JSON.parse(localStorage.getItem(EINW_SCHLUESSEL));return w&&typeof w.statistik==="boolean"?w:null}
+ catch(e){return null}
+}
+function einwilligungSpeichern(ja){
+ try{localStorage.setItem(EINW_SCHLUESSEL,JSON.stringify({statistik:ja,datum:new Date().toISOString().slice(0,10)}))}catch(e){}
+ if(!ja){try{sessionStorage.removeItem(BESUCH_SCHLUESSEL)}catch(e){}}   /* Widerruf: Besuchs-Nummer vergessen */
+}
+const darfZaehlen=()=>{const w=einwilligungLaden();return !!(w&&w.statistik)};
+function besuchsNummer(){
+ try{
+  let id=sessionStorage.getItem(BESUCH_SCHLUESSEL);
+  if(!id&&window.crypto&&crypto.randomUUID){id=crypto.randomUUID();sessionStorage.setItem(BESUCH_SCHLUESSEL,id)}
+  return id||null;
+ }catch(e){return null}
+}
+
+/* Welche Seite ist das? Nur der Dateiname, ohne Domain: "index.html", "produkte/xyz.html" */
+function seiteErmitteln(){
+ const teile=location.pathname.split("/").filter(Boolean);
+ let datei="index.html";
+ if(teile.length&&/\.html$/i.test(teile[teile.length-1]))datei=teile.pop();
+ return (teile[teile.length-1]==="produkte"?"produkte/":"")+decodeURIComponent(datei).toLowerCase();
+}
+/* Welches Produkt? Auf Karten aus dem Link "Details ansehen", auf Produktseiten aus der Adresse */
+function produktSlug(el){
+ const link=el&&el.querySelector("a[href*='produkte/']");
+ const quelle=link?link.getAttribute("href"):seiteErmitteln();
+ const m=quelle.match(/produkte\/([a-z0-9-]+)\.html/);
+ return m?m[1]:null;
+}
+
+/* Ein Ereignis an die Datenbank schicken – nur mit Einwilligung, nie für den Admin */
+function zaehlen(name,{produkt,wertCent}={}){
+ if(!dbBereit||!darfZaehlen())return;
+ const s=loginLaden();
+ if(s&&s.rolle==="admin")return;
+ const id=besuchsNummer();if(!id)return;
+ const zeile={name,seite:seiteErmitteln(),sitzung_id:id};
+ if(produkt)zeile.produkt_slug=produkt;
+ if(Number.isInteger(wertCent))zeile.wert_cent=wertCent;
+ const kopfzeilen={apikey:DB.publishableKey,"Content-Type":"application/json",Prefer:"return=minimal"};
+ /* Angemeldet: mit Token senden – dann lehnt die Datenbank Admins zusätzlich selbst ab */
+ if(s&&s.expires_at-30>Date.now()/1000)kopfzeilen.Authorization="Bearer "+s.access_token;
+ /* keepalive: kommt auch an, wenn gleich danach die Seite wechselt. Fehler stören den Shop nicht. */
+ fetch(DB.url+"/rest/v1/ereignisse",{method:"POST",headers:kopfzeilen,body:JSON.stringify(zeile),keepalive:true}).catch(()=>{});
+}
+
+/* Ereignisse beim Laden einer Seite */
+function seitenEreignisse(){
+ zaehlen("page_view");
+ const slug=produktSlug(null);
+ if(slug&&$("article.produkt"))zaehlen("view_item",{produkt:slug});
+ if($("#korbListe"))zaehlen("view_cart",{wertCent:korbSumme(korbLaden())});
+}
+
+/* Das Banner: "Ablehnen" und "Annehmen" sind gleich groß und gleich gestaltet.
+   Es steht ganz oben (nach dem Demo-Hinweis), verdeckt also nichts – auch nicht bei 320 px. */
+let bannerOeffner=null;
+function bannerBauen(){
+ const einst=$(".einstellungen-link");
+ const b=neuesEl("section","einwilligung");b.id="einwilligung";b.setAttribute("aria-labelledby","einwTitel");b.hidden=true;
+ const innen=neuesEl("div","einw-inhalt");
+ const titel=neuesEl("h2",null,"Dürfen wir anonym zählen?");titel.id="einwTitel";titel.tabIndex=-1;
+ const text=neuesEl("p",null,"Mit Ihrer Erlaubnis zählen wir, welche Seiten und Angebote angesehen und in den Warenkorb gelegt werden – ohne Namen, ohne Cookies, nur in unserer eigenen Datenbank. Nach 30 Tagen wird alles gelöscht. Ablehnen hat für Sie keine Nachteile. ");
+ const mehr=neuesEl("a",null,"Mehr dazu in der Datenschutzerklärung");
+ mehr.href=einst?einst.getAttribute("href"):"datenschutz.html#statistik";
+ text.append(mehr);
+ const stand=neuesEl("p","einw-stand");stand.id="einwStand";
+ const knoepfe=neuesEl("div","einw-knoepfe");
+ for(const [wahl,beschriftung] of [["nein","Ablehnen"],["ja","Annehmen"]]){
+  const k=neuesEl("button","einw-knopf",beschriftung);k.type="button";k.dataset.wahl=wahl;
+  knoepfe.append(k);
+ }
+ innen.append(titel,text,stand,knoepfe);b.append(innen);
+ const ort=$(".demo-hinweis");
+ if(ort)ort.after(b);else document.body.prepend(b);
+ knoepfe.addEventListener("click",e=>{
+  const k=e.target.closest(".einw-knopf");if(!k)return;
+  const ja=k.dataset.wahl==="ja";
+  einwilligungSpeichern(ja);
+  b.hidden=true;
+  meldung(ja?"Danke! Die anonyme Statistik ist eingeschaltet.":"Die Statistik ist ausgeschaltet. Es wird nichts gezählt.");
+  if(ja)seitenEreignisse();                      /* diese Seite ab jetzt mitzählen */
+  const ziel=bannerOeffner&&document.contains(bannerOeffner)?bannerOeffner:$(".logo");
+  if(ziel)ziel.focus();
+  bannerOeffner=null;
+ });
+ return b;
+}
+function bannerZeigen(oeffner){
+ const b=$("#einwilligung")||bannerBauen();
+ const w=einwilligungLaden();
+ const datum=w&&w.datum?new Date(w.datum+"T12:00:00").toLocaleDateString("de-DE"):"";
+ $("#einwStand").textContent=w?"Ihre aktuelle Wahl: "+(w.statistik?"angenommen":"abgelehnt")+(datum?" (am "+datum+")":"")+". Sie können sie hier jederzeit ändern.":"";
+ b.querySelectorAll(".einw-knopf").forEach(k=>k.setAttribute("aria-pressed",String(!!w&&(k.dataset.wahl==="ja")===w.statistik)));
+ b.hidden=false;
+ if(oeffner){
+  bannerOeffner=oeffner;
+  b.scrollIntoView({block:"start"});
+  $("#einwTitel").focus();
+ }
+}
+/* Widerruf / ändern: Link "Datenschutz-Einstellungen" im Fuß jeder Seite.
+   Ohne JavaScript führt er zur Erklärung in der Datenschutzerklärung. */
+document.addEventListener("click",e=>{
+ const link=e.target.closest(".einstellungen-link");if(!link)return;
+ e.preventDefault();
+ bannerZeigen(link);
+});
+
+if(einwilligungLaden()===null)bannerZeigen(null);   /* erster Besuch: fragen, nichts zählen */
+else if(darfZaehlen())seitenEreignisse();           /* Ja gegeben: diese Seite zählen */
 }
