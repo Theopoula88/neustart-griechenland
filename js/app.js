@@ -386,6 +386,7 @@ async function dbAlsNutzer(pfad,{methode="GET",daten}={}){
  if(!s)throw Object.assign(new Error("Nicht angemeldet"),{code:"nicht_angemeldet"});
  const kopfzeilen={apikey:DB.publishableKey,Authorization:"Bearer "+s.access_token,Accept:"application/json"};
  if(daten){kopfzeilen["Content-Type"]="application/json";kopfzeilen.Prefer="return=representation"}
+ if(methode==="DELETE")kopfzeilen.Prefer="return=representation";   /* so sehen wir, ob wirklich etwas gelöscht wurde */
  const antwort=await fetch(DB.url+"/rest/v1/"+pfad,{method:methode,headers:kopfzeilen,body:daten?JSON.stringify(daten):undefined});
  if(antwort.status===401){loginSpeichern(null);kopfAnmeldung();throw Object.assign(new Error("Anmeldung abgelaufen"),{code:"nicht_angemeldet"})}
  if(!antwort.ok)throw new Error("Datenbank antwortet mit Status "+antwort.status);
@@ -606,6 +607,143 @@ if(adminBereich){
   ziel.append(ul);
  }
 
+ /* ----- Tab "Übersicht" (Dashboard): fasst zusammen, was die anderen Teile laden -----
+    dash = Zwischenspeicher der geladenen Daten. null = (noch) nicht verfügbar. */
+ const dash={produkte:[],bestellungen:[],profile:[],anfragen:null,stat:null};
+ function balkenListe(ziel,eintraege,leerText){
+  const max=Math.max(1,...eintraege.map(e=>e.wert));
+  ziel.replaceChildren(...(eintraege.length?eintraege.map(e=>{
+   const li=neuesEl("li");
+   li.append(neuesEl("span",null,e.text));
+   const balken=neuesEl("div","balken");balken.setAttribute("aria-hidden","true");
+   const fuell=neuesEl("i");fuell.style.width=Math.round(e.wert/max*100)+"%";
+   balken.append(fuell);li.append(balken);
+   return li;
+  }):[neuesEl("li",null,leerText)]));
+ }
+ function uebersichtZeigen(){
+  const zahlFormat=new Intl.NumberFormat("de-DE");
+  const gueltig=dash.bestellungen.filter(b=>b.status!=="storniert");
+  const umsatz=gueltig.reduce((s,b)=>s+(b.bestellpositionen||[]).reduce((t,p)=>t+p.menge*p.einzelpreis_cent,0),0);
+  const offen=dash.anfragen?dash.anfragen.filter(a=>!a.erledigt):[];
+  const aktiv=dash.produkte.filter(p=>p.aktiv).length;
+  const kunden=dash.profile.filter(p=>p.rolle!=="admin").length;
+  const st=dash.stat;
+  const offenKachel=kennzahl(dash.anfragen?zahlFormat.format(offen.length):"–","Offene Anfragen",
+   dash.anfragen?dash.anfragen.length+" insgesamt":"Tabelle fehlt noch");
+  if(offen.length)offenKachel.classList.add("hinweis");   /* gelber Rand: es gibt etwas zu tun */
+  $("#uebKennzahlen").replaceChildren(
+   offenKachel,
+   kennzahl(zahlFormat.format(gueltig.length),"Bestellungen",dash.bestellungen.length-gueltig.length+" storniert"),
+   kennzahl(euro(umsatz),"Umsatz","inkl. MwSt., ohne Stornos"),
+   kennzahl(zahlFormat.format(kunden),"Kundenkonten"),
+   kennzahl(aktiv+" / "+dash.produkte.length,"Aktive Angebote"),
+   kennzahl(st?zahlFormat.format(st.besuche||0):"–","Besuche (7 Tage)",st?"nur mit Einwilligung":"Statistik nicht geladen"),
+   kennzahl(st&&st.besuche?prozent.format(((st.trichter.find(s=>s.schritt==="In den Warenkorb")||{besuche:0}).besuche)/st.besuche):"–","Warenkorb-Quote (7 Tage)"));
+  /* Neueste offene Anfragen (höchstens 3) */
+  $("#uebAnfragen").replaceChildren(...(dash.anfragen===null?[neuesEl("li",null,"Anfragen sind noch nicht eingerichtet.")]
+   :offen.length?offen.slice(0,3).map(a=>{
+    const li=neuesEl("li");
+    li.append(neuesEl("strong",null,a.name),neuesEl("span",null," – "+datumFormat.format(new Date(a.erstellt_am))+(a.nachricht?": „"+(a.nachricht.length>80?a.nachricht.slice(0,80)+" …":a.nachricht)+"“":"")));
+    return li;
+   }):[neuesEl("li",null,"Keine offenen Anfragen – alles erledigt.")]));
+  /* Meistgebuchte Angebote (Top 5, nach Menge) */
+  const menge={};
+  for(const b of gueltig)for(const p of b.bestellpositionen||[])menge[p.produktname]=(menge[p.produktname]||0)+p.menge;
+  balkenListe($("#uebBestseller"),Object.entries(menge).sort((a,b)=>b[1]-a[1]).slice(0,5)
+   .map(([name,m])=>({text:name+": "+m+" ×",wert:m})),"Noch keine Bestellungen.");
+  /* Bestellungen nach Status */
+  const STATUS=["offen","bezahlt","erledigt","storniert"];
+  balkenListe($("#uebStatus"),dash.bestellungen.length?STATUS.map(s=>{
+   const n=dash.bestellungen.filter(b=>b.status===s).length;
+   return {text:s[0].toUpperCase()+s.slice(1)+": "+n,wert:n};
+  }):[],"Noch keine Bestellungen.");
+  $("#uebStand").textContent="Stand: "+datumFormat.format(new Date());
+ }
+ async function stat7Laden(){
+  try{dash.stat=await dbAlsNutzer("rpc/statistik",{methode:"POST",daten:{tage:7}})}catch(f){dash.stat=null}
+  uebersichtZeigen();
+ }
+ /* Lädt Produkte, Bestellungen und Profile (Pflicht) – Anfragen und Statistik getrennt,
+    damit ein Fehler dort nicht die ganze Seite blockiert */
+ async function verwaltungLaden(){
+  const [produkte,bestellungen,profile]=await Promise.all([
+   dbAlsNutzer("produkte?select=produkt_id,slug,name,preis_cent,aktiv&order=produkt_id"),
+   dbAlsNutzer("bestellungen?select=bestellung_id,user_id,bestellt_am,status,rechnung_name,rechnung_email,rechnung_ort,bestellpositionen(produktname,menge,einzelpreis_cent)&order=bestellt_am.desc"),
+   dbAlsNutzer("profiles?select=vorname,nachname,ort,rolle,angelegt_am&order=angelegt_am")
+  ]);
+  Object.assign(dash,{produkte,bestellungen,profile});
+  adminProdukteZeigen(produkte);
+  bestellungenZeigen($("#adminBestellungen"),bestellungen,true);
+  profileZeigen(profile);
+  uebersichtZeigen();
+  anfragenLaden();stat7Laden();
+ }
+ $("#uebNeu").addEventListener("click",async()=>{
+  $("#uebStand").textContent="Wird geladen …";
+  try{await verwaltungLaden();meldung("Dashboard aktualisiert.")}
+  catch(f){$("#uebStand").textContent="Konnte nicht geladen werden – bitte erneut anmelden."}
+ });
+ $("#uebZuAnfragen").addEventListener("click",()=>{
+  tabWaehlen($("#tabVerwaltung"),false);
+  $("#admAnfTitel").scrollIntoView({block:"start"});
+ });
+
+ /* ----- Anfragen aus dem Kontaktformular ----- */
+ const tagFormat=new Intl.DateTimeFormat("de-DE",{dateStyle:"medium"});
+ function anfragenZeigen(liste){
+  const ziel=$("#adminAnfragen");ziel.replaceChildren();
+  const offen=liste.filter(a=>!a.erledigt).length;
+  $("#anfragenZahl").textContent=liste.length?"("+offen+" offen)":"";
+  if(!liste.length){ziel.append(neuesEl("p",null,"Noch keine Anfragen."));return}
+  const ul=neuesEl("ul","bestell-liste");
+  for(const a of liste){
+   const li=neuesEl("li","bestellung anfrage"+(a.erledigt?" erledigt":""));
+   li.dataset.id=a.anfrage_id;
+   const mail=neuesEl("a",null,a.email);mail.href="mailto:"+a.email;
+   const kopf=neuesEl("p",null);kopf.append(mail," · "+a.zielgruppe+(a.ankunft?" · Ankunft: "+tagFormat.format(new Date(a.ankunft+"T12:00")):""));
+   li.append(neuesEl("h3",null,a.name),
+    neuesEl("p","small",datumFormat.format(new Date(a.erstellt_am))+" · "+(a.erledigt?"erledigt":"offen")),
+    kopf,
+    neuesEl("p","anfrage-text",a.nachricht||"(keine Nachricht)"));
+   const knoepfe=neuesEl("div","anfrage-knoepfe");
+   const k1=neuesEl("button","btn line",a.erledigt?"Wieder auf offen":"Als erledigt markieren");
+   k1.type="button";k1.dataset.aktion="erledigt";k1.dataset.wert=String(!a.erledigt);
+   const k2=neuesEl("button","btn line","Löschen");k2.type="button";k2.dataset.aktion="loeschen";
+   k2.setAttribute("aria-label","Anfrage von "+a.name+" löschen");
+   knoepfe.append(k1,k2);li.append(knoepfe);
+   ul.append(li);
+  }
+  ziel.append(ul);
+ }
+ async function anfragenLaden(){
+  const ziel=$("#adminAnfragen");
+  try{
+   dash.anfragen=await dbAlsNutzer("anfragen?select=anfrage_id,name,email,zielgruppe,ankunft,nachricht,erledigt,erstellt_am&order=erstellt_am.desc");
+   anfragenZeigen(dash.anfragen);uebersichtZeigen();
+  }catch(f){
+   dash.anfragen=null;uebersichtZeigen();
+   ziel.replaceChildren(neuesEl("p",null,/404/.test(f.message)
+    ?"Die Anfragen sind noch nicht eingerichtet: Bitte supabase/anfragen.sql im SQL Editor ausführen."
+    :"Die Anfragen konnten nicht geladen werden ("+f.message+")."));
+  }
+ }
+ $("#adminAnfragen").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-aktion]");if(!b)return;
+  const li=b.closest("li"),id=encodeURIComponent(li.dataset.id),name=li.querySelector("h3").textContent;
+  if(b.dataset.aktion==="loeschen"&&!confirm("Anfrage von "+name+" endgültig löschen?"))return;
+  b.disabled=true;
+  try{
+   const pfad="anfragen?anfrage_id=eq."+id;
+   const r=b.dataset.aktion==="loeschen"
+    ?await dbAlsNutzer(pfad,{methode:"DELETE"})
+    :await dbAlsNutzer(pfad,{methode:"PATCH",daten:{erledigt:b.dataset.wert==="true"}});
+   if(!r.length)throw new Error("Nichts geändert");
+   meldung(b.dataset.aktion==="loeschen"?"Anfrage von "+name+" gelöscht.":"Anfrage von "+name+(r[0].erledigt?" als erledigt markiert.":" wieder offen."));
+   await anfragenLaden();
+  }catch(f){meldung("Das hat nicht geklappt. Bitte erneut anmelden oder später versuchen.");b.disabled=false}
+ });
+
  /* Produkt speichern: Preis (in Cent) und aktiv/inaktiv */
  $("#adminProdukte").addEventListener("submit",async e=>{
   const form=e.target.closest("form.admin-produkt");if(!form)return;
@@ -723,15 +861,8 @@ if(adminBereich){
    const rolle=p?p.rolle:"kunde";
    if(rolle!==s.rolle){s.rolle=rolle;loginSpeichern(s);kopfAnmeldung()}
    if(rolle!=="admin")return keinZugang("Kein Zugriff: Diese Seite ist nur für die Verwaltung.",false);
-   const [produkte,bestellungen,profile]=await Promise.all([
-    dbAlsNutzer("produkte?select=produkt_id,slug,name,preis_cent,aktiv&order=produkt_id"),
-    dbAlsNutzer("bestellungen?select=bestellung_id,user_id,bestellt_am,status,rechnung_name,rechnung_email,rechnung_ort,bestellpositionen(produktname,menge,einzelpreis_cent)&order=bestellt_am.desc"),
-    dbAlsNutzer("profiles?select=vorname,nachname,ort,rolle,angelegt_am&order=angelegt_am")
-   ]);
+   await verwaltungLaden();
    adminInfo.hidden=true;adminBereich.hidden=false;
-   adminProdukteZeigen(produkte);
-   bestellungenZeigen($("#adminBestellungen"),bestellungen,true);
-   profileZeigen(profile);
   }catch(f){
    keinZugang(f.code==="nicht_angemeldet"?"Bitte erneut anmelden.":"Die Daten konnten nicht geladen werden.",f.code==="nicht_angemeldet");
   }
@@ -798,12 +929,33 @@ zaehlerAktualisieren();
 window.addEventListener("pageshow",zaehlerAktualisieren);
 window.addEventListener("storage",e=>{if(e.key===KORB_SCHLUESSEL||e.key===null)zaehlerAktualisieren()});
 
-/* ===== Kontaktformular (nur Startseite; Demo: es wird nichts verschickt) ===== */
+/* ===== Kontaktformular (nur Startseite) =====
+   Die Anfrage wird als EINE Zeile in die Tabelle "anfragen" eingetragen (supabase/anfragen.sql).
+   Gesendet wird immer als Besucher (ohne Anmelde-Token). Lesen kann sie danach nur der Admin. */
 const form=$("#form");
 if(form){
- form.addEventListener("submit",e=>{e.preventDefault();
-  const m=$("#msg");m.style.display="block";
-  m.textContent="Danke, "+$("#name").value+"! Dies ist eine Demo-Seite – die Anfrage wurde noch nicht verschickt. Dafür braucht die Seite später einen Formular-Dienst.";
+ form.addEventListener("submit",async e=>{e.preventDefault();
+  const m=$("#msg"),knopf=form.querySelector("button[type='submit']");
+  const zeile={
+   name:$("#name").value.trim(),
+   email:$("#mail").value.trim(),
+   zielgruppe:$("#wer").value,
+   ankunft:$("#ankunft").value||null,          /* leeres Datum = keine Angabe */
+   nachricht:$("#text").value.trim()||null
+  };
+  m.style.display="block";
+  if(!dbBereit){m.textContent="Die Anfrage kann gerade nicht gesendet werden. Bitte später erneut versuchen.";return}
+  knopf.disabled=true;m.textContent="Wird gesendet …";
+  try{
+   const antwort=await fetch(DB.url+"/rest/v1/anfragen",{method:"POST",
+    headers:{apikey:DB.publishableKey,"Content-Type":"application/json",Prefer:"return=minimal"},
+    body:JSON.stringify(zeile)});
+   if(!antwort.ok)throw new Error("Status "+antwort.status);
+   form.reset();
+   m.textContent="Danke, "+zeile.name+"! Ihre Anfrage ist angekommen. Wir melden uns per E-Mail. (Demo-Seite: Bitte nur erfundene Daten verwenden.)";
+  }catch(f){
+   m.textContent="Das Senden hat nicht geklappt. Bitte Eingaben prüfen und erneut versuchen.";
+  }finally{knopf.disabled=false}
  });
 }
 

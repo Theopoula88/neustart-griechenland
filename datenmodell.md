@@ -1,6 +1,6 @@
 # Datenmodell – Neustart Ελλάδα
 
-Stand: 04.12.2026 · Grundlage für die Datenbank des Demo-Shops bei Supabase (SQL in `supabase/schema.sql`, `supabase/seed.sql` und – für die Statistik – `supabase/statistik.sql`).
+Stand: 04.12.2026 · Grundlage für die Datenbank des Demo-Shops bei Supabase (SQL in `supabase/schema.sql`, `supabase/seed.sql` – für die Statistik – `supabase/statistik.sql` und – für das Kontaktformular – `supabase/anfragen.sql`).
 **Alle Beispielwerte sind erfunden.** Passwörter speichern wir **nie selbst**: Das Login übernimmt Supabase Auth (Tabelle `auth.users`, Passwörter nur als Hash). Unsere Tabellen verweisen nur darauf.
 
 Der Shop verkauft persönliche Dienstleistungen (Begleitung zu Behörden, Sprachhilfe, Startpakete). Es gibt **keinen Versand**, also keine Lieferadresse und keine Versandkosten.
@@ -18,6 +18,7 @@ Der Shop verkauft persönliche Dienstleistungen (Begleitung zu Behörden, Sprach
 | `bestellungen` | Kopf einer Bestellung: wer, wann, Status, Rechnungsadresse |
 | `bestellpositionen` | Die einzelnen Zeilen einer Bestellung: welches Angebot, wie oft, zu welchem Preis |
 | `ereignisse` | Statistik (Tag 49): ein Eintrag pro gezähltem Ereignis – nur mit Einwilligung, anonym, höchstens 30 Tage |
+| `anfragen` | Nachrichten aus dem Kontaktformular der Startseite – nur der Admin liest sie, höchstens 90 Tage |
 
 **PK** = Primärschlüssel (eindeutige Nummer jeder Zeile) · **FK** = Fremdschlüssel (Verweis auf eine andere Tabelle)
 
@@ -39,6 +40,16 @@ Für die Statistik kommt **eine neue Tabelle** dazu (Plan: `implementierungsplan
 - Die Tabelle ist **absichtlich nicht mit `profiles` verbunden**: kein Name, keine E-Mail, keine `user_id`. Nur eine **zufällige Besuchs-Nummer**, die der Browser beim Schließen des Tabs vergisst. So ist die Statistik anonym.
 - Sie verweist nur auf `produkte` (über den `slug`), damit keine erfundenen Produkte eingetragen werden können.
 - Einträge werden **nach 30 Tagen automatisch gelöscht**.
+
+### Neu am 04.12.2026: Tabelle `anfragen` (Kontaktformular)
+
+Bisher hat das Kontaktformular nur „Danke“ angezeigt – die Nachricht kam nirgends an. Jetzt gilt:
+
+- Jede abgeschickte Nachricht wird **eine Zeile** in `anfragen`. Die Inhaberin sieht sie als Admin in der Verwaltung.
+- Gespeichert wird nur, was im Formular steht: Name, E-Mail, „Ich bin …“, Ankunftsdatum, Nachricht. Dazu der Zeitpunkt und ob die Anfrage **erledigt** ist.
+- Die Tabelle ist **nicht mit `profiles` verbunden**: Man muss kein Konto haben, um zu schreiben. Die E-Mail steht hier, damit man antworten kann.
+- Besucher dürfen nur **eintragen** – auch die eigene Nachricht danach nicht mehr lesen. Lesen, „erledigt“ setzen und löschen darf nur der Admin.
+- Spätestens **nach 90 Tagen** löscht ein Zeitplan die Anfrage automatisch (Datensparsamkeit). Der Admin kann sie auch früher löschen.
 
 ---
 
@@ -133,6 +144,19 @@ Regel: Dasselbe Produkt nur einmal pro Bestellung (**eindeutig**: `bestellung_id
 | `sitzung_id` | UUID | Pflicht, zufällige Besuchs-Nummer (nur für einen Tab, kein Konto) | `9b1c…` |
 | `erstellt_am` | TIMESTAMPTZ | Pflicht, **mit Zeitzone**, setzt immer die Datenbank (jetzt) | `2026-12-04 10:15:00+01` |
 
+### `anfragen` (Kontaktformular)
+
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| `anfrage_id` | BIGINT | **PK**, automatisch hochgezählt | `1` |
+| `name` | TEXT | Pflicht, 1 bis 100 Zeichen | `Mira Testmann` |
+| `email` | TEXT | Pflicht, höchstens 200 Zeichen, muss wie eine E-Mail aussehen (`…@….…`) | `mira.testmann@example.org` |
+| `zielgruppe` | TEXT | Pflicht, nur: `Auswanderer`, `Rentner/in`, `Selbständig` (wie im Formular) | `Rentner/in` |
+| `ankunft` | DATE | optional, nur Datum (ohne Uhrzeit) | `2027-03-15` |
+| `nachricht` | TEXT | optional, höchstens 2000 Zeichen | `Steuernummer AFM in Thessaloniki` |
+| `erledigt` | BOOLEAN | Pflicht, Standard `false` – nur der Admin ändert es | `false` |
+| `erstellt_am` | TIMESTAMPTZ | Pflicht, **mit Zeitzone**, setzt immer die Datenbank (jetzt) | `2026-12-04 11:00:00+01` |
+
 ---
 
 ## Schlüssel und Beziehungen
@@ -151,6 +175,8 @@ Regel: Dasselbe Produkt nur einmal pro Bestellung (**eindeutig**: `bestellung_id
 
 `ereignisse` hat **keine** Verbindung zu `profiles` oder `bestellungen` – absichtlich, damit die Statistik anonym bleibt.
 
+`anfragen` hat **keine** Verbindung zu anderen Tabellen: Wer schreibt, braucht kein Konto, und eine Anfrage betrifft nicht unbedingt ein bestimmtes Produkt.
+
 ---
 
 ## Rechte (Row Level Security, RLS)
@@ -164,12 +190,14 @@ Bei Supabase ist die Website öffentlich: Jeder kann den Publishable Key im Brow
 | `profiles` | **nichts** | **eigenes** lesen; Name, Telefon und Adresse ändern | alle lesen |
 | `bestellungen`, `bestellpositionen` | **nichts** | **eigene** lesen | alle lesen |
 | `ereignisse` | nur **eintragen** (nach Einwilligung) | nur **eintragen** | **lesen** (Statistik); wird selbst **nicht** gezählt |
+| `anfragen` | nur **eintragen** | nur **eintragen** | **lesen**, `erledigt` ändern, **löschen** |
 
 - Die **Rolle** kann über die Website niemand ändern: Für `rolle` gibt es kein Änderungsrecht. Admin wird man nur über den SQL Editor.
 - Profile legt nur der **Trigger** beim Registrieren an, nicht die Website.
 - Niemand darf über die Website löschen (Profile, Produkte, Bestellungen): siehe „Entscheidungen“.
 - Bestellen (auch als Gast) kommt im Bonus-Teil, mit eigenen Regeln gegen Missbrauch.
 - `ereignisse`: Eintragen dürfen nur die Spalten `name`, `seite`, `produkt_slug`, `wert_cent`, `sitzung_id` – den Zeitpunkt setzt die Datenbank. Niemand darf über die Website ändern oder löschen; das Löschen nach 30 Tagen macht ein Zeitplan in der Datenbank (pg_cron).
+- `anfragen`: Eintragen dürfen nur die Spalten `name`, `email`, `zielgruppe`, `ankunft`, `nachricht` – `erledigt` und den Zeitpunkt setzt die Datenbank. Der Admin darf nur `erledigt` ändern und ganze Anfragen löschen. Nach 90 Tagen löscht ein Zeitplan (pg_cron).
 
 ---
 
@@ -251,6 +279,16 @@ erDiagram
         uuid sitzung_id
         timestamptz erstellt_am
     }
+    ANFRAGEN {
+        bigint anfrage_id PK
+        text name
+        text email
+        text zielgruppe
+        date ankunft
+        text nachricht
+        boolean erledigt
+        timestamptz erstellt_am
+    }
 ```
 
 ### Linienenden lesen (Legende)
@@ -296,6 +334,8 @@ erDiagram
 - **Statistik anonym (Tag 49):** `ereignisse` speichert keine Person und keine IP-Adresse, nur eine zufällige Besuchs-Nummer pro Tab. Deshalb **kein** Fremdschlüssel zu `profiles`. Nachteil: Wir wissen nicht, ob zwei Besuche von derselben Person kommen – das ist gewollt.
 - **Ereignisse nur 30 Tage:** Für unsere Fragen reichen die letzten Wochen. Weniger Daten = weniger Risiko (Datensparsamkeit).
 - **Ereignisse als Zeilen, Zahlen berechnet:** Wir speichern einzelne Ereignisse und berechnen Besuche, Quoten und Trichter in der Datenbank (Funktion `statistik`). Gespeicherte Summen könnten von den Ereignissen abweichen.
+- **Anfragen nur 90 Tage, ohne Konto:** Eine Anfrage wird meist in wenigen Tagen beantwortet. Wird daraus ein Auftrag, kommen die Daten in eine Bestellung. `zielgruppe` ist ein fester Text wie im Formular statt eines Fremdschlüssels auf `zielgruppen` („Rentner/in“ ist nicht das Kürzel `rentner`) – so bleibt das Formular einfach.
+- **Ehrliche Grenze bei Anfragen:** Jeder kann über die öffentliche Seite Anfragen eintragen, also auch Unsinn (Spam). Die Prüfregeln begrenzen Länge und Form. Einen echten Spam-Schutz (z. B. Captcha) gibt es bewusst nicht, weil wir keine fremden Dienste laden.
 - **Das SQL darf mehrfach laufen:** `if not exists`, `create or replace` und `drop … if exists` vor Policies und Trigger. Ein zweiter Lauf löscht keine Daten.
 
 ## Offene Fragen

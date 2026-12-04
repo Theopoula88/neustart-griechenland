@@ -232,6 +232,11 @@ header{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff}
 .bestellung .positionen{margin:8px 0;padding-left:20px}
 .bestell-summe{font-weight:800}
 .profil-liste li{background:var(--soft);border-radius:10px;padding:10px 14px;overflow-wrap:anywhere}
+/* Anfragen in der Verwaltung: erledigte mit grünem Rand, Text behält Zeilenumbrüche */
+.anfrage{overflow-wrap:anywhere;border-left:6px solid var(--blue2)}
+.anfrage.erledigt{border-left-color:var(--green)}
+.anfrage-text{white-space:pre-line}
+.anfrage-knoepfe{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 #kontoTitel:focus{outline:none}
 
 /* Einwilligungs-Banner (Statistik): steht oben unter dem Demo-Hinweis und verdeckt nichts.
@@ -251,6 +256,13 @@ header{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff}
 
 /* Verwaltung: Tabs und Statistik */
 .admin-tabs{margin:0 0 4px}
+/* Dashboard (Tab „Übersicht“): drei Spalten, auf schmalen Bildschirmen untereinander */
+.dashboard-spalten{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px}
+.dashboard-spalten h3{margin-top:0}
+.dashboard-spalten .profil-liste{margin-bottom:12px}
+#panelUebersicht .filter{align-items:center;justify-content:space-between;margin:0 0 4px}
+#panelUebersicht .filter p{margin:0}
+.kennzahl.hinweis{border-left:6px solid var(--yellow2)}
 .kennzahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:14px 0 22px}
 .kennzahl{background:var(--soft);border-radius:14px;padding:14px 16px;display:grid;gap:2px}
 .kennzahl b{font-size:30px;font-weight:800;line-height:1.1}

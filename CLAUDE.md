@@ -21,7 +21,7 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - Alle `.html`-Seiten: nur HTML, kein `<style>`, kein Inline-`<script>`
 - `index.html`: Startseite (Angebotskarten stehen fest im HTML)
 - `warenkorb.html`: Warenkorb-Seite
-- `konto.html`: Anmelden, Registrieren, „Mein Konto“ (Name/Adresse ändern, eigene Bestellungen); `admin.html`: Verwaltung (nur Admins). Beide mit `noindex`.
+- `konto.html`: Anmelden, Registrieren, „Mein Konto“ (Name/Adresse ändern, eigene Bestellungen); `admin.html`: Verwaltung (nur Admins) mit den Tabs „Übersicht“ (Dashboard: Kennzahlen, neueste Anfragen, meistgebuchte Angebote, Bestellstatus), „Verwaltung“ und „Statistik“. Beide mit `noindex`.
 - `impressum.html`, `datenschutz.html`: Rechtstexte als eigene Seiten (Fußzeilen verlinken dorthin); „AGB & Widerruf“ steht weiter in `index.html#agb`
 - `produkte/`: eine Seite pro Angebot
 - `bilder/`: selbst gezeichnete SVG-Illustrationen (keine Fotos echter Personen), dazu `kompass.svg` (selbst gezeichnet, Nadel zeigt nach Südosten auf „Ελλάδα“)
@@ -74,6 +74,12 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - Oben auf allen Seiten der Hinweis „Demo-Shop: keine echten Bestellungen“. „Demo-Anfrage absenden“ zeigt nur eine Bestätigung und leert den Warenkorb.
 - Die Datenschutzerklärung erwähnt den lokalen Speicher für den Warenkorb. Ändert sich, was gespeichert wird, den Text anpassen.
 - Keine zusätzlichen Pakete oder fremden Skripte.
+
+## Kontaktformular
+- Das Formular der Startseite (`#form`) trägt jede Anfrage per `fetch` als Besucher (nur Publishable Key) in die Tabelle `anfragen` ein (`supabase/anfragen.sql`, führt die Inhaberin im SQL Editor aus).
+- Besucher dürfen nur eintragen; lesen, `erledigt` setzen und löschen darf nur der Admin (grant + RLS). Anzeige in `admin.html` (Karte „Anfragen aus dem Kontaktformular“, Antworten per `mailto:`).
+- Nach 90 Tagen löscht pg_cron automatisch. Ändert sich, was gespeichert wird: Abschnitt 5 in `datenschutz.html` anpassen.
+- Die Demo-Anfrage im Warenkorb bleibt eine Demo und wird nicht gespeichert.
 
 ## Datenmodell
 - Das geplante Datenmodell (Tabellen, Schlüssel, ER-Diagramm) steht in `datenmodell.md`.

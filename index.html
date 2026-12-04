@@ -201,14 +201,14 @@
   <div>
    <h2>Persönlicher Kontakt</h2>
    <p>Sie sind nicht allein: Schreiben Sie uns, wann Sie ankommen und welche Behördengänge anstehen. Wir melden uns mit einem Terminvorschlag – auf Deutsch.</p>
-   <p class="small">Bitte keine Ausweis- oder Kontonummern ins Formular schreiben.</p>
+   <p class="small">Bitte keine Ausweis- oder Kontonummern ins Formular schreiben. Demo-Seite: bitte nur erfundene Namen und Adressen (z. B. name@example.org).</p>
   </div>
   <form id="form">
-   <label>Name <input id="name" required autocomplete="name"></label>
-   <label>E-Mail <input id="mail" type="email" required autocomplete="email"></label>
+   <label>Name <input id="name" required maxlength="100" autocomplete="name"></label>
+   <label>E-Mail <input id="mail" type="email" required maxlength="200" autocomplete="email"></label>
    <label>Ich bin … <select id="wer"><option>Auswanderer</option><option>Rentner/in</option><option>Selbständig</option></select></label>
    <label>Ankunft in Griechenland <input id="ankunft" type="date"></label>
-   <label>Worum geht es? <textarea id="text" rows="4" placeholder="z. B. Steuernummer AFM und AMKA in Thessaloniki"></textarea></label>
+   <label>Worum geht es? <textarea id="text" rows="4" maxlength="2000" placeholder="z. B. Steuernummer AFM und AMKA in Thessaloniki"></textarea></label>
    <label class="check"><input type="checkbox" id="dsok" required> <span>Ich habe die <a href="datenschutz.html">Datenschutzerklärung</a> gelesen und bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage verwendet werden.</span></label>
    <button class="btn blue" type="submit">Unverbindlich anfragen</button>
    <div class="msg" id="msg" role="status"></div>

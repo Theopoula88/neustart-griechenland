@@ -51,13 +51,49 @@
   </div>
 
   <div id="adminBereich" hidden>
-   <!-- Zwei Tabs: Verwaltung und Statistik (nur für Admins sichtbar, weil #adminBereich sonst versteckt bleibt) -->
+   <!-- Drei Tabs: Übersicht (Dashboard), Verwaltung und Statistik (nur für Admins sichtbar, weil #adminBereich sonst versteckt bleibt) -->
    <div class="tabs admin-tabs" role="tablist" aria-label="Bereiche der Verwaltung">
-    <button class="tab" type="button" role="tab" id="tabVerwaltung" aria-selected="true" aria-controls="panelVerwaltung">Verwaltung</button>
+    <button class="tab" type="button" role="tab" id="tabUebersicht" aria-selected="true" aria-controls="panelUebersicht">Übersicht</button>
+    <button class="tab" type="button" role="tab" id="tabVerwaltung" aria-selected="false" aria-controls="panelVerwaltung" tabindex="-1">Verwaltung</button>
     <button class="tab" type="button" role="tab" id="tabStatistik" aria-selected="false" aria-controls="panelStatistik" tabindex="-1">Statistik</button>
    </div>
 
-   <div id="panelVerwaltung" role="tabpanel" aria-labelledby="tabVerwaltung">
+   <!-- Tab Übersicht: das Dashboard – alle wichtigen Zahlen auf einen Blick -->
+   <div id="panelUebersicht" role="tabpanel" aria-labelledby="tabUebersicht">
+    <section class="konto-karte" aria-labelledby="uebTitel">
+     <h2 id="uebTitel">Dashboard</h2>
+     <div class="filter">
+      <p class="small" id="uebStand">Wird geladen …</p>
+      <button class="btn line" type="button" id="uebNeu">Aktualisieren</button>
+     </div>
+     <div class="kennzahlen" id="uebKennzahlen"></div>
+
+     <div class="dashboard-spalten">
+      <div>
+       <h3>Neueste offene Anfragen</h3>
+       <ul class="profil-liste" id="uebAnfragen"></ul>
+       <button class="btn line" type="button" id="uebZuAnfragen">Alle Anfragen bearbeiten</button>
+      </div>
+      <div>
+       <h3>Meistgebuchte Angebote</h3>
+       <p class="small">Aus allen Bestellungen außer stornierten, nach Anzahl.</p>
+       <ol class="trichter" id="uebBestseller"></ol>
+      </div>
+      <div>
+       <h3>Bestellungen nach Status</h3>
+       <ol class="trichter" id="uebStatus"></ol>
+      </div>
+     </div>
+    </section>
+   </div>
+
+   <div id="panelVerwaltung" role="tabpanel" aria-labelledby="tabVerwaltung" hidden>
+   <section class="konto-karte" aria-labelledby="admAnfTitel">
+    <h2 id="admAnfTitel">Anfragen aus dem Kontaktformular <span id="anfragenZahl"></span></h2>
+    <p class="small">Antworten per Klick auf die E-Mail-Adresse (öffnet Ihr E-Mail-Programm). Anfragen werden nach 90 Tagen automatisch gelöscht.</p>
+    <div id="adminAnfragen"><p>Wird geladen …</p></div>
+   </section>
+
    <section class="konto-karte" aria-labelledby="admProdTitel">
     <h2 id="admProdTitel">Produkte</h2>
     <p class="small">Preis in Euro inkl. MwSt. Inaktive Produkte sind im Shop nicht sichtbar. Hinweis: Die Preise im HTML (Reserve, falls die Datenbank nicht erreichbar ist) bei Änderungen ebenfalls anpassen.</p>
