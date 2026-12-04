@@ -68,6 +68,30 @@
      </div>
      <div class="kennzahlen" id="uebKennzahlen"></div>
 
+     <!-- Diagramm: Besuche und Warenkorb pro Tag. Selbst gebaut aus HTML/CSS – keine fremde Bibliothek.
+          Die Säulen sind für Screenreader versteckt, die gleichen Zahlen stehen in der Tabelle darunter. -->
+     <figure class="diagramm">
+      <div class="diagramm-kopf">
+       <figcaption id="diaTitel">Besuche pro Tag</figcaption>
+       <div class="filter" role="group" aria-label="Zeitraum des Dashboards">
+        <button class="tab" type="button" data-dash-tage="7" aria-pressed="true">7 Tage</button>
+        <button class="tab" type="button" data-dash-tage="30" aria-pressed="false">30 Tage</button>
+       </div>
+      </div>
+      <p class="legende small"><span class="leg-besuche">Besuche</span> <span class="leg-korb">davon „In den Warenkorb“</span> <span id="diaMax"></span></p>
+      <div class="saeulen" id="diaSaeulen" aria-hidden="true"></div>
+      <div class="saeulen-achse" id="diaAchse" aria-hidden="true"></div>
+      <details>
+       <summary>Zahlen als Tabelle</summary>
+       <div class="tabelle-scroll">
+        <table class="dia-tabelle">
+         <thead><tr><th scope="col">Tag</th><th scope="col">Besuche</th><th scope="col">Warenkorb</th></tr></thead>
+         <tbody id="diaTabelle"></tbody>
+        </table>
+       </div>
+      </details>
+     </figure>
+
      <div class="dashboard-spalten">
       <div>
        <h3>Neueste offene Anfragen</h3>

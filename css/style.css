@@ -263,6 +263,26 @@ header{position:sticky;top:0;z-index:20;background:var(--blue);color:#fff}
 #panelUebersicht .filter{align-items:center;justify-content:space-between;margin:0 0 4px}
 #panelUebersicht .filter p{margin:0}
 .kennzahl.hinweis{border-left:6px solid var(--yellow2)}
+/* Diagramm im Dashboard: Säulen aus reinem HTML/CSS (blau = Besuche, grün = davon Warenkorb) */
+.diagramm{margin:0 0 26px;background:var(--soft);border-radius:14px;padding:clamp(10px,3vw,16px)}
+.diagramm-kopf{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.diagramm figcaption{font-weight:800;font-size:19px}
+.diagramm .filter{margin:0}
+.legende{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 12px}
+.legende span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.leg-besuche::before{background:var(--blue2)}
+.leg-korb::before{background:var(--green)}
+#diaMax::before{display:none}
+.saeulen{display:flex;align-items:stretch;gap:3px;height:200px;border-bottom:2px solid var(--line);padding-top:22px}
+.saeulen .tag{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.saeulen .saeule{width:100%;max-width:56px;background:var(--blue2);border-radius:6px 6px 0 0;position:relative;display:flex;align-items:flex-end;min-height:2px}
+.saeulen .korb{width:100%;background:var(--green);border-radius:6px 6px 0 0}
+.saeulen .wert{position:absolute;bottom:100%;left:0;right:0;text-align:center;font-size:14px;font-weight:700;line-height:20px}
+.saeulen-achse{display:flex;gap:3px;margin-top:4px}
+.saeulen-achse span{flex:1 1 0;min-width:0;text-align:center;font-size:13px;color:var(--muted);white-space:nowrap;overflow:visible}
+.tabelle-scroll{overflow-x:auto}
+.dia-tabelle{border-collapse:collapse;margin-top:8px;min-width:100%}
+.dia-tabelle th,.dia-tabelle td{text-align:left;padding:6px;border-bottom:1px solid var(--line)}
 .kennzahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px;margin:14px 0 22px}
 .kennzahl{background:var(--soft);border-radius:14px;padding:14px 16px;display:grid;gap:2px}
 .kennzahl b{font-size:30px;font-weight:800;line-height:1.1}

@@ -21,7 +21,7 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - Alle `.html`-Seiten: nur HTML, kein `<style>`, kein Inline-`<script>`
 - `index.html`: Startseite (Angebotskarten stehen fest im HTML)
 - `warenkorb.html`: Warenkorb-Seite
-- `konto.html`: Anmelden, Registrieren, „Mein Konto“ (Name/Adresse ändern, eigene Bestellungen); `admin.html`: Verwaltung (nur Admins) mit den Tabs „Übersicht“ (Dashboard: Kennzahlen, neueste Anfragen, meistgebuchte Angebote, Bestellstatus), „Verwaltung“ und „Statistik“. Beide mit `noindex`.
+- `konto.html`: Anmelden, Registrieren, „Mein Konto“ (Name/Adresse ändern, eigene Bestellungen); `admin.html`: Verwaltung (nur Admins) mit den Tabs „Übersicht“ (Dashboard: Kennzahlen, Säulendiagramm „Besuche pro Tag“ aus `statistik(tage)` → `pro_tag`, reines HTML/CSS ohne Bibliothek, mit Zahlentabelle für Screenreader; neueste Anfragen, meistgebuchte Angebote, Bestellstatus), „Verwaltung“ und „Statistik“. Beide mit `noindex`.
 - `impressum.html`, `datenschutz.html`: Rechtstexte als eigene Seiten (Fußzeilen verlinken dorthin); „AGB & Widerruf“ steht weiter in `index.html#agb`
 - `produkte/`: eine Seite pro Angebot
 - `bilder/`: selbst gezeichnete SVG-Illustrationen (keine Fotos echter Personen), dazu `kompass.svg` (selbst gezeichnet, Nadel zeigt nach Südosten auf „Ελλάδα“)

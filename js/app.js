@@ -609,7 +609,7 @@ if(adminBereich){
 
  /* ----- Tab "Übersicht" (Dashboard): fasst zusammen, was die anderen Teile laden -----
     dash = Zwischenspeicher der geladenen Daten. null = (noch) nicht verfügbar. */
- const dash={produkte:[],bestellungen:[],profile:[],anfragen:null,stat:null};
+ const dash={produkte:[],bestellungen:[],profile:[],anfragen:null,stat:null,tage:7};
  function balkenListe(ziel,eintraege,leerText){
   const max=Math.max(1,...eintraege.map(e=>e.wert));
   ziel.replaceChildren(...(eintraege.length?eintraege.map(e=>{
@@ -638,8 +638,9 @@ if(adminBereich){
    kennzahl(euro(umsatz),"Umsatz","inkl. MwSt., ohne Stornos"),
    kennzahl(zahlFormat.format(kunden),"Kundenkonten"),
    kennzahl(aktiv+" / "+dash.produkte.length,"Aktive Angebote"),
-   kennzahl(st?zahlFormat.format(st.besuche||0):"–","Besuche (7 Tage)",st?"nur mit Einwilligung":"Statistik nicht geladen"),
-   kennzahl(st&&st.besuche?prozent.format(((st.trichter.find(s=>s.schritt==="In den Warenkorb")||{besuche:0}).besuche)/st.besuche):"–","Warenkorb-Quote (7 Tage)"));
+   kennzahl(st?zahlFormat.format(st.besuche||0):"–","Besuche ("+dash.tage+" Tage)",st?"nur mit Einwilligung":"Statistik nicht geladen"),
+   kennzahl(st&&st.besuche?prozent.format(((st.trichter.find(s=>s.schritt==="In den Warenkorb")||{besuche:0}).besuche)/st.besuche):"–","Warenkorb-Quote ("+dash.tage+" Tage)"));
+  diagrammZeigen();
   /* Neueste offene Anfragen (höchstens 3) */
   $("#uebAnfragen").replaceChildren(...(dash.anfragen===null?[neuesEl("li",null,"Anfragen sind noch nicht eingerichtet.")]
    :offen.length?offen.slice(0,3).map(a=>{
@@ -660,10 +661,53 @@ if(adminBereich){
   }):[],"Noch keine Bestellungen.");
   $("#uebStand").textContent="Stand: "+datumFormat.format(new Date());
  }
+ /* Diagramm: eine Säule pro Tag. Höhe = Anteil am höchsten Tageswert.
+    Blau = Besuche, grün (darin) = Besuche mit „In den Warenkorb“. */
+ function diagrammZeigen(){
+  const st=dash.stat,tage=st&&Array.isArray(st.pro_tag)?st.pro_tag:[];
+  $("#diaTitel").textContent="Besuche pro Tag – letzte "+dash.tage+" Tage";
+  const saeulen=$("#diaSaeulen"),achse=$("#diaAchse"),tabelle=$("#diaTabelle");
+  if(!tage.length){
+   saeulen.replaceChildren();achse.replaceChildren();
+   tabelle.replaceChildren();
+   $("#diaMax").textContent=st?"Bitte supabase/statistik.sql erneut ausführen, damit das Diagramm Daten bekommt.":"Statistik nicht geladen.";
+   return;
+  }
+  const max=Math.max(1,...tage.map(t=>t.besuche));
+  const kurz=new Intl.DateTimeFormat("de-DE",{day:"2-digit",month:"2-digit"});
+  const lang=new Intl.DateTimeFormat("de-DE",{weekday:"short",day:"2-digit",month:"2-digit",year:"numeric"});
+  const mittel=new Intl.DateTimeFormat("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"});
+  const datum=t=>new Date(t.tag+"T12:00");
+  const jederWievielte=tage.length>10?5:1;   /* bei 30 Tagen nur jedes 5. Datum beschriften */
+  $("#diaMax").textContent="· höchster Tageswert: "+max;
+  saeulen.replaceChildren(...tage.map(t=>{
+   const tag=neuesEl("div","tag");
+   tag.title=lang.format(datum(t))+": "+t.besuche+" Besuche, "+t.warenkorb+" mit Warenkorb";
+   const s=neuesEl("div","saeule");s.style.height=(t.besuche/max*100)+"%";
+   if(!t.besuche)s.style.opacity=".25";
+   const k=neuesEl("div","korb");k.style.height=(t.besuche?t.warenkorb/t.besuche*100:0)+"%";
+   s.append(k);
+   if(t.besuche&&tage.length<=10)s.append(neuesEl("span","wert",String(t.besuche)));
+   tag.append(s);
+   return tag;
+  }));
+  achse.replaceChildren(...tage.map((t,i)=>neuesEl("span",null,(tage.length-1-i)%jederWievielte===0?kurz.format(datum(t)):"")));
+  tabelle.replaceChildren(...tage.slice().reverse().map(t=>{
+   const tr=neuesEl("tr");
+   tr.append(neuesEl("td",null,mittel.format(datum(t))),neuesEl("td",null,String(t.besuche)),neuesEl("td",null,String(t.warenkorb)));
+   return tr;
+  }));
+ }
  async function stat7Laden(){
-  try{dash.stat=await dbAlsNutzer("rpc/statistik",{methode:"POST",daten:{tage:7}})}catch(f){dash.stat=null}
+  try{dash.stat=await dbAlsNutzer("rpc/statistik",{methode:"POST",daten:{tage:dash.tage}})}catch(f){dash.stat=null}
   uebersichtZeigen();
  }
+ $("#panelUebersicht .diagramm .filter").addEventListener("click",e=>{
+  const b=e.target.closest("[data-dash-tage]");if(!b)return;
+  dash.tage=Number(b.dataset.dashTage);
+  $$("#panelUebersicht [data-dash-tage]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  stat7Laden();
+ });
  /* Lädt Produkte, Bestellungen und Profile (Pflicht) – Anfragen und Statistik getrennt,
     damit ein Fehler dort nicht die ganze Seite blockiert */
  async function verwaltungLaden(){

@@ -38,6 +38,7 @@ Jedes Ereignis bekommt zusätzlich die **Besuchs-Nummer** (zufällig, nur für d
 | Anfrage-Quote | Besuche mit `generate_lead` ÷ alle Besuche |
 | Trichter | Besuche mit dem jeweiligen Schritt: Besuch → `view_item` → `add_to_cart` → `view_cart` → `generate_lead` |
 | Top-Angebote | je Angebot: Anzahl `view_item` und `add_to_cart` |
+| Pro Tag (Diagramm im Dashboard „Übersicht“) | je Tag des Zeitraums (deutsche Zeit, auch Tage mit 0): Besuche und Besuche mit `add_to_cart` |
 
 Hinweis zum Trichter: Gezählt wird pro Schritt, **wie viele Besuche diesen Schritt erreicht haben**. Wer z. B. direkt auf der Startseite „In den Warenkorb“ klickt, hat keine Produktseite gesehen. Ein Schritt kann deshalb auch größer sein als der vorige.
 

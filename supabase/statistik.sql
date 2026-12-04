@@ -80,7 +80,7 @@ create policy "Admin liest Ereignisse" on public.ereignisse
 -- ---------------------------------------------------------------------
 -- 4) AUSWERTUNG: Funktion statistik(tage)
 -- Rechnet Besuche, Seitenaufrufe, Trichter und Top-Angebote der letzten
--- 1 bis 30 Tage aus. "security invoker" = sie läuft mit den Rechten der
+-- 1 bis 30 Tage aus, dazu Besuche und Warenkorb pro Tag (Diagramm). "security invoker" = sie läuft mit den Rechten der
 -- Person, die sie aufruft: Für alle außer dem Admin sind alle Zahlen 0.
 -- Die Website ruft sie auf mit: POST /rest/v1/rpc/statistik {"tage": 7}
 -- ---------------------------------------------------------------------
@@ -123,6 +123,21 @@ as $$
                               count(*) filter (where e.name = 'add_to_cart') as warenkorb
                        from e join public.produkte p on p.slug = e.produkt_slug
                        group by p.name) a),
+    -- Pro Tag (für das Diagramm im Dashboard): jeder Tag des Zeitraums,
+    -- auch Tage ohne Besuche (dann 0). Tage nach deutscher Zeit.
+    'pro_tag', (select json_agg(json_build_object(
+                         'tag',       t.tag,
+                         'besuche',   coalesce(x.besuche, 0),
+                         'warenkorb', coalesce(x.warenkorb, 0)) order by t.tag)
+                from (select g::date as tag
+                      from zeitraum,
+                           generate_series((now() at time zone 'Europe/Berlin')::date - (zeitraum.t - 1),
+                                           (now() at time zone 'Europe/Berlin')::date,
+                                           interval '1 day') g) t
+                left join (select (erstellt_am at time zone 'Europe/Berlin')::date as tag,
+                                  count(distinct sitzung_id) as besuche,
+                                  count(distinct sitzung_id) filter (where name = 'add_to_cart') as warenkorb
+                           from e group by 1) x on x.tag = t.tag),
     'stand', now()
   );
 $$;
@@ -150,8 +165,9 @@ select cron.schedule(
 
 
 -- ---------------------------------------------------------------------
--- Kontrolle: Tabelle leer? Zeitplan da?
--- Erwartet: ereignisse = 0, zeitplan = 1
+-- Kontrolle: Zeitplan da?
+-- Erwartet: zeitplan = 1. ereignisse = beim ersten Lauf 0, später die Anzahl
+-- der bisher gezählten Ereignisse (sie bleiben beim erneuten Ausführen erhalten).
 -- ---------------------------------------------------------------------
 
 select
