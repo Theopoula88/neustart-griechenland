@@ -4,7 +4,7 @@
 $root = Split-Path -Parent $PSScriptRoot
 $port = 8080
 $typen = @{ ".html"="text/html; charset=utf-8"; ".css"="text/css; charset=utf-8"; ".js"="text/javascript; charset=utf-8";
-  ".svg"="image/svg+xml"; ".png"="image/png"; ".ico"="image/x-icon"; ".mp3"="audio/mpeg"; ".woff2"="font/woff2"; ".txt"="text/plain; charset=utf-8" }
+  ".svg"="image/svg+xml"; ".png"="image/png"; ".ico"="image/x-icon"; ".mp3"="audio/mpeg"; ".m4a"="audio/mp4"; ".jpg"="image/jpeg"; ".jpeg"="image/jpeg"; ".webp"="image/webp"; ".pdf"="application/pdf"; ".json"="application/json"; ".woff2"="font/woff2"; ".txt"="text/plain; charset=utf-8" }
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$port/")
 $listener.Start()

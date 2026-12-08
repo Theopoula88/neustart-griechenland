@@ -8,3 +8,7 @@ Thumbs.db
 
 # Alter Entwurf mit eingebetteten Tondaten (nur lokale Sicherung)
 index2.html
+
+# Leitfaden „Die ersten 6 Wochen“: nur für zahlende Kunden des Erstgesprächs,
+# darum NICHT auf GitHub und NICHT auf die Webseite (bleibt nur auf diesem Computer)
+leitfaden/
