@@ -405,4 +405,11 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
  .tanzreihe{animation:none;transform:none;left:12px}
  .taenzer,.taenzer .bein-l,.taenzer .bein-r,.tanzreihe .noten{animation:none}
 }
+/* Mit Musik: Beine im Takt (--takt kommt aus app.js), auch wenn der Ticker angehalten ist */
+.tanzreihe.musik .bein-l,.tanzreihe.musik .bein-r,.tanzreihe.musik .noten{animation-duration:var(--takt,1.8s);animation-play-state:running}
+.tanzreihe.musik .taenzer{animation-duration:calc(var(--takt,1.8s) / 2);animation-play-state:running}
+.tanzreihe.musik .noten{font-size:28px;color:#d62828}
+.musikknopf[aria-pressed="true"]{background:#d62828}
+.musikknopf[aria-pressed="true"]:hover{background:#b71f1f}
 @media print{.tanzband{display:none}}
+@media(max-width:480px){.tickstop{padding:0 9px;font-size:14px}.live{padding:8px 10px}}

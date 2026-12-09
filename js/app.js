@@ -136,6 +136,86 @@ ${i%3===1?'<path d="M15.5 12q2.5-1.6 5 0" stroke="#2b1a10" stroke-width="1.4" fi
   if(!tickerAus)laeuft=true;
   tanzen();                                      /* erst danach: sonst bleiben die Tänzer 5 s stehen */
  });
+
+ /* ===== Musik zu den Tänzern (nur nach Klick – Browser erlauben keinen Ton von selbst) =====
+    Eigene Melodie im griechischen Stil (Tonleiter „Hijaz“ auf D), KEIN fremdes Lied.
+    Der Browser erzeugt die Töne selbst (Web Audio): zwei leicht verstimmte Saiten klingen
+    wie eine Bouzouki. Wie beim Sirtaki wird es mit jeder Runde schneller, dann geht es von vorn los.
+    Die Tänzer bekommen das Tempo über die CSS-Variable --takt. */
+ const AudioKlasse=window.AudioContext||window.webkitAudioContext;
+ if(AudioKlasse){
+  const musikBtn=document.createElement("button");
+  musikBtn.type="button";
+  musikBtn.className="tickstop musikknopf";
+  musikBtn.setAttribute("aria-pressed","false");
+  musikBtn.textContent="♪ Musik";
+  stopBtn.before(musikBtn);
+
+  /* Halbtöne über D (293,66 Hz). null = Pause. Je 16 Achtel = 2 Takte. */
+  const TEIL_A=[7,7,8,7, 5,4,5,7, 8,7,5,4, 1,4,0,null];
+  const TEIL_B=[0,4,7,12, 10,8,7,5, 7,8,7,5, 4,1,0,null];
+  const MELODIE=[...TEIL_A,...TEIL_B,...TEIL_A,...TEIL_B];
+  const START_BPM=96,END_BPM=228;
+  let ctx=null,laut=null,uhr=null,schritt=0,naechste=0,bpm=START_BPM;
+  const hz=h=>293.66*Math.pow(2,h/12);
+
+  function zupfen(freq,t,dauer,staerke){            /* eine Bouzouki-Note */
+   const g=ctx.createGain(),f=ctx.createBiquadFilter();
+   f.type="lowpass";f.frequency.setValueAtTime(3200,t);f.frequency.exponentialRampToValueAtTime(700,t+dauer);
+   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(staerke,t+0.006);
+   g.gain.exponentialRampToValueAtTime(0.0001,t+dauer);
+   for(const v of [1,1.006]){                       /* Doppelsaite */
+    const o=ctx.createOscillator();o.type="sawtooth";o.frequency.value=freq*v;
+    o.connect(f);o.start(t);o.stop(t+dauer+0.02);
+   }
+   f.connect(g);g.connect(laut);
+  }
+  function bass(freq,t,dauer){
+   const g=ctx.createGain(),o=ctx.createOscillator();
+   o.type="triangle";o.frequency.value=freq;
+   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.5,t+0.01);
+   g.gain.exponentialRampToValueAtTime(0.0001,t+dauer);
+   o.connect(g);g.connect(laut);o.start(t);o.stop(t+dauer+0.02);
+  }
+  function taktSetzen(){
+   if(reihe)reihe.style.setProperty("--takt",(120/bpm).toFixed(3)+"s");  /* 1 Tanzschritt = 2 Schläge */
+  }
+  function planen(){                                /* plant die Noten der nächsten 0,15 s im Voraus */
+   while(naechste<ctx.currentTime+0.15){
+    const achtel=30/bpm,i=schritt%MELODIE.length,h=MELODIE[i];
+    if(h!==null)zupfen(hz(h),naechste,achtel*1.6,i%4===0?0.32:0.22);
+    if(i%2===0)bass(hz(i%4===0?-12:-5),naechste,achtel*1.4);   /* um-pa: D – A */
+    naechste+=achtel;schritt++;
+    if(schritt%MELODIE.length===0){                 /* Runde vorbei: schneller, am Ende von vorn */
+     bpm=bpm>=END_BPM?START_BPM:Math.min(END_BPM,Math.round(bpm*1.18));
+     if(bpm===START_BPM)naechste+=0.6;
+     taktSetzen();
+    }
+   }
+  }
+  function starten(){
+   if(!ctx){ctx=new AudioKlasse();laut=ctx.createGain();laut.gain.value=0.16;laut.connect(ctx.destination);}
+   ctx.resume();
+   bpm=START_BPM;schritt=0;naechste=ctx.currentTime+0.08;
+   taktSetzen();planen();
+   uhr=setInterval(planen,40);
+   if(reihe)reihe.classList.add("musik");
+   musikBtn.textContent="♪ Aus";
+   musikBtn.setAttribute("aria-pressed","true");
+   musikBtn.setAttribute("aria-label","Musik ausschalten");
+  }
+  function stoppen(){
+   clearInterval(uhr);uhr=null;
+   if(ctx)ctx.suspend();
+   if(reihe){reihe.classList.remove("musik");reihe.style.removeProperty("--takt");}
+   musikBtn.textContent="♪ Musik";
+   musikBtn.setAttribute("aria-pressed","false");
+   musikBtn.setAttribute("aria-label","Musik einschalten");
+  }
+  musikBtn.setAttribute("aria-label","Musik einschalten");
+  musikBtn.addEventListener("click",()=>uhr?stoppen():starten());
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&uhr)stoppen();});  /* Tab gewechselt: Ruhe */
+ }
 }
 
 /* ===== Wörter (nur Startseite) ===== */
