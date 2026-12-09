@@ -59,12 +59,67 @@
 .kichat-figur{display:inline-block;flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;
  border:2px solid #fff;background:#fff}
 .kichat-figur svg{display:block;width:100%;height:100%}
-.kichat-knopf{padding-left:8px}
-.kichat-knopf .kichat-figur{width:40px;height:40px;margin:-6px 6px -6px 0}
 .kichat-kopf-links{display:flex;align-items:center;gap:10px;min-width:0}
 .kichat-zeile{display:flex;align-items:flex-end;gap:6px;align-self:flex-start;max-width:92%}
 .kichat-zeile .kichat-figur{width:30px;height:30px;border:1px solid var(--line)}
 .kichat-zeile .kichat-blase{max-width:none}
-.kichat-knopf:hover .kichat-figur{transform:rotate(-8deg);transition:transform .2s}
-@media(prefers-reduced-motion:reduce){.kichat-knopf:hover .kichat-figur{transform:none}}
+
+/* ---------- Der Knopf: große, bewegte Figur + Schild + Sprechblase ---------- */
+.kichat-knopf{flex-direction:column;gap:0;min-height:0;padding:0;border:0;border-radius:0;
+ background:transparent;box-shadow:none;color:#fff}
+.kichat-knopf:hover{background:transparent}
+.kichat-maskottchen{display:block;width:96px;height:128px;margin-bottom:-14px;
+ filter:drop-shadow(0 4px 6px #0b234040);transition:transform .2s}
+.kichat-maskottchen svg{display:block;width:100%;height:100%;overflow:visible}
+.kichat-knopf:hover .kichat-maskottchen,.kichat-knopf:focus-visible .kichat-maskottchen{transform:scale(1.08) rotate(-3deg)}
+.kichat-schild{position:relative;padding:8px 16px;border:2px solid #fff;border-radius:999px;background:var(--blue);
+ font-weight:800;box-shadow:0 6px 18px #0b234055}
+.kichat-knopf:hover .kichat-schild{background:#0a4d90}
+.kichat-sprech{position:absolute;left:58px;bottom:calc(100% - 6px);width:max-content;max-width:170px;padding:8px 12px;
+ border:2px solid var(--blue);border-radius:14px 14px 14px 4px;background:#fff;color:#0b2340;
+ font-size:14px;font-weight:700;line-height:1.3;text-align:left;box-shadow:0 6px 16px #0b234033;
+ transform-origin:0 100%;opacity:0;animation:kc-sprechen 16s 1.5s infinite;pointer-events:none}
+
+/* Bewegungen der Figuren (Teile mit class="ani-…" im SVG) */
+.kichat-maskottchen [class^="ani-"]{transform-box:fill-box}
+.ani-wippen{animation:kc-wippen 2.4s ease-in-out infinite}
+.ani-blinzeln{transform-origin:center;animation:kc-blinzeln 4s infinite}
+.ani-winken{transform-origin:10% 90%;animation:kc-winken 4.5s ease-in-out infinite}
+.ani-bein{transform-origin:50% 0;animation:kc-bein 6s ease-in-out infinite}
+.ani-quaste{transform-origin:0 0;animation:kc-pendeln 1.8s ease-in-out infinite}
+.ani-kopf{transform-origin:50% 100%;animation:kc-kopf 5s ease-in-out infinite}
+.ani-fluegel-l{transform-origin:100% 0;animation:kc-fluegel-l 5s ease-in-out infinite}
+.ani-fluegel-r{transform-origin:0 0;animation:kc-fluegel-r 5s ease-in-out infinite}
+.ani-sonne{transform-origin:center;animation:kc-drehen 14s linear infinite}
+.ani-welle{animation:kc-welle 2.6s ease-in-out infinite}
+.ani-moewe{animation:kc-moewe 9s linear infinite}
+.ani-schaukeln{transform-origin:50% 100%;animation:kc-schaukeln 3.2s ease-in-out infinite}
+.kichat-denkt .kichat-kopf .kichat-figur{animation:kc-hopsen .7s ease-in-out infinite}
+
+@keyframes kc-wippen{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes kc-blinzeln{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@keyframes kc-winken{0%,50%,100%{transform:rotate(0)}60%{transform:rotate(-22deg)}70%{transform:rotate(12deg)}80%{transform:rotate(-22deg)}90%{transform:rotate(8deg)}}
+@keyframes kc-bein{0%,45%,100%{transform:rotate(0)}62%,74%{transform:rotate(55deg)}}
+@keyframes kc-pendeln{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(12deg)}}
+@keyframes kc-kopf{0%,35%,100%{transform:rotate(0)}45%,58%{transform:rotate(-14deg)}70%,82%{transform:rotate(12deg)}}
+@keyframes kc-fluegel-l{0%,70%,100%{transform:rotate(0)}76%,88%{transform:rotate(28deg)}82%,94%{transform:rotate(0)}}
+@keyframes kc-fluegel-r{0%,70%,100%{transform:rotate(0)}76%,88%{transform:rotate(-28deg)}82%,94%{transform:rotate(0)}}
+@keyframes kc-drehen{to{transform:rotate(360deg)}}
+@keyframes kc-welle{0%,100%{transform:translateX(0)}50%{transform:translateX(-7px)}}
+@keyframes kc-moewe{0%{transform:translate(-20px,8px)}50%{transform:translate(50px,-4px)}100%{transform:translate(130px,6px)}}
+@keyframes kc-schaukeln{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+@keyframes kc-hopsen{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes kc-sprechen{0%,4%{opacity:0;transform:scale(.5)}8%,42%{opacity:1;transform:scale(1)}48%,100%{opacity:0;transform:scale(.8)}}
+
+/* Wer in den Einstellungen „Bewegung reduzieren“ gewählt hat, sieht ruhige Figuren */
+@media(prefers-reduced-motion:reduce){
+ .kichat-maskottchen *,.kichat-denkt .kichat-figur{animation:none!important}
+ .kichat-sprech{animation:none;opacity:1}
+}
 @media print{.kichat,.kichat-knopf{display:none}}
+/* Handy: Figur etwas kleiner, damit sie nicht zu viel verdeckt */
+@media(max-width:480px){
+ .kichat-maskottchen{width:72px;height:96px;margin-bottom:-10px}
+ .kichat-sprech{left:44px;max-width:140px;font-size:13px}
+ .kichat-schild{padding:6px 12px}
+}

@@ -88,6 +88,95 @@
 <rect x="19" y="54.5" width="26" height="3.5" fill="#f4efe4" stroke="#b9ab90"/></svg>`
   }
  };
+ /* Große, bewegte Figuren für den Chat-Knopf. Die Teile mit class="ani-…" bewegt das CSS
+    (chat-widget.css): winken, blinzeln, Bein heben, Quaste schwingen, Kopf drehen … */
+ const LAUREL = `<path d="M47.5 40q12.5-10 25 0" stroke="#4f8a3a" stroke-width="1.5" fill="none"/>
+<g fill="#5f9e45"><ellipse cx="49.5" cy="37.5" rx="2.6" ry="1.2" transform="rotate(-40 49.5 37.5)"/><ellipse cx="54" cy="34.6" rx="2.6" ry="1.2" transform="rotate(-20 54 34.6)"/><ellipse cx="60" cy="33.5" rx="2.6" ry="1.2"/><ellipse cx="66" cy="34.6" rx="2.6" ry="1.2" transform="rotate(20 66 34.6)"/><ellipse cx="70.5" cy="37.5" rx="2.6" ry="1.2" transform="rotate(40 70.5 37.5)"/></g>`;
+ FIGUREN.hellenin.sprech = "Γεια σας! Fragen Sie mich!";
+ FIGUREN.hellenin.voll = `<svg viewBox="0 0 120 160"><ellipse cx="60" cy="154" rx="30" ry="4" fill="#0b234033"/>
+<g class="ani-wippen">
+<path d="M50 146h8v6h-9zM62 146h8l1 6h-9z" fill="#8a5a2b"/>
+<path d="M44 72q16-7 32 0l10 74q-26 7-52 0z" fill="#fff" stroke="#b9c7d6" stroke-width="1.5"/>
+<path d="M52 80l-4 64M60 78v68M68 80l4 64" stroke="#d3dce6" stroke-width="1.5"/>
+<path d="M36 142q24 6 48 0" stroke="#1f6fb5" stroke-width="3" fill="none"/>
+<rect x="45" y="94" width="30" height="4" rx="2" fill="#e0a526"/>
+<path d="M45 74q-8 18-5 36" stroke="${HAUT}" stroke-width="6" stroke-linecap="round" fill="none"/>
+<g class="ani-winken"><path d="M75 74q12-8 15-26" stroke="${HAUT}" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="90" cy="45" r="4.5" fill="${HAUT}"/></g>
+<circle cx="46" cy="73" r="2.6" fill="#e0a526"/><circle cx="74" cy="73" r="2.6" fill="#e0a526"/>
+<rect x="56" y="56" width="8" height="14" rx="3" fill="#e5b48c"/>
+<ellipse cx="60" cy="44" rx="15" ry="16" fill="${HAAR}"/><circle cx="60" cy="26" r="6.5" fill="${HAAR}"/>
+<ellipse cx="60" cy="46" rx="11" ry="12.5" fill="${HAUT}"/>
+<path d="M49 43c1-9 7-12 11-12s10 3 11 12c-3.5-4.5-7-7-11-7s-7.5 2.5-11 7z" fill="${HAAR}"/>
+${LAUREL}
+<g class="ani-blinzeln"><circle cx="55.5" cy="46" r="1.6" fill="#2b1a10"/><circle cx="64.5" cy="46" r="1.6" fill="#2b1a10"/></g>
+<circle cx="52.5" cy="50.5" r="2" fill="#e88" opacity=".45"/><circle cx="67.5" cy="50.5" r="2" fill="#e88" opacity=".45"/>
+<path d="M56 52q4 3.2 8 0" stroke="#a0523a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+</g></svg>`;
+ FIGUREN.evzone.sprech = "Ich zeige Ihnen den Weg zum Amt!";
+ FIGUREN.evzone.voll = `<svg viewBox="0 0 120 160"><ellipse cx="60" cy="154" rx="30" ry="4" fill="#0b234033"/>
+<rect x="50.5" y="110" width="7" height="35" rx="3" fill="#fff" stroke="#b9c7d6"/><rect x="50" y="121" width="8" height="2.5" fill="#151515"/>
+<path d="M47 144h11v5H43q0-4 4-5z" fill="#c62828"/><circle cx="43" cy="147" r="3.2" fill="#151515"/>
+<g class="ani-bein"><rect x="62.5" y="108" width="7" height="37" rx="3" fill="#fff" stroke="#b9c7d6"/><rect x="62" y="121" width="8" height="2.5" fill="#151515"/>
+<path d="M59 144h11v5H55q0-4 4-5z" fill="#c62828"/><circle cx="55" cy="147" r="3.2" fill="#151515"/></g>
+<path d="M44 88h32l8 26q-24 6-48 0z" fill="#fff" stroke="#b9c7d6" stroke-width="1.5"/>
+<path d="M48 90l-4 24M54 90l-2 26M60 90v26M66 90l2 26M72 90l4 24" stroke="#d3dce6" stroke-width="1.3"/>
+<path d="M45 66q-10 10-9 28M75 66q10 10 9 28" stroke="#b9c7d6" stroke-width="10.5" stroke-linecap="round" fill="none"/>
+<path d="M45 66q-10 10-9 28M75 66q10 10 9 28" stroke="#fff" stroke-width="8.5" stroke-linecap="round" fill="none"/>
+<circle cx="36" cy="97" r="3.8" fill="${HAUT}"/><circle cx="84" cy="97" r="3.8" fill="${HAUT}"/>
+<path d="M45 64q15-6 30 0l1 24H44z" fill="#fff" stroke="#b9c7d6" stroke-width="1.5"/>
+<path d="M47 64q13-4 26 0l-2 24H49z" fill="#1f3a68"/><path d="M50 67q10 8 20 0M51 74q9 6 18 0" stroke="#e0a526" stroke-width="1.4" fill="none"/>
+<rect x="44" y="85" width="32" height="4" rx="1" fill="#c62828"/>
+<rect x="56" y="50" width="8" height="14" rx="3" fill="#e5b48c"/>
+<ellipse cx="60" cy="40" rx="11" ry="12.5" fill="${HAUT}"/>
+<path d="M49.3 37q0-5 3-7l-1 9zM70.7 37q0-5-3-7l1 9z" fill="${HAAR}"/>
+<path d="M48.5 34c0-10 6-14 12.5-14s11 4.5 11.5 10.5c-8-2-16-1-24 3.5z" fill="#c62828"/>
+<g class="ani-quaste"><path d="M71 22c6 2 9 8 9 16" stroke="#151515" stroke-width="2.6" fill="none"/><path d="M77 37h6l-1.2 16h-3.6z" fill="#151515"/></g>
+<g class="ani-blinzeln"><circle cx="55.5" cy="39" r="1.6" fill="#2b1a10"/><circle cx="64.5" cy="39" r="1.6" fill="#2b1a10"/></g>
+<path d="M54 45.5q3-2.5 6 0q3-2.5 6 0" stroke="#2b1a10" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+</svg>`;
+ FIGUREN.eule.sprech = "Uhu! Fragen Sie ruhig!";
+ FIGUREN.eule.voll = `<svg viewBox="0 0 120 160"><ellipse cx="60" cy="154" rx="30" ry="4" fill="#0b234033"/>
+<path d="M12 138q48-10 96 0" stroke="#5b4a2f" stroke-width="5" fill="none" stroke-linecap="round"/>
+<g fill="#5f9e45"><ellipse cx="20" cy="131" rx="6" ry="2.4" transform="rotate(-25 20 131)"/><ellipse cx="100" cy="131" rx="6" ry="2.4" transform="rotate(25 100 131)"/><ellipse cx="90" cy="140" rx="5" ry="2" transform="rotate(-20 90 140)"/></g>
+<circle cx="28" cy="139" r="3" fill="#3d4f2a"/><circle cx="94" cy="134" r="3" fill="#3d4f2a"/>
+<g class="ani-wippen">
+<g class="ani-fluegel-l"><path d="M40 80q-16 20-8 46q9-6 13-20z" fill="#6f5c48"/></g>
+<g class="ani-fluegel-r"><path d="M80 80q16 20 8 46q-9-6-13-20z" fill="#6f5c48"/></g>
+<ellipse cx="60" cy="102" rx="24" ry="30" fill="#8a7560"/>
+<ellipse cx="60" cy="110" rx="15" ry="18" fill="#cdbb9f"/>
+<path d="M53 102l3 3 3-3M61 102l3 3 3-3M57 111l3 3 3-3M53 119l3 3 3-3M61 119l3 3 3-3" stroke="#8a7560" stroke-width="1.4" fill="none"/>
+<path d="M52 129v6M56 129v6M64 129v6M68 129v6" stroke="#e08a1e" stroke-width="2.6" stroke-linecap="round"/>
+<g class="ani-kopf">
+<path d="M42 52l2-15 9 9zM78 52l-2-15-9 9z" fill="#6f5c48"/>
+<ellipse cx="60" cy="62" rx="22" ry="19" fill="#8a7560"/>
+<circle cx="51" cy="62" r="10" fill="#e8dcc4"/><circle cx="69" cy="62" r="10" fill="#e8dcc4"/>
+<g class="ani-blinzeln"><circle cx="51" cy="62" r="6.5" fill="#f2c230"/><circle cx="69" cy="62" r="6.5" fill="#f2c230"/>
+<circle cx="51" cy="62" r="3.3" fill="#151515"/><circle cx="69" cy="62" r="3.3" fill="#151515"/>
+<circle cx="52.2" cy="60.8" r="1.1" fill="#fff"/><circle cx="70.2" cy="60.8" r="1.1" fill="#fff"/></g>
+<path d="M57 68h6l-3 6z" fill="#e08a1e"/>
+</g></g></svg>`;
+ FIGUREN.saeule.sprech = "Ich bin Ihr Fundament!";
+ FIGUREN.saeule.voll = `<svg viewBox="0 0 120 160">
+<g class="ani-sonne"><circle cx="100" cy="20" r="8" fill="#f2c230"/><path d="M100 4v5M100 31v5M84 20h5M111 20h5M89 9l3 3M108 28l3 3M89 31l3-3M108 12l3-3" stroke="#f2c230" stroke-width="2.4" stroke-linecap="round"/></g>
+<g class="ani-moewe"><path d="M6 22q4-4 8 0q4-4 8 0" stroke="#40566e" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+<g class="ani-welle"><path d="M6 150q5-4 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0" stroke="#1f6fb5" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M12 156q5-3 10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0t10 0" stroke="#7fb3e0" stroke-width="2" fill="none" stroke-linecap="round"/></g>
+<g class="ani-schaukeln">
+<path d="M42 94q-10 6-12 16" stroke="#d8cdb6" stroke-width="5" stroke-linecap="round" fill="none"/>
+<g class="ani-winken"><path d="M78 92q12-6 14-20" stroke="#d8cdb6" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="92" cy="69" r="4" fill="#f4efe4" stroke="#b9ab90"/></g>
+<rect x="30" y="134" width="60" height="9" rx="1" fill="#f4efe4" stroke="#b9ab90"/>
+<rect x="36" y="127" width="48" height="7" fill="#f4efe4" stroke="#b9ab90"/>
+<rect x="42" y="48" width="36" height="79" fill="#f4efe4" stroke="#b9ab90"/>
+<path d="M47.5 50v75M72.5 50v75" stroke="#d8cdb6" stroke-width="1.6"/>
+<rect x="38" y="42" width="44" height="7" fill="#f4efe4" stroke="#b9ab90"/>
+<rect x="32" y="35" width="56" height="7" rx="2" fill="#f4efe4" stroke="#b9ab90"/>
+<circle cx="37" cy="47" r="7" fill="#f4efe4" stroke="#b9ab90"/><circle cx="83" cy="47" r="7" fill="#f4efe4" stroke="#b9ab90"/>
+<circle cx="37" cy="47" r="3" fill="none" stroke="#b9ab90"/><circle cx="83" cy="47" r="3" fill="none" stroke="#b9ab90"/>
+<g class="ani-blinzeln"><ellipse cx="53" cy="70" rx="2.3" ry="3.2" fill="#3a3020"/><ellipse cx="67" cy="70" rx="2.3" ry="3.2" fill="#3a3020"/></g>
+<circle cx="49" cy="77" r="2.6" fill="#e88" opacity=".4"/><circle cx="71" cy="77" r="2.6" fill="#e88" opacity=".4"/>
+<path d="M53 79q7 6 14 0" stroke="#7a6a50" stroke-width="2" fill="none" stroke-linecap="round"/>
+</g></svg>`;
+
  const SEITE = (location.pathname.split("/").pop() || "index.html").replace(".html", "");
  const FIGUR_JE_SEITE = {
   "begleitung-steuernummer-afm": "evzone", "begleitung-amka-kep": "evzone",
@@ -125,7 +214,12 @@
  knopf.type = "button";
  knopf.setAttribute("aria-expanded", "false");
  knopf.setAttribute("aria-controls", "kichat");
- knopf.append(figur(), el("span", null, "KI-Chat"));
+ const maskottchen = el("span", "kichat-maskottchen");
+ maskottchen.setAttribute("aria-hidden", "true");
+ maskottchen.innerHTML = FIGUR.voll;               /* fester Text aus diesem Code */
+ const sprech = el("span", "kichat-sprech", FIGUR.sprech);
+ sprech.setAttribute("aria-hidden", "true");
+ knopf.append(sprech, maskottchen, el("span", "kichat-schild", "KI-Chat"));
 
  const fenster = el("section", "kichat");
  fenster.id = "kichat";
@@ -262,6 +356,7 @@
   blase("ich", frage);
   verlauf.push({ role: "user", content: frage });
   frageNr++;
+  fenster.classList.add("kichat-denkt");          /* Figur im Kopf hüpft, solange der Bot schreibt */
   const tippt = blase("bot", "… schreibt");
   tippt.classList.add("kichat-tippt");
 
@@ -285,6 +380,7 @@
   } catch (_) { /* Netzwerkfehler: Meldung unten */ }
 
   tippt.remove();
+  fenster.classList.remove("kichat-denkt");
   if (antwort) {
    blase("bot", antwort);
    verlauf.push({ role: "assistant", content: antwort });
