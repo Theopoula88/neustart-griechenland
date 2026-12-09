@@ -89,10 +89,44 @@ if(run&&stopBtn){
     die Bewegung auf dem Bildschirm schlecht vertragen). */
  let tickerAus=false,laeuft=true;
  run.classList.remove("halt");
+
+ /* Sirtaki-Tänzer: ein Streifen direkt unter der Kopfleiste.
+    Die Reihe läuft mit dem Ticker-Band; steht der Ticker, tanzen sie auf der Stelle;
+    mit „Anhalten“ stehen auch die Tänzer still. Nur Schmuck (aria-hidden), eigene SVG-Zeichnung. */
+ const kopf=run.closest("header");
+ let reihe=null;
+ if(kopf){
+  const taenzer=(i)=>`<svg class="taenzer" viewBox="0 0 36 60" style="animation-delay:${-i*.15}s">
+<path d="M0 19h36" stroke="#f0c39c" stroke-width="3.2" stroke-linecap="round"/>
+<g class="bein-l"><path d="M15 33v19" stroke="#15233a" stroke-width="5" stroke-linecap="round"/><path d="M12 52h5" stroke="#000" stroke-width="3.4" stroke-linecap="round"/></g>
+<g class="bein-r"><path d="M21 33v19" stroke="#15233a" stroke-width="5" stroke-linecap="round"/><path d="M19 52h5" stroke="#000" stroke-width="3.4" stroke-linecap="round"/></g>
+<path d="M11.5 17q6.5-3 13 0l-.5 16h-12z" fill="#fff" stroke="#b9c7d6"/>
+<rect x="11.5" y="29.5" width="13" height="3.5" fill="#1f6fb5"/>
+<circle cx="18" cy="9" r="5.5" fill="#f0c39c"/>
+<path d="M12.5 8.5q.5-6 5.5-6t5.5 6q-3-2.5-5.5-2.5t-5.5 2.5z" fill="${i%2?"#2b1a10":"#5a3a22"}"/>
+<circle cx="16" cy="9" r=".9" fill="#2b1a10"/><circle cx="20" cy="9" r=".9" fill="#2b1a10"/>
+${i%3===1?'<path d="M15.5 12q2.5-1.6 5 0" stroke="#2b1a10" stroke-width="1.4" fill="none" stroke-linecap="round"/>':'<path d="M16 12q2 1.6 4 0" stroke="#a0523a" stroke-width="1.1" fill="none" stroke-linecap="round"/>'}
+</svg>`;
+  const band=document.createElement("div");
+  band.className="tanzband";
+  band.setAttribute("aria-hidden","true");
+  reihe=document.createElement("div");
+  reihe.className="tanzreihe";
+  reihe.innerHTML=Array.from({length:12},(_,i)=>taenzer(i)).join("")+'<span class="noten">♪ ♫</span>';
+  band.append(reihe);
+  kopf.after(band);
+ }
+ const tanzen=()=>{
+  if(!reihe)return;
+  reihe.classList.toggle("halt",tickerAus||!laeuft);   /* Reihe läuft nur mit dem Band */
+  reihe.classList.toggle("aus",tickerAus);             /* „Anhalten“: auch die Beine stehen */
+ };
+
  setInterval(()=>{
   if(tickerAus)return;
   laeuft=!laeuft;
   run.classList.toggle("halt",!laeuft);
+  tanzen();
  },5000);
  stopBtn.addEventListener("click",()=>{
   tickerAus=!tickerAus;
@@ -100,6 +134,7 @@ if(run&&stopBtn){
   stopBtn.textContent=tickerAus?"▶ Weiter":"⏸ Anhalten";
   stopBtn.setAttribute("aria-pressed",tickerAus);
   if(!tickerAus)laeuft=true;
+  tanzen();                                      /* erst danach: sonst bleiben die Tänzer 5 s stehen */
  });
 }
 
