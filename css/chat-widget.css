@@ -55,4 +55,16 @@
  .kichat-knopf{left:12px;bottom:16px;padding:12px 14px}
  .kichat-hinweis{padding:6px 12px;font-size:13px}
 }
+/* Griechische Figur (je nach Seite: Hellenin, Evzone, Eule oder Säule) */
+.kichat-figur{display:inline-block;flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;
+ border:2px solid #fff;background:#fff}
+.kichat-figur svg{display:block;width:100%;height:100%}
+.kichat-knopf{padding-left:8px}
+.kichat-knopf .kichat-figur{width:40px;height:40px;margin:-6px 6px -6px 0}
+.kichat-kopf-links{display:flex;align-items:center;gap:10px;min-width:0}
+.kichat-zeile{display:flex;align-items:flex-end;gap:6px;align-self:flex-start;max-width:92%}
+.kichat-zeile .kichat-figur{width:30px;height:30px;border:1px solid var(--line)}
+.kichat-zeile .kichat-blase{max-width:none}
+.kichat-knopf:hover .kichat-figur{transform:rotate(-8deg);transition:transform .2s}
+@media(prefers-reduced-motion:reduce){.kichat-knopf:hover .kichat-figur{transform:none}}
 @media print{.kichat,.kichat-knopf{display:none}}

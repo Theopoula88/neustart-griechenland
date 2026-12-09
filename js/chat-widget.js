@@ -21,6 +21,89 @@
   "Kann ich mit einem Menschen sprechen?"
  ];
 
+ /* ---------- Griechische Figuren (eigene Zeichnungen als SVG) ----------
+    Je nach Seite begrüßt eine andere Figur. Die Figuren sind nur Schmuck (aria-hidden);
+    der Name bleibt „Neustart-Assistent – KI, kein Mensch“.
+    Die SVG-Texte stehen fest hier im Code – es kommt nie Text von Besuchern hinein. */
+ const HAUT = "#f0c39c", HAAR = "#4a2c1a";
+ const FIGUREN = {
+  hellenin: {
+   gruss: "Γεια σας! Willkommen bei Neustart Ελλάδα. Ich beantworte Fragen zu unseren Angeboten, Preisen und zum Ablauf. Wobei kann ich helfen?",
+   svg: `<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#cfe6f7"/>
+<path d="M10 64c1-12 9-19 22-19s21 7 22 19z" fill="#fff" stroke="#b9c7d6"/>
+<path d="M26 47l2 17M32 46v18M38 47l-2 17" stroke="#c9d4e0" stroke-width="1.5"/>
+<circle cx="20" cy="50" r="2.3" fill="#e0a526"/><circle cx="44" cy="50" r="2.3" fill="#e0a526"/>
+<rect x="28.5" y="36" width="7" height="10" rx="3" fill="#e5b48c"/>
+<ellipse cx="32" cy="28" rx="13" ry="14" fill="${HAAR}"/><circle cx="32" cy="12" r="5.5" fill="${HAAR}"/>
+<ellipse cx="32" cy="29" rx="9.5" ry="11" fill="${HAUT}"/>
+<path d="M22.5 27c1-8 6-11 9.5-11s8.5 3 9.5 11c-3-4-6-6-9.5-6s-6.5 2-9.5 6z" fill="${HAAR}"/>
+<path d="M21 24q11-9 22 0" stroke="#4f8a3a" stroke-width="1.4" fill="none"/>
+<g fill="#5f9e45"><ellipse cx="23" cy="21.5" rx="2.3" ry="1.1" transform="rotate(-40 23 21.5)"/><ellipse cx="27" cy="18.9" rx="2.3" ry="1.1" transform="rotate(-20 27 18.9)"/><ellipse cx="32" cy="17.9" rx="2.3" ry="1.1"/><ellipse cx="37" cy="18.9" rx="2.3" ry="1.1" transform="rotate(20 37 18.9)"/><ellipse cx="41" cy="21.5" rx="2.3" ry="1.1" transform="rotate(40 41 21.5)"/></g>
+<circle cx="28.3" cy="29" r="1.3" fill="#2b1a10"/><circle cx="35.7" cy="29" r="1.3" fill="#2b1a10"/>
+<path d="M29 34q3 2.6 6 0" stroke="#a0523a" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>`
+  },
+  evzone: {
+   gruss: "Γεια σας! Hier geht es um die Wege zu den Ämtern. Fragen Sie mich, was die Begleitung kostet und wie sie abläuft.",
+   svg: `<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#dbe9f5"/>
+<path d="M8 64c1-12 10-18 24-18s23 6 24 18z" fill="#fff" stroke="#b9c7d6"/>
+<path d="M23 47h18l-3 17H26z" fill="#1f3a68"/><path d="M25 49q7 4 14 0" stroke="#e0a526" stroke-width="1.3" fill="none"/>
+<rect x="28.5" y="36" width="7" height="10" rx="3" fill="#e5b48c"/>
+<ellipse cx="32" cy="30" rx="9.5" ry="11" fill="${HAUT}"/>
+<path d="M22.5 27q0-5 3-7l-1 8zM41.5 27q0-5-3-7l1 8z" fill="${HAAR}"/>
+<path d="M21.5 24c0-8 5-12 11-12s9.5 4 10 9c-7-2-14-1-21 3z" fill="#c62828"/>
+<path d="M41 14c5 2 7 7 7 13" stroke="#151515" stroke-width="2.4" fill="none"/>
+<path d="M45.5 26h5l-1 13h-3z" fill="#151515"/>
+<circle cx="28.3" cy="29" r="1.3" fill="#2b1a10"/><circle cx="35.7" cy="29" r="1.3" fill="#2b1a10"/>
+<path d="M27.3 34.5q2.3-2 4.7 0q2.4-2 4.7 0" stroke="#2b1a10" stroke-width="1.9" fill="none" stroke-linecap="round"/></svg>`
+  },
+  eule: {
+   gruss: "Γεια σας! Die Eule steht in Griechenland für Weisheit. Fragen Sie mich zur Sprachhilfe, zum Erstgespräch und zu allen Angeboten.",
+   svg: `<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#dfe9d3"/>
+<path d="M19 18l3 9 4-5zM45 18l-3 9-4-5z" fill="#6f5c48"/>
+<ellipse cx="32" cy="38" rx="16" ry="19" fill="#8a7560"/>
+<ellipse cx="32" cy="45" rx="10" ry="11" fill="#cdbb9f"/>
+<path d="M27 41l2 2 2-2M33 41l2 2 2-2M30 47l2 2 2-2" stroke="#8a7560" stroke-width="1.2" fill="none"/>
+<circle cx="25" cy="31" r="6.5" fill="#f3f0e6"/><circle cx="39" cy="31" r="6.5" fill="#f3f0e6"/>
+<circle cx="25" cy="31" r="4" fill="#f2c230"/><circle cx="39" cy="31" r="4" fill="#f2c230"/>
+<circle cx="25" cy="31" r="2.2" fill="#151515"/><circle cx="39" cy="31" r="2.2" fill="#151515"/>
+<circle cx="25.8" cy="30.2" r=".8" fill="#fff"/><circle cx="39.8" cy="30.2" r=".8" fill="#fff"/>
+<path d="M30 35h4l-2 4z" fill="#e08a1e"/>
+<path d="M10 58q22-6 44 0" stroke="#5b4a2f" stroke-width="2.2" fill="none"/>
+<g fill="#5f9e45"><ellipse cx="17" cy="54.5" rx="3" ry="1.3" transform="rotate(-25 17 54.5)"/><ellipse cx="47" cy="54.5" rx="3" ry="1.3" transform="rotate(25 47 54.5)"/></g>
+<circle cx="22" cy="57.5" r="1.6" fill="#3d4f2a"/><circle cx="42" cy="57.5" r="1.6" fill="#3d4f2a"/>
+<path d="M27 55v3M30 55v3M34 55v3M37 55v3" stroke="#e08a1e" stroke-width="1.6" stroke-linecap="round"/></svg>`
+  },
+  saeule: {
+   gruss: "Γεια σας! Ein gutes Fundament für den Neustart: Fragen Sie mich zu den Startpaketen, zu Preisen und zum Ablauf.",
+   svg: `<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#cfe6f7"/>
+<circle cx="50" cy="14" r="6" fill="#f2c230"/>
+<rect y="49" width="64" height="15" fill="#1f6fb5"/><path d="M4 54q4-2 8 0t8 0M40 57q4-2 8 0t8 0" stroke="#cfe6f7" stroke-width="1.2" fill="none"/>
+<rect x="17" y="13" width="30" height="3.5" rx="1" fill="#f4efe4" stroke="#b9ab90"/>
+<rect x="20" y="16.5" width="24" height="4" fill="#f4efe4" stroke="#b9ab90"/>
+<circle cx="20.5" cy="20" r="3.6" fill="#f4efe4" stroke="#b9ab90"/><circle cx="43.5" cy="20" r="3.6" fill="#f4efe4" stroke="#b9ab90"/>
+<circle cx="20.5" cy="20" r="1.3" fill="#b9ab90"/><circle cx="43.5" cy="20" r="1.3" fill="#b9ab90"/>
+<rect x="25" y="21" width="14" height="30" fill="#f4efe4" stroke="#b9ab90"/>
+<path d="M28.5 22v28M32 22v28M35.5 22v28" stroke="#d8cdb6" stroke-width="1.2"/>
+<rect x="22" y="51" width="20" height="3.5" fill="#f4efe4" stroke="#b9ab90"/>
+<rect x="19" y="54.5" width="26" height="3.5" fill="#f4efe4" stroke="#b9ab90"/></svg>`
+  }
+ };
+ const SEITE = (location.pathname.split("/").pop() || "index.html").replace(".html", "");
+ const FIGUR_JE_SEITE = {
+  "begleitung-steuernummer-afm": "evzone", "begleitung-amka-kep": "evzone",
+  "anmeldung-eu-buerger": "evzone", "notfall-telefon": "evzone",
+  "sprachhilfe-3-monate": "eule", "persoenliches-erstgespraech": "eule",
+  "rentner-startpaket": "saeule", "selbstaendigen-startpaket": "saeule", "warenkorb": "saeule"
+ };
+ const FIGUR = FIGUREN[FIGUR_JE_SEITE[SEITE] || "hellenin"];
+ const figur = () => {
+  const f = document.createElement("span");
+  f.className = "kichat-figur";
+  f.setAttribute("aria-hidden", "true");
+  f.innerHTML = FIGUR.svg;
+  return f;
+ };
+
  /* Link zur Datenschutzerklärung – funktioniert auch in produkte/ (relativ zu dieser Datei) */
  const skript = document.currentScript;
  const datenschutzUrl = skript ? new URL("../datenschutz.html#chatbot", skript.src).href : "datenschutz.html#chatbot";
@@ -42,8 +125,7 @@
  knopf.type = "button";
  knopf.setAttribute("aria-expanded", "false");
  knopf.setAttribute("aria-controls", "kichat");
- knopf.append(el("span", null, "💬"), el("span", null, " KI-Chat"));
- knopf.firstChild.setAttribute("aria-hidden", "true");
+ knopf.append(figur(), el("span", null, "KI-Chat"));
 
  const fenster = el("section", "kichat");
  fenster.id = "kichat";
@@ -59,7 +141,9 @@
  const zu = el("button", "kichat-zu", "×");
  zu.type = "button";
  zu.setAttribute("aria-label", "Chat schließen");
- kopf.append(titelBox, zu);
+ const kopfLinks = el("div", "kichat-kopf-links");
+ kopfLinks.append(figur(), titelBox);
+ kopf.append(kopfLinks, zu);
 
  /* KI-Hinweis: sichtbar vor der ersten Frage (KI-Verordnung Art. 50) */
  const hinweis = el("p", "kichat-hinweis");
@@ -107,7 +191,7 @@
  document.body.append(knopf, fenster);
 
  /* Begrüßung (kommt nicht von der KI und geht nicht an sie) */
- blase("bot", "Γεια σας! Ich beantworte Fragen zu unseren Angeboten, Preisen und zum Ablauf. Wobei kann ich helfen?");
+ blase("bot", FIGUR.gruss);
 
  /* ---------- Öffnen und schließen ---------- */
  /* Das Einwilligungs-Banner (oben in der Seite) soll frei bleiben:
@@ -157,9 +241,14 @@
  function blase(wer, text) {
   const b = el("p", "kichat-blase kichat-" + wer);
   b.append(el("span", "sr-only", wer === "ich" ? "Sie: " : "Assistent: "), text);
-  liste.append(b);
+  let teil = b;
+  if (wer === "bot") {                          /* Antworten mit kleiner Figur daneben */
+   teil = el("div", "kichat-zeile");
+   teil.append(figur(), b);
+  }
+  liste.append(teil);
   liste.scrollTop = liste.scrollHeight;
-  return b;
+  return teil;
  }
 
  async function senden(roh) {
