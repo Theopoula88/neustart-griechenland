@@ -30,6 +30,17 @@ nie in eine Datei, nie in einen Chat, nie auf einen Screenshot.
 
 Nach jeder Änderung an `index.ts`: Code im Supabase-Editor ersetzen > Deploy updates.
 
+## Tag 54: Angebote aus der Datenbank
+
+Die Funktion liest die Angebote bei jeder Frage aus der Tabelle `produkte`.
+Dafür nimmt sie den **Publishable Key** (Rechte wie ein Besucher). Den stellt
+Supabase der Funktion selbst bereit – du musst **nichts** eintragen und **kein** SQL ausführen
+(die Regel „Aktive Produkte lesen“ gibt es schon aus `schema.sql`).
+
+1. `supabase/functions/chat/index.ts` im Supabase-Editor ersetzen > **Deploy updates**.
+2. Testfragen 7 bis 10 aus `chatbot-regeln.md` stellen.
+3. Preise ändern ab jetzt nur noch in der Datenbank (und im HTML als Reserve) – nicht mehr in `index.ts`.
+
 ## Wenn etwas nicht geht
 
 | Was du siehst | Wo | Ursache | Lösung |
@@ -41,6 +52,8 @@ Nach jeder Änderung an `index.ts`: Code im Supabase-Editor ersetzen > Deploy up
 | „gerade nicht verfügbar“, `schluessel_falsch` | Chatfenster, Logs | Schlüssel falsch kopiert | Secret neu eintragen |
 | „gerade nicht verfügbar“, „credit balance“ in den Logs | Chatfenster, Logs | Guthaben aufgebraucht | dem Dozenten Bescheid geben |
 | keine Zeile in `chat_protokoll` | Table Editor | Tabelle fehlt | Schritt 1 |
+| Bot nennt keine Preise, im Protokoll `fehlercode` = `angebote_fehlen` | Chatfenster, Table Editor, Logs | Angebote konnten nicht gelesen werden | Logs ansehen („Angebote laden fehlgeschlagen“), Policy „Aktive Produkte lesen“ prüfen |
+| Bot nennt alte Preise | Chatfenster | alte Fassung der Funktion läuft noch | `index.ts` neu einfügen > Deploy updates |
 
 ## Kostenbremse (eingebaut)
 
