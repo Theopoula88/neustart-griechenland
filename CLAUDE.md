@@ -80,6 +80,7 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - Besucher dürfen nur eintragen; lesen, `erledigt` setzen und löschen darf nur der Admin (grant + RLS). Anzeige in `admin.html` (Karte „Anfragen aus dem Kontaktformular“, Antworten per `mailto:`).
 - Nach 90 Tagen löscht pg_cron automatisch. Ändert sich, was gespeichert wird: Abschnitt 5 in `datenschutz.html` anpassen.
 - Die Demo-Anfrage im Warenkorb bleibt eine Demo und wird nicht gespeichert.
+- Seit Tag 54 gibt es das Formular auch im KI-Chat (`js/chat-widget.js`): Die Funktion `chat` antwortet mit `{antwort, aktion}`; bei `aktion = kontaktformular` erscheint es. Es trägt mit `quelle = 'chat'` ein. Name/E-Mail aus dem Formular gehen nie an die KI. Preise kennt der Bot nur aus der Tabelle `produkte` (nicht aus `index.ts`).
 
 ## Datenmodell
 - Das geplante Datenmodell (Tabellen, Schlüssel, ER-Diagramm) steht in `datenmodell.md`.

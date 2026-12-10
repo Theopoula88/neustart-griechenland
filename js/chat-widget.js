@@ -6,7 +6,12 @@
    Kostenbremse im Browser: höchstens 500 Zeichen je Frage, nur die letzten 10 Nachrichten.
    (Die Funktion prüft beides noch einmal.)
    Antworten werden immer als Text eingefügt (textContent), nie als HTML.
-   Gedächtnis: nur solange die Seite offen ist. Neu laden = neues Gespräch. */
+   Gedächtnis: nur solange die Seite offen ist. Neu laden = neues Gespräch.
+
+   Kontaktformular (Tag 54): Antwortet die Funktion mit aktion "kontaktformular",
+   erscheint im Chat ein kleines Formular. Es trägt die Anfrage – wie das Formular
+   der Startseite – als Besucher (nur Publishable Key) in die Tabelle "anfragen" ein.
+   Name und E-Mail aus dem Formular gehen NIE an die KI. */
 (() => {
  "use strict";
  const KONFIG = window.SUPABASE_KONFIG;
@@ -196,6 +201,8 @@ ${LAUREL}
  /* Link zur Datenschutzerklärung – funktioniert auch in produkte/ (relativ zu dieser Datei) */
  const skript = document.currentScript;
  const datenschutzUrl = skript ? new URL("../datenschutz.html#chatbot", skript.src).href : "datenschutz.html#chatbot";
+ const datenschutzKontaktUrl = datenschutzUrl.replace("#chatbot", "#kontaktformular");
+ const ZIELGRUPPEN = ["Auswanderer", "Rentner/in", "Selbständig"]; /* wie in der Tabelle anfragen */
 
  const gespraechId = crypto.randomUUID();         /* zufällig, ohne Bezug zur Person */
  let verlauf = [];                                /* {role, content} */
@@ -361,6 +368,7 @@ ${LAUREL}
   tippt.classList.add("kichat-tippt");
 
   let antwort = null;
+  let aktion = "keine";
   let meldungText = "Der Chat ist gerade nicht verfügbar. Bitte schreiben Sie uns an " + KONTAKT + ".";
   try {
    const r = await fetch(FUNKTION, {
@@ -375,7 +383,10 @@ ${LAUREL}
     })
    });
    const daten = await r.json().catch(() => ({}));
-   if (r.ok && typeof daten.antwort === "string") antwort = daten.antwort;
+   if (r.ok && typeof daten.antwort === "string") {
+    antwort = daten.antwort;
+    if (daten.aktion === "kontaktformular") aktion = "kontaktformular"; /* nur dieser eine Wert zählt */
+   }
    else if (daten.fehler === "nicht_eingerichtet") meldungText = "Der Chat ist noch nicht eingerichtet.";
   } catch (_) { /* Netzwerkfehler: Meldung unten */ }
 
@@ -384,6 +395,7 @@ ${LAUREL}
   if (antwort) {
    blase("bot", antwort);
    verlauf.push({ role: "assistant", content: antwort });
+   if (aktion === "kontaktformular") kontaktformularZeigen(frage);
   } else {
    blase("fehler", meldungText);
    verlauf.pop();                               /* fehlgeschlagene Frage nicht mitschicken */
@@ -392,6 +404,108 @@ ${LAUREL}
   }
   wartet = false;
   sendenKnopf.disabled = false;
-  eingabe.focus();
+  if (!offenesFormular) eingabe.focus();
+ }
+
+ /* ---------- Kontaktformular im Chat (Tag 54) ---------- */
+ let offenesFormular = null;   /* höchstens ein Formular gleichzeitig */
+ let formularNr = 0;
+
+ function feld(beschriftung, steuer) {
+  const nr = "kichat-k" + formularNr + "-" + steuer.name;
+  steuer.id = nr;
+  const l = el("label", null, beschriftung);
+  l.htmlFor = nr;
+  const box = el("div", "kichat-feld");
+  box.append(l, steuer);
+  return box;
+ }
+
+ function kontaktformularZeigen(letzteFrage) {
+  if (offenesFormular) {                         /* schon offen: nur hinspringen */
+   offenesFormular.querySelector("input").focus();
+   return;
+  }
+  formularNr++;
+  const kf = el("form", "kichat-kontakt");
+  kf.setAttribute("aria-label", "Kontaktformular");
+
+  const name = el("input");
+  Object.assign(name, { name: "name", type: "text", required: true, maxLength: 100, autocomplete: "name" });
+  const mail = el("input");
+  Object.assign(mail, { name: "email", type: "email", required: true, maxLength: 200, autocomplete: "email" });
+  const wer = el("select");
+  Object.assign(wer, { name: "zielgruppe", required: true });
+  const leer = el("option", null, "Bitte wählen");
+  leer.value = "";
+  wer.append(leer, ...ZIELGRUPPEN.map(z => { const o = el("option", null, z); o.value = z; return o; }));
+  const text = el("textarea");
+  Object.assign(text, { name: "nachricht", rows: 3, maxLength: 2000 });
+  text.value = (letzteFrage || "").slice(0, 2000);   /* Vorschlag – kann geändert werden */
+
+  const hinweis = el("p", "kichat-kontakt-hinweis");
+  const ds = el("a", null, "Datenschutz");
+  ds.href = datenschutzKontaktUrl;
+  hinweis.append("Ein Mensch aus unserem Team antwortet per E-Mail. Wir nutzen Ihre Angaben nur dafür und löschen sie spätestens nach 90 Tagen. Ihre Angaben gehen nicht an die KI. Demo-Seite: bitte nur erfundene Daten. ", ds, ".");
+
+  const meldung = el("p", "kichat-kontakt-meldung");
+  meldung.setAttribute("role", "status");
+  const senden = el("button", "kichat-senden", "Anfrage senden");
+  senden.type = "submit";
+  const abbrechen = el("button", "kichat-abbrechen", "Abbrechen");
+  abbrechen.type = "button";
+  const knoepfe = el("div", "kichat-unten");
+  knoepfe.append(abbrechen, senden);
+
+  kf.append(
+   el("p", "kichat-kontakt-titel", "Kontakt zu einem Menschen"),
+   feld("Name", name), feld("E-Mail", mail), feld("Ich bin …", wer), feld("Ihr Anliegen (freiwillig)", text),
+   hinweis, meldung, knoepfe
+  );
+  liste.append(kf);
+  offenesFormular = kf;
+  form.hidden = true;                            /* mehr Platz: Frage-Feld solange ausblenden */
+  liste.scrollTop = liste.scrollHeight;
+  name.focus();
+
+  const schliessenFormular = () => { kf.remove(); offenesFormular = null; form.hidden = false; eingabe.focus(); };
+  abbrechen.addEventListener("click", () => {
+   schliessenFormular();
+   blase("bot", "Kein Problem. Sie erreichen uns jederzeit unter " + KONTAKT + ".");
+  });
+
+  kf.addEventListener("submit", async e => {
+   e.preventDefault();
+   if (!kf.reportValidity()) return;
+   const zeile = {
+    name: name.value.trim(),
+    email: mail.value.trim(),
+    zielgruppe: wer.value,
+    nachricht: text.value.trim() || null,
+    quelle: "chat"
+   };
+   if (!KONFIG.publishableKey) { meldung.textContent = "Senden ist gerade nicht möglich. Bitte schreiben Sie an " + KONTAKT + "."; return; }
+   senden.disabled = true;
+   meldung.textContent = "Wird gesendet …";
+   const eintragen = daten => fetch(KONFIG.url.replace(/\/+$/, "") + "/rest/v1/anfragen", {
+    method: "POST",
+    headers: { apikey: KONFIG.publishableKey, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify(daten)
+   });
+   try {
+    let r = await eintragen(zeile);
+    if (!r.ok && (r.status === 400 || r.status === 401 || r.status === 403)) {
+     /* Spalte "quelle" noch nicht eingerichtet (tag54_kontaktformular.sql)? Dann ohne sie. */
+     const { quelle: _q, ...ohneQuelle } = zeile;
+     r = await eintragen(ohneQuelle);
+    }
+    if (!r.ok) throw new Error("Status " + r.status);
+    schliessenFormular();
+    blase("bot", "Danke, " + zeile.name + "! Ihre Anfrage ist angekommen. Ein Mensch aus unserem Team meldet sich per E-Mail.");
+   } catch (_) {
+    meldung.textContent = "Das Senden hat nicht geklappt. Bitte Eingaben prüfen oder an " + KONTAKT + " schreiben.";
+    senden.disabled = false;
+   }
+  });
  }
 })();

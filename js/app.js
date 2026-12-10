@@ -862,7 +862,8 @@ if(adminBereich){
    const mail=neuesEl("a",null,a.email);mail.href="mailto:"+a.email;
    const kopf=neuesEl("p",null);kopf.append(mail," · "+a.zielgruppe+(a.ankunft?" · Ankunft: "+tagFormat.format(new Date(a.ankunft+"T12:00")):""));
    li.append(neuesEl("h3",null,a.name),
-    neuesEl("p","small",datumFormat.format(new Date(a.erstellt_am))+" · "+(a.erledigt?"erledigt":"offen")),
+    neuesEl("p","small",datumFormat.format(new Date(a.erstellt_am))+" · "+(a.erledigt?"erledigt":"offen")
+     +(a.quelle==="chat"?" · aus dem KI-Chat":"")),
     kopf,
     neuesEl("p","anfrage-text",a.nachricht||"(keine Nachricht)"));
    const knoepfe=neuesEl("div","anfrage-knoepfe");
@@ -878,7 +879,8 @@ if(adminBereich){
  async function anfragenLaden(){
   const ziel=$("#adminAnfragen");
   try{
-   dash.anfragen=await dbAlsNutzer("anfragen?select=anfrage_id,name,email,zielgruppe,ankunft,nachricht,erledigt,erstellt_am&order=erstellt_am.desc");
+   /* select=* : liefert auch "quelle" (Tag 54), falls die Spalte schon eingerichtet ist */
+   dash.anfragen=await dbAlsNutzer("anfragen?select=*&order=erstellt_am.desc");
    anfragenZeigen(dash.anfragen);uebersichtZeigen();
   }catch(f){
    dash.anfragen=null;uebersichtZeigen();

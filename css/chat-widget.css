@@ -49,6 +49,22 @@
  font-weight:800;cursor:pointer}
 .kichat-senden:disabled{opacity:.6;cursor:wait}
 
+/* Kontaktformular im Chat (Tag 54) */
+.kichat-kontakt{align-self:stretch;margin:4px 0;padding:12px;border:2px solid var(--blue2);border-radius:14px;
+ background:var(--card);color:var(--ink)}
+.kichat-kontakt-titel{margin:0 0 8px;font-weight:800}
+.kichat-feld{margin-bottom:8px}
+.kichat-feld label{display:block;margin-bottom:3px;font-size:14px;font-weight:700}
+.kichat-feld input,.kichat-feld select,.kichat-feld textarea{display:block;width:100%;min-height:44px;padding:8px 10px;
+ border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+.kichat-feld textarea{resize:vertical;min-height:70px}
+.kichat-kontakt-hinweis{margin:4px 0;max-width:none;font-size:13px;line-height:1.45;color:var(--muted)}
+.kichat-kontakt-hinweis a{color:inherit;font-weight:700}
+.kichat-kontakt-meldung{margin:4px 0;font-size:14px}
+.kichat-kontakt-meldung:empty{display:none}
+.kichat-abbrechen{min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:999px;
+ background:transparent;color:var(--ink);cursor:pointer}
+
 /* Handy: Fenster fast bildschirmfüllend, Knopf kleiner */
 @media(max-width:480px){
  .kichat{left:8px;right:8px;bottom:8px;width:auto;height:calc(100dvh - 16px)}

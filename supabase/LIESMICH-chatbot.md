@@ -41,6 +41,15 @@ Supabase der Funktion selbst bereit – du musst **nichts** eintragen und **kein
 2. Testfragen 7 bis 10 aus `chatbot-regeln.md` stellen.
 3. Preise ändern ab jetzt nur noch in der Datenbank (und im HTML als Reserve) – nicht mehr in `index.ts`.
 
+## Tag 54: Kontaktformular im Chat
+
+1. **SQL Editor:** Inhalt von `supabase/tag54_kontaktformular.sql` einfügen > Run.
+   Erwartet unten: 2 Zeilen (`anfragen.quelle`, `chat_protokoll.aktion`).
+2. **Funktion:** `index.ts` neu einfügen > **Deploy updates**.
+3. **Website:** `js/chat-widget.js`, `css/chat-widget.css`, `js/app.js`, `datenschutz.html` hochladen (GitHub Pages nach dem Push).
+4. **Testen:** „Ich bin unzufrieden, ich will einen Menschen.“ → Formular erscheint → mit erfundenen Daten absenden →
+   Table Editor > `anfragen`: neue Zeile mit `quelle = chat`; in `admin.html` steht „aus dem KI-Chat“.
+
 ## Wenn etwas nicht geht
 
 | Was du siehst | Wo | Ursache | Lösung |
@@ -54,6 +63,8 @@ Supabase der Funktion selbst bereit – du musst **nichts** eintragen und **kein
 | keine Zeile in `chat_protokoll` | Table Editor | Tabelle fehlt | Schritt 1 |
 | Bot nennt keine Preise, im Protokoll `fehlercode` = `angebote_fehlen` | Chatfenster, Table Editor, Logs | Angebote konnten nicht gelesen werden | Logs ansehen („Angebote laden fehlgeschlagen“), Policy „Aktive Produkte lesen“ prüfen |
 | Bot nennt alte Preise | Chatfenster | alte Fassung der Funktion läuft noch | `index.ts` neu einfügen > Deploy updates |
+| Formular erscheint nie | Chatfenster | alte Funktion oder altes `chat-widget.js` | Deploy updates; Seite mit Strg+F5 neu laden |
+| Im Protokoll `fehlercode` = `format_ungueltig` | Table Editor | Antwort war kein gültiges JSON (z. B. abgeschnitten) | Antwort ist dann die Ersatzmeldung; bei Häufung `MAX_ANTWORT_TOKENS` erhöhen |
 
 ## Kostenbremse (eingebaut)
 

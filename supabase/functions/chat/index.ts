@@ -11,7 +11,9 @@
 //   4. liest die aktuellen Angebote aus der Tabelle "produkte" (seit Tag 54),
 //   5. hängt Systemanweisung und Angebote an und fragt Claude (Haiku 5.5, kurze Antworten),
 //   6. schreibt je Antwort eine Zeile ins Chat-Protokoll,
-//   7. gibt nur den Antworttext zurück.
+//   7. gibt den Antworttext und eine "aktion" zurück (seit Tag 54):
+//      "kontaktformular" = das Chatfenster zeigt das Kontaktformular.
+//      Claude antwortet dafür in einer festen Struktur (JSON, Structured Outputs).
 //
 // ZWEI SCHLÜSSEL, ZWEI RECHTE (beide stellt Supabase selbst bereit, nichts eintragen):
 //   - Publishable Key: Rechte wie ein Besucher. Damit lesen wir die Angebote.
@@ -46,14 +48,29 @@ const MAX_ZEICHEN_FRAGE = 500;    // Kostenbremse: kurze Fragen
 const MAX_NACHRICHTEN = 10;       // Kostenbremse: nur die letzten 10 Nachrichten
 const MAX_ZEICHEN_ANTWORT_IM_VERLAUF = 2000;
 const MAX_ANFRAGE_BYTES = 20000;  // übergroße Anfragen gar nicht erst lesen
-const REGEL_VERSION = 2;          // 2 = Angebote kommen aus der Datenbank (Tag 54)
+const REGEL_VERSION = 3;          // 2 = Angebote aus der Datenbank, 3 = Kontaktformular (Tag 54)
+
+// Erlaubte Werte für "aktion". Alles andere wird zu "keine" (Schutz: feste Liste).
+const AKTIONEN = ["keine", "kontaktformular"] as const;
+type Aktion = typeof AKTIONEN[number];
+
+// Die feste Struktur, in der Claude antworten MUSS (Structured Outputs).
+const ANTWORT_SCHEMA = {
+  type: "object",
+  properties: {
+    antwort: { type: "string", description: "Der Text für den Besucher, einfacher Text, höchstens drei Sätze." },
+    aktion: { type: "string", enum: [...AKTIONEN], description: "kontaktformular = Formular im Chat zeigen, sonst keine." },
+  },
+  required: ["antwort", "aktion"],
+  additionalProperties: false,
+};
 const MAX_ANGEBOTE = 30;          // nie mehr als 30 Angebote mitschicken
 const MAX_ZEICHEN_BESCHREIBUNG = 300;
 
 // Preise Haiku 5.5 in US-Dollar je 1 Mio. Tokens (Stand 09.12.2026, Prompts bis 100.000 Tokens)
 const PREIS = { eingabe: 0.10, ausgabe: 0.50, cacheSchreiben: 0.125, cacheLesen: 0.01 };
 
-// Kopie aus chatbot-regeln.md (Version 2). Nichts Geheimes hier hinein!
+// Kopie aus chatbot-regeln.md (Version 3). Nichts Geheimes hier hinein!
 // Die Angebote mit Preisen stehen NICHT mehr hier: Sie kommen bei jeder Frage
 // frisch aus der Datenbank (siehe angeboteLaden weiter unten).
 const SYSTEMANWEISUNG = `ROLLE
@@ -83,12 +100,20 @@ GRENZEN
 WEITERLEITUNG
 Nenne den Kontakt info@example.com und das Anfrageformular, wenn
 - jemand nach einer Buchung, einem Termin oder einer Bestellung fragt (du siehst keine Buchungen),
-- jemand sich beschwert oder Geld zurück möchte (das entscheidet das Team),
 - jemand eine rechtliche oder steuerliche Frage hat,
-- eine Angabe fehlt,
-- jemand mit einem Menschen sprechen möchte (dann sofort, ohne Umweg).
+- eine Angabe fehlt.
+
+KONTAKTFORMULAR IM CHAT
+Setze aktion auf "kontaktformular", wenn
+- jemand mit einem Menschen sprechen möchte (dann sofort, ohne Umweg und ohne Rückfrage),
+- jemand unzufrieden ist, sich beschwert oder Geld zurück möchte (das entscheidet das Team),
+- jemand ausdrücklich ein Angebot, einen Rückruf oder eine persönliche Beratung möchte,
+- du nach zwei Versuchen nicht weiterhelfen kannst.
+Dann schreibst du in antwort kurz und freundlich, dass sich ein Mensch aus dem Team per E-Mail meldet und dass dafür hier im Chat ein kurzes Formular erscheint. Bitte NICHT im Chat um Name oder E-Mail, das erledigt das Formular.
+In allen anderen Fällen ist aktion "keine".
 
 TON UND FORMAT
+- Du antwortest immer in der festen Struktur mit den Feldern antwort und aktion.
 - Antworte in der Sprache der Frage. Auf Deutsch siezt du.
 - Höchstens drei kurze Sätze. Freundlich, ruhig und einfach, auch für Menschen, die wenig Erfahrung mit dem Internet haben.
 - Nur einfacher Text: keine Sternchen, keine Rauten, keine Listen, keine Links außer der E-Mail-Adresse.
@@ -232,7 +257,15 @@ async function angeboteLaden(): Promise<string | null> {
 async function protokollieren(zeile: Record<string, unknown>): Promise<void> {
   if (!db) { console.error("Protokoll: keine Datenbank-Verbindung"); return; }
   const { error } = await db.from("chat_protokoll").insert(zeile);
-  if (error) console.error("Protokoll fehlgeschlagen:", error.message);
+  if (!error) return;
+  console.error("Protokoll fehlgeschlagen:", error.message);
+  // Fehlt die Spalte "aktion" noch (tag54_kontaktformular.sql nicht ausgeführt)?
+  // Dann die Zeile ohne sie speichern, damit keine Kosten verloren gehen.
+  if ("aktion" in zeile && /aktion/.test(error.message)) {
+    const { aktion: _weg, ...ohneAktion } = zeile;
+    const zweiter = await db.from("chat_protokoll").insert(ohneAktion);
+    if (zweiter.error) console.error("Protokoll auch ohne aktion fehlgeschlagen:", zweiter.error.message);
+  }
 }
 
 // ---------- Die Funktion ----------
@@ -309,18 +342,31 @@ Deno.serve(async (anfrage: Request): Promise<Response> => {
         { type: "text", text: angebotsBlock }, // ändert sich mit der Datenbank, deshalb dahinter
       ],
       messages: verlauf,
+      // Feste Antwort-Struktur: {"antwort": "...", "aktion": "keine" | "kontaktformular"}
+      output_config: { format: { type: "json_schema", schema: ANTWORT_SCHEMA } },
     });
 
-    let text = antwort.content
+    const roh = antwort.content
       .map((block) => block.type === "text" ? block.text : "")
       .join("")
       .trim();
+    let text = "";
+    let aktion: Aktion = "keine";
     let status = "ok";
+    let fehlercode: string | null = angebote ? null : "angebote_fehlen"; // Antwort kam, aber ohne Preisliste
     if (antwort.stop_reason === "refusal") {
       status = "abgelehnt";
       text = "Dazu kann ich leider nichts sagen. Schreiben Sie uns gern an info@example.com.";
-    } else if (antwort.stop_reason === "max_tokens") {
-      status = "abgeschnitten";
+    } else {
+      if (antwort.stop_reason === "max_tokens") status = "abgeschnitten";
+      try {
+        const daten = JSON.parse(roh);
+        if (typeof daten.antwort === "string") text = daten.antwort.trim();
+        // aktion nur aus der festen Liste annehmen – alles andere wird "keine"
+        if (AKTIONEN.includes(daten.aktion)) aktion = daten.aktion;
+      } catch {
+        fehlercode = "format_ungueltig"; // z. B. abgeschnittenes JSON
+      }
     }
     if (!text) text = "Dazu habe ich leider keine Angabe. Schreiben Sie uns gern an info@example.com.";
 
@@ -328,7 +374,8 @@ Deno.serve(async (anfrage: Request): Promise<Response> => {
     await protokollieren({
       ...basis,
       status,
-      fehlercode: angebote ? null : "angebote_fehlen", // Antwort kam, aber ohne Preisliste
+      fehlercode,
+      aktion,
       tokens_eingabe: u.input_tokens,
       tokens_ausgabe: u.output_tokens,
       tokens_cache_lesen: u.cache_read_input_tokens ?? 0,
@@ -337,10 +384,10 @@ Deno.serve(async (anfrage: Request): Promise<Response> => {
       antwortzeit_ms: Date.now() - start,
       antwort: maskieren(text),
     });
-    console.log(`Frage ${frageNr}: ${u.input_tokens} ein / ${u.output_tokens} aus, ${Date.now() - start} ms, ${status}`);
+    console.log(`Frage ${frageNr}: ${u.input_tokens} ein / ${u.output_tokens} aus, ${Date.now() - start} ms, ${status}, aktion ${aktion}`);
 
-    // 6. Nur den Text zurückgeben
-    return antwortJson({ antwort: text }, 200, origin);
+    // 6. Nur Text und Aktion zurückgeben
+    return antwortJson({ antwort: text, aktion }, 200, origin);
   } catch (fehler) {
     let code = "unbekannt";
     if (fehler instanceof Anthropic.AuthenticationError) code = "schluessel_falsch";

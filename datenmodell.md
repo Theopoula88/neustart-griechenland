@@ -41,6 +41,12 @@ Für die Statistik kommt **eine neue Tabelle** dazu (Plan: `implementierungsplan
 - Sie verweist nur auf `produkte` (über den `slug`), damit keine erfundenen Produkte eingetragen werden können.
 - Einträge werden **nach 30 Tagen automatisch gelöscht**.
 
+### Neu an Tag 54: Kontaktformular im KI-Chat
+
+- `anfragen` bekommt die Spalte **`quelle`** (`formular` = Startseite, `chat` = Formular im KI-Chat, Standard `formular`). So sieht der Admin, welche Anfragen der Chatbot weitergeleitet hat. Besucher dürfen sie beim Eintragen setzen, sonst nichts Neues.
+- `chat_protokoll` bekommt die Spalte **`aktion`** (`keine` oder `kontaktformular`): Hat der Bot in dieser Antwort das Formular angeboten? Für die Auswertung im Dashboard (Teil C).
+- SQL: `supabase/tag54_kontaktformular.sql` (dieselben Zeilen stehen auch in `anfragen.sql` und `chat_protokoll.sql`).
+
 ### Neu am 04.12.2026: Tabelle `anfragen` (Kontaktformular)
 
 Bisher hat das Kontaktformular nur „Danke“ angezeigt – die Nachricht kam nirgends an. Jetzt gilt:

@@ -33,6 +33,10 @@ create table if not exists public.chat_protokoll (
   antwort            text                          -- maskiert, nach 30 Tagen null
 );
 
+-- Tag 54: Hat der Bot das Kontaktformular angeboten? (keine / kontaktformular)
+alter table public.chat_protokoll add column if not exists aktion text
+  check (aktion in ('keine', 'kontaktformular'));
+
 create index if not exists chat_protokoll_erstellt_idx on public.chat_protokoll (erstellt_am);
 create index if not exists chat_protokoll_gespraech_idx on public.chat_protokoll (gespraech_id);
 

@@ -28,19 +28,23 @@ create table if not exists public.anfragen (
   erstellt_am timestamptz not null default now()                   -- setzt immer die Datenbank
 );
 
+-- Tag 54: Woher kommt die Anfrage? Startseite ("formular") oder KI-Chat ("chat").
+alter table public.anfragen add column if not exists quelle text not null default 'formular'
+  check (quelle in ('formular', 'chat'));
+
 create index if not exists anfragen_erstellt_am_idx on public.anfragen (erstellt_am);
 
 
 -- ---------------------------------------------------------------------
 -- 2) RECHTE (grant)
 -- Erst alles wegnehmen, dann genau das erlauben, was gebraucht wird.
--- Eintragen: nur die 5 Formular-Spalten (NICHT erledigt, NICHT Zeitpunkt).
+-- Eintragen: nur die 5 Formular-Spalten und "quelle" (NICHT erledigt, NICHT Zeitpunkt).
 -- Ändern: nur die Spalte "erledigt" (RLS lässt nur den Admin durch).
 -- ---------------------------------------------------------------------
 
 revoke all on public.anfragen from anon, authenticated;
 
-grant insert (name, email, zielgruppe, ankunft, nachricht)
+grant insert (name, email, zielgruppe, ankunft, nachricht, quelle)
   on public.anfragen to anon, authenticated;
 
 grant select, delete on public.anfragen to authenticated;   -- RLS: nur Admin
