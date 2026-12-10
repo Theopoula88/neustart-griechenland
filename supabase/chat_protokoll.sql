@@ -46,6 +46,9 @@ create index if not exists chat_protokoll_gespraech_idx on public.chat_protokoll
 -- und du liest im Dashboard (Table Editor).
 alter table public.chat_protokoll enable row level security;
 revoke all on public.chat_protokoll from anon, authenticated;
+-- ACHTUNG (seit Tag 54): Die Zeile oben nimmt auch dem Admin das Leserecht.
+-- Wer diese Datei erneut ausführt, muss danach supabase/chat_dashboard.sql
+-- erneut ausführen, sonst meldet der Chatbot-Bereich im Dashboard „Keine Berechtigung“.
 -- Die Funktion "chat" arbeitet mit der Rolle service_role: Sie darf schreiben und lesen.
 -- (Ohne diese Zeile: "permission denied for table chat_protokoll" in den Logs.)
 grant select, insert on public.chat_protokoll to service_role;

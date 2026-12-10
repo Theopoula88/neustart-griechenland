@@ -56,6 +56,7 @@
     <button class="tab" type="button" role="tab" id="tabUebersicht" aria-selected="true" aria-controls="panelUebersicht">Übersicht</button>
     <button class="tab" type="button" role="tab" id="tabVerwaltung" aria-selected="false" aria-controls="panelVerwaltung" tabindex="-1">Verwaltung</button>
     <button class="tab" type="button" role="tab" id="tabStatistik" aria-selected="false" aria-controls="panelStatistik" tabindex="-1">Statistik</button>
+    <button class="tab" type="button" role="tab" id="tabChatbot" aria-selected="false" aria-controls="panelChatbot" tabindex="-1">Chatbot</button>
    </div>
 
    <!-- Tab Übersicht: das Dashboard – alle wichtigen Zahlen auf einen Blick -->
@@ -155,6 +156,53 @@
      <ul class="profil-liste" id="statAngebote"></ul>
      <h3>Alle Ereignisse (zum Nachzählen)</h3>
      <ul class="profil-liste" id="statJe"></ul>
+    </section>
+   </div>
+
+   <!-- Tab Chatbot (Tag 54): Zahlen berechnet die Datenbank (Funktion chat_auswertung in supabase/chat_dashboard.sql).
+        Ohne Admin-Rolle liefert sie einen Fehler statt Zahlen – die Seite zeigt dann nichts an. -->
+   <div id="panelChatbot" role="tabpanel" aria-labelledby="tabChatbot" hidden>
+    <section class="konto-karte" aria-labelledby="chatTitel">
+     <h2 id="chatTitel">KI-Chatbot: Kosten und Anfragen</h2>
+     <p class="small">Kosten in US-Dollar, so wie Anthropic abrechnet. Gemessen in der Funktion <code>chat</code> (Feld <code>usage</code> jeder Antwort), gespeichert im Chat-Protokoll. Frage- und Antworttexte sind hier bewusst nicht zu sehen.</p>
+     <div class="filter" role="group" aria-label="Zeitraum">
+      <button class="tab" type="button" data-chat-tage="7" aria-pressed="false">7 Tage</button>
+      <button class="tab" type="button" data-chat-tage="30" aria-pressed="true">30 Tage</button>
+      <button class="btn line" type="button" id="chatNeu">Aktualisieren</button>
+     </div>
+     <p id="chatHinweis">Wird geladen …</p>
+     <h3>Kosten</h3>
+     <div class="kennzahlen" id="chatKosten"></div>
+     <h3>Nutzung und Fehler</h3>
+     <div class="kennzahlen" id="chatNutzung"></div>
+     <h3>Tokens</h3>
+     <p class="small">Eingabe = Frage, Verlauf und Angebote; Cache = zwischengespeicherte Regeln (deutlich billiger); Ausgabe = Antworten.</p>
+     <ol class="trichter" id="chatTokens"></ol>
+     <h3>Kosten pro Tag</h3>
+     <ol class="trichter" id="chatProTag"></ol>
+     <div class="dashboard-spalten">
+      <div>
+       <h3>Teuerste Gespräche</h3>
+       <ul class="profil-liste" id="chatTeuerste"></ul>
+      </div>
+      <div>
+       <h3>Modell und Fassung der Anweisung</h3>
+       <ul class="profil-liste" id="chatVersionen"></ul>
+      </div>
+      <div>
+       <h3>Gefragt auf Seite</h3>
+       <ol class="trichter" id="chatSeiten"></ol>
+      </div>
+     </div>
+     <h3>Letzte Fehler und Ablehnungen</h3>
+     <ul class="profil-liste" id="chatFehler"></ul>
+    </section>
+
+    <section class="konto-karte" aria-labelledby="chatAnfTitel">
+     <h2 id="chatAnfTitel">Kontaktanfragen aus dem Chat <span id="chatAnfZahl"></span></h2>
+     <p class="small">Anfragen, die über das Formular im KI-Chat kamen. Bearbeiten (erledigt, löschen) im Tab „Verwaltung“.</p>
+     <ul class="profil-liste" id="chatAnfragen"><li>Wird geladen …</li></ul>
+     <button class="btn line" type="button" id="chatZuAnfragen">Alle Anfragen bearbeiten</button>
     </section>
    </div>
   </div>

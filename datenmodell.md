@@ -47,6 +47,12 @@ Für die Statistik kommt **eine neue Tabelle** dazu (Plan: `implementierungsplan
 - `chat_protokoll` bekommt die Spalte **`aktion`** (`keine` oder `kontaktformular`): Hat der Bot in dieser Antwort das Formular angeboten? Für die Auswertung im Dashboard (Teil C).
 - SQL: `supabase/tag54_kontaktformular.sql` (dieselben Zeilen stehen auch in `anfragen.sql` und `chat_protokoll.sql`).
 
+### Neu an Tag 54: Chatbot-Auswertung nur für Admins
+
+- `chat_protokoll`: Angemeldete dürfen nur die **Kennzahl-Spalten** lesen (keine Frage- und Antworttexte), und die RLS-Regel „Admin liest Chat-Protokoll“ lässt davon nur den Admin durch.
+- Funktion **`chat_auswertung(tage)`**: rechnet Kosten, Tokens, Fehler usw. aus. Sie prüft selbst `ist_admin()` und bricht sonst mit Fehler ab (Status 403). Besucher dürfen sie gar nicht aufrufen.
+- SQL: `supabase/chat_dashboard.sql`.
+
 ### Neu am 04.12.2026: Tabelle `anfragen` (Kontaktformular)
 
 Bisher hat das Kontaktformular nur „Danke“ angezeigt – die Nachricht kam nirgends an. Jetzt gilt:

@@ -881,7 +881,7 @@ if(adminBereich){
   try{
    /* select=* : liefert auch "quelle" (Tag 54), falls die Spalte schon eingerichtet ist */
    dash.anfragen=await dbAlsNutzer("anfragen?select=*&order=erstellt_am.desc");
-   anfragenZeigen(dash.anfragen);uebersichtZeigen();
+   anfragenZeigen(dash.anfragen);uebersichtZeigen();chatAnfragenZeigen();
   }catch(f){
    dash.anfragen=null;uebersichtZeigen();
    ziel.replaceChildren(neuesEl("p",null,/404/.test(f.message)
@@ -925,7 +925,7 @@ if(adminBereich){
 
  /* ----- Tabs "Verwaltung" und "Statistik" (Pfeiltasten wechseln den Tab) ----- */
  const tabs=[...document.querySelectorAll(".admin-tabs [role='tab']")];
- let statistikGeladen=false;
+ let statistikGeladen=false,chatGeladen=false;
  function tabWaehlen(tab,fokus){
   for(const t of tabs){
    const an=t===tab;
@@ -934,6 +934,7 @@ if(adminBereich){
   }
   if(fokus)tab.focus();
   if(tab.id==="tabStatistik"&&!statistikGeladen){statistikGeladen=true;statistikLaden()}
+  if(tab.id==="tabChatbot"&&!chatGeladen){chatGeladen=true;chatbotLaden()}
  }
  tabs.forEach((t,i)=>{
   t.addEventListener("click",()=>tabWaehlen(t,false));
@@ -1011,6 +1012,108 @@ if(adminBereich){
    $$("#panelStatistik [data-tage]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
   }else if(!e.target.closest("#statNeu"))return;
   statistikLaden();
+ });
+
+ /* ----- Tab "Chatbot" (Tag 54): Kosten, Tokens, Fehler und Anfragen aus dem Chat -----
+    Die Zahlen rechnet die Datenbank-Funktion chat_auswertung (supabase/chat_dashboard.sql).
+    Sie prüft selbst, ob ein Admin fragt – sonst kommt ein Fehler und hier erscheint nichts. */
+ const MONATSBUDGET_USD=5;   /* eigenes Budget für den Chatbot, nur zum Vergleich */
+ const dollar=new Intl.NumberFormat("de-DE",{style:"currency",currency:"USD",minimumFractionDigits:2,maximumFractionDigits:4});
+ let chatTage=30;
+
+ function chatAnfragenZeigen(){
+  const ziel=$("#chatAnfragen");
+  if(dash.anfragen===null){ziel.replaceChildren(neuesEl("li",null,"Anfragen sind noch nicht eingerichtet."));$("#chatAnfZahl").textContent="";return}
+  const ausChat=dash.anfragen.filter(a=>a.quelle==="chat");
+  const offen=ausChat.filter(a=>!a.erledigt).length;
+  $("#chatAnfZahl").textContent=ausChat.length?"("+offen+" offen)":"";
+  ziel.replaceChildren(...(ausChat.length?ausChat.slice(0,10).map(a=>{
+   const li=neuesEl("li");
+   const mail=neuesEl("a",null,a.email);mail.href="mailto:"+a.email;
+   li.append(neuesEl("strong",null,a.name),neuesEl("span",null," – "+datumFormat.format(new Date(a.erstellt_am))+" · "+(a.erledigt?"erledigt":"offen")+" · "),mail,
+    neuesEl("span",null," · "+a.zielgruppe+(a.nachricht?" – „"+a.nachricht.slice(0,120)+(a.nachricht.length>120?" …":"")+"“":"")));
+   return li;
+  }):[neuesEl("li",null,"Noch keine Anfragen aus dem Chat.")]));
+ }
+
+ function chatbotZeigen(d){
+  const tk=d.tokens||{};
+  const fehler=Object.entries(d.je_status||{}).filter(([s])=>s!=="ok").reduce((s,[,n])=>s+n,0);
+  $("#chatHinweis").textContent=(d.antworten?"":"Noch keine Antworten in diesem Zeitraum. ")+
+   "Zeitraum: letzte "+d.tage+" Tage · Stand: "+datumFormat.format(new Date(d.stand));
+  const hoch=Number(d.hochrechnung_monat)||0;
+  const budgetKachel=kennzahl(dollar.format(hoch),"Hochrechnung Monat","Budget: "+dollar.format(MONATSBUDGET_USD)+" ("+anteil(hoch,MONATSBUDGET_USD)+")");
+  if(hoch>MONATSBUDGET_USD)budgetKachel.classList.add("hinweis");   /* gelber Rand: Budget wird überschritten */
+  $("#chatKosten").replaceChildren(
+   kennzahl(dollar.format(d.kosten_heute||0),"Kosten heute"),
+   kennzahl(dollar.format(d.kosten_monat||0),"Kosten diesen Monat"),
+   budgetKachel,
+   kennzahl(dollar.format(d.kosten||0),"Kosten ("+d.tage+" Tage)"),
+   kennzahl(dollar.format(d.kosten_je_gespraech||0),"Je Gespräch","Durchschnitt"));
+  const fehlerKachel=kennzahl(anteil(fehler,d.antworten),"Fehler / Ablehnungen",fehler+" von "+d.antworten+" Antworten");
+  if(fehler)fehlerKachel.classList.add("hinweis");
+  $("#chatNutzung").replaceChildren(
+   kennzahl(zahl.format(d.gespraeche||0),"Gespräche"),
+   kennzahl(zahl.format(d.antworten||0),"Antworten"),
+   fehlerKachel,
+   kennzahl(zahl.format(d.formular_angeboten||0),"Kontaktformular angeboten"),
+   kennzahl(zahl.format(d.antwortzeit_ms||0)+" ms","Antwortzeit","Durchschnitt"),
+   kennzahl(zahl.format((d.geraete||{}).handy||0)+" / "+zahl.format((d.geraete||{}).desktop||0),"Handy / Desktop"));
+  balkenListe($("#chatTokens"),[
+   {text:"Eingabe: "+zahl.format(tk.eingabe||0),wert:tk.eingabe||0},
+   {text:"Cache gelesen: "+zahl.format(tk.cache_lesen||0),wert:tk.cache_lesen||0},
+   {text:"Cache geschrieben: "+zahl.format(tk.cache_schreiben||0),wert:tk.cache_schreiben||0},
+   {text:"Ausgabe: "+zahl.format(tk.ausgabe||0),wert:tk.ausgabe||0}],"Noch keine Tokens.");
+  const tagFmt=new Intl.DateTimeFormat("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"});
+  balkenListe($("#chatProTag"),(d.pro_tag||[]).slice().reverse().map(t=>({
+   text:tagFmt.format(new Date(t.tag+"T12:00"))+": "+dollar.format(t.kosten)+" · "+t.antworten+" Antworten"+(t.fehler?" · "+t.fehler+" Fehler":""),
+   wert:Number(t.kosten)})),"Keine Tage.");
+  const listeFuellen=(ziel,eintraege,leer,bauen)=>ziel.replaceChildren(...(eintraege.length?eintraege.map(bauen):[neuesEl("li",null,leer)]));
+  listeFuellen($("#chatTeuerste"),d.teuerste||[],"Noch keine Gespräche.",g=>{
+   const li=neuesEl("li");
+   li.append(neuesEl("strong",null,dollar.format(g.kosten)),neuesEl("span",null," – "+g.antworten+" Antworten · "+datumFormat.format(new Date(g.beginn))+" · "+(g.seite||"")+" · Nr. "+g.id));
+   return li;
+  });
+  listeFuellen($("#chatVersionen"),d.je_version||[],"Noch keine Antworten.",v=>{
+   const li=neuesEl("li");
+   li.append(neuesEl("strong",null,v.modell+", Regel-Version "+v.regel_version),
+    neuesEl("span",null," – "+v.antworten+" Antworten · "+dollar.format(v.kosten)+" · je Antwort "+dollar.format(v.kosten_je_antwort)));
+   return li;
+  });
+  balkenListe($("#chatSeiten"),(d.seiten||[]).map(s=>({text:s.seite+": "+s.antworten,wert:s.antworten})),"Noch keine Fragen.");
+  listeFuellen($("#chatFehler"),d.letzte_fehler||[],"Keine Fehler im Zeitraum.",f=>{
+   const li=neuesEl("li");
+   li.append(neuesEl("strong",null,f.status+(f.fehlercode?" ("+f.fehlercode+")":"")),
+    neuesEl("span",null," – "+datumFormat.format(new Date(f.erstellt_am))+(f.seite?" · "+f.seite:"")));
+   return li;
+  });
+ }
+
+ async function chatbotLaden(){
+  const hinweis=$("#chatHinweis");
+  hinweis.textContent="Wird geladen …";
+  chatAnfragenZeigen();
+  try{
+   chatbotZeigen(await dbAlsNutzer("rpc/chat_auswertung",{methode:"POST",daten:{tage:chatTage}}));
+  }catch(f){
+   for(const id of ["#chatKosten","#chatNutzung","#chatTokens","#chatProTag","#chatTeuerste","#chatVersionen","#chatSeiten","#chatFehler"])$(id).replaceChildren();
+   hinweis.textContent=/404/.test(f.message)
+    ?"Der Chatbot-Bereich ist noch nicht eingerichtet: Bitte supabase/chat_dashboard.sql im SQL Editor ausführen."
+    :/403/.test(f.message)?"Keine Berechtigung: Nur Admins sehen die Chatbot-Zahlen."
+    :"Die Chatbot-Zahlen konnten nicht geladen werden ("+f.message+").";
+  }
+ }
+ $("#panelChatbot .filter").addEventListener("click",e=>{
+  const b=e.target.closest("[data-chat-tage]");
+  if(b){
+   chatTage=Number(b.dataset.chatTage);
+   $$("#panelChatbot [data-chat-tage]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  }else if(!e.target.closest("#chatNeu"))return;
+  chatbotLaden();
+ });
+ $("#chatZuAnfragen").addEventListener("click",()=>{
+  tabWaehlen($("#tabVerwaltung"),false);
+  $("#admAnfTitel").scrollIntoView({block:"start"});
  });
 
  (async()=>{

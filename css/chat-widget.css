@@ -1,14 +1,16 @@
 /* ===== KI-Chatfenster (Tag 53) =====
-   Unten LINKS, damit es den Warenkorb-Knopf (unten rechts) nicht verdeckt.
+   Unten RECHTS (Tag 54, Hinweis des Dozenten): Dort kennen es die meisten von anderen Websites,
+   und auf dem Handy erreicht der rechte Daumen den Knopf am leichtesten.
+   Am Laptop steht der gelbe Warenkorb-Knopf unten rechts – der Chat-Knopf rückt dann darüber.
    Das Einwilligungs-Banner steht oben in der Seite – das Fenster verdeckt es nicht.
    Farben aus style.css (Ägäis-Blau, Gelb), Hell und Dunkel, ab 320 px. */
-.kichat-knopf{position:fixed;left:16px;bottom:16px;z-index:30;display:flex;align-items:center;gap:4px;
+.kichat-knopf{position:fixed;right:16px;bottom:16px;z-index:30;display:flex;align-items:center;gap:4px;
  min-height:52px;padding:12px 18px;border:2px solid #fff;border-radius:999px;background:var(--blue);color:#fff;
  font-weight:800;cursor:pointer;box-shadow:0 8px 24px #0b234055}
 .kichat-knopf[hidden]{display:none}
 .kichat-knopf:hover{background:#0a4d90}
 
-.kichat{position:fixed;left:16px;bottom:16px;z-index:40;display:flex;flex-direction:column;
+.kichat{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;flex-direction:column;
  width:min(400px,calc(100vw - 32px));height:min(620px,calc(100dvh - 32px));
  background:var(--card);color:var(--ink);border:2px solid var(--blue2);border-radius:16px;
  box-shadow:0 16px 48px #0b234066;overflow:hidden}
@@ -68,7 +70,7 @@
 /* Handy: Fenster fast bildschirmfüllend, Knopf kleiner */
 @media(max-width:480px){
  .kichat{left:8px;right:8px;bottom:8px;width:auto;height:calc(100dvh - 16px)}
- .kichat-knopf{left:12px;bottom:16px;padding:12px 14px}
+ .kichat-knopf{right:12px;bottom:16px;padding:12px 14px}
  .kichat-hinweis{padding:6px 12px;font-size:13px}
 }
 /* Griechische Figur (je nach Seite: Hellenin, Evzone, Eule oder Säule) */
@@ -87,14 +89,16 @@
 .kichat-maskottchen{display:block;width:96px;height:128px;margin-bottom:-14px;
  filter:drop-shadow(0 4px 6px #0b234040);transition:transform .2s}
 .kichat-maskottchen svg{display:block;width:100%;height:100%;overflow:visible}
-.kichat-knopf:hover .kichat-maskottchen,.kichat-knopf:focus-visible .kichat-maskottchen{transform:scale(1.08) rotate(-3deg)}
+.kichat-knopf:hover .kichat-maskottchen,.kichat-knopf:focus-visible .kichat-maskottchen{transform:scale(1.08) rotate(3deg)}
+/* Laptop: Ist der gelbe Warenkorb-Knopf sichtbar, steht der Chat-Knopf darüber (nichts wird verdeckt) */
+body:has(.fab.show) .kichat-knopf{bottom:84px}
 .kichat-schild{position:relative;padding:8px 16px;border:2px solid #fff;border-radius:999px;background:var(--blue);
  font-weight:800;box-shadow:0 6px 18px #0b234055}
 .kichat-knopf:hover .kichat-schild{background:#0a4d90}
-.kichat-sprech{position:absolute;left:58px;bottom:calc(100% - 6px);width:max-content;max-width:170px;padding:8px 12px;
- border:2px solid var(--blue);border-radius:14px 14px 14px 4px;background:#fff;color:#0b2340;
+.kichat-sprech{position:absolute;right:58px;bottom:calc(100% - 6px);width:max-content;max-width:170px;padding:8px 12px;
+ border:2px solid var(--blue);border-radius:14px 14px 4px 14px;background:#fff;color:#0b2340;
  font-size:14px;font-weight:700;line-height:1.3;text-align:left;box-shadow:0 6px 16px #0b234033;
- transform-origin:0 100%;opacity:0;animation:kc-sprechen 16s 1.5s infinite;pointer-events:none}
+ transform-origin:100% 100%;opacity:0;animation:kc-sprechen 16s 1.5s infinite;pointer-events:none}
 
 /* Bewegungen der Figuren (Teile mit class="ani-…" im SVG) */
 .kichat-maskottchen [class^="ani-"]{transform-box:fill-box}
@@ -136,6 +140,6 @@
 /* Handy: Figur etwas kleiner, damit sie nicht zu viel verdeckt */
 @media(max-width:480px){
  .kichat-maskottchen{width:72px;height:96px;margin-bottom:-10px}
- .kichat-sprech{left:44px;max-width:140px;font-size:13px}
+ .kichat-sprech{right:44px;max-width:140px;font-size:13px}
  .kichat-schild{padding:6px 12px}
 }
