@@ -446,7 +446,7 @@ ${LAUREL}
   const hinweis = el("p", "kichat-kontakt-hinweis");
   const ds = el("a", null, "Datenschutz");
   ds.href = datenschutzKontaktUrl;
-  hinweis.append("Ein Mensch aus unserem Team antwortet per E-Mail. Wir nutzen Ihre Angaben nur dafür und löschen sie spätestens nach 90 Tagen. Ihre Angaben gehen nicht an die KI. Demo-Seite: bitte nur erfundene Daten. ", ds, ".");
+  hinweis.append("Ein Kollege aus unserem Team antwortet per E-Mail. Wir nutzen Ihre Angaben nur dafür und löschen sie spätestens nach 90 Tagen. Ihre Angaben gehen nicht an die KI. Demo-Seite: bitte nur erfundene Daten. ", ds, ".");
 
   const meldung = el("p", "kichat-kontakt-meldung");
   meldung.setAttribute("role", "status");
@@ -501,7 +501,7 @@ ${LAUREL}
     }
     if (!r.ok) throw new Error("Status " + r.status);
     schliessenFormular();
-    blase("bot", "Danke, " + zeile.name + "! Ihre Anfrage ist angekommen. Ein Mensch aus unserem Team meldet sich per E-Mail.");
+    blase("bot", "Danke, " + zeile.name + "! Ihre Anfrage ist angekommen. Ein Kollege aus unserem Team meldet sich per E-Mail.");
    } catch (_) {
     meldung.textContent = "Das Senden hat nicht geklappt. Bitte Eingaben prüfen oder an " + KONTAKT + " schreiben.";
     senden.disabled = false;
