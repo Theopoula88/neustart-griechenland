@@ -413,3 +413,9 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .musikknopf[aria-pressed="true"]:hover{background:#b71f1f}
 @media print{.tanzband{display:none}}
 @media(max-width:480px){.tickstop{padding:0 9px;font-size:14px}.live{padding:8px 10px}}
+/* Rechtsseiten: Tabellen und Kasten für das Widerspruchsrecht (Art. 21 DSGVO) */
+.rechtsseite .dia-tabelle{margin:8px 0 14px;font-size:15px;line-height:1.5}
+.rechtsseite .dia-tabelle th{background:var(--soft)}
+.rechtsseite .dia-tabelle td,.rechtsseite .dia-tabelle th{vertical-align:top;min-width:9em}
+.widerspruch{border:2px solid var(--blue2);border-radius:12px;padding:4px 18px 8px;margin:18px 0}
+.widerspruch h3{margin:.8em 0 .2em;font-size:19px}

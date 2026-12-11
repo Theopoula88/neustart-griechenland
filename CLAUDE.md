@@ -16,6 +16,14 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - In `impressum.html` und `datenschutz.html` stehen Platzhalter mit „AUSFÜLLEN:“ (`<mark class="platzhalter">AUSFÜLLEN: …</mark>`, gelb hinterlegt). Diese trägt die Inhaberin selbst aus. Claude trägt dort niemals echte persönliche Daten ein.
 - Vor einer Veröffentlichung (GitHub Pages) prüfen, ob noch „AUSFÜLLEN:“ im Projekt vorkommt, und die Inhaberin warnen.
 - Im Impressum steht „Teas creative Team“ als Anbieter; „Neustart Ελλάδα“ ist der Name des Angebots.
+- Platzhalter in eckigen Klammern: `<mark class="platzhalter">[AUSFÜLLEN: …]</mark>`. Kein Link zur EU-OS-Plattform (gibt es seit 20.07.2025 nicht mehr).
+
+## Datenschutzerklärung aktuell halten (Tag 55)
+- `datenschutz.html` beschreibt genau das, was der Code tut – nicht mehr und nicht weniger. Grundlage ist `datenschutz-inventur.md`.
+- Bei JEDER Änderung, die neue Daten speichert oder sendet, ZUERST `datenschutz-inventur.md` und `datenschutz.html` anpassen (Zweck, Rechtsgrundlage, Empfänger, Drittland, Speicherdauer) und das „Stand:“-Datum oben aktualisieren. Das gilt für: neue `localStorage`/`sessionStorage`-Schlüssel, Cookies, neue Tabellen oder Spalten mit Personendaten, neue `fetch`-Ziele, neue Dienste oder Skripte, Änderungen an der Chat-Funktion (was an Anthropic geht) und geänderte Löschfristen (pg_cron).
+- Neue Empfänger auch in die Tabelle „Empfänger auf einen Blick“ (Abschnitt 9) und ggf. in den Kasten „Widerspruchsrecht“ (Art. 21) eintragen.
+- Nichts in die Erklärung schreiben, was die Seite nicht nutzt (z. B. keine Zahlungs- oder Versanddienste).
+- Impressum und Datenschutz bleiben im Fuß JEDER Seite verlinkt (auch neue Seiten und `doku/`).
 
 ## Struktur
 - Alle `.html`-Seiten: nur HTML, kein `<style>`, kein Inline-`<script>`
@@ -62,7 +70,7 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - Gespeichert werden nur Ereignis, Seite (`name.html` / `produkte/name.html`), ggf. Produkt-Slug und Betrag in Cent, Besuchs-Nummer, Zeitpunkt (setzt die Datenbank). Keine Namen, E-Mails, Konten oder IP-Adressen. Löschen nach 30 Tagen (pg_cron).
 - Rechte: Besucher und Kunden dürfen nur eintragen; lesen darf nur der Admin (grant + RLS). Der Admin zählt sich nicht selbst (JavaScript UND Datenbank).
 - Tab „Statistik“ in `admin.html`: Kennzahlen und Trichter kommen aus der Datenbank-Funktion `statistik(tage)`.
-- Ändert sich, was gezählt oder gespeichert wird: Abschnitt 4 in `datenschutz.html` anpassen.
+- Ändert sich, was gezählt oder gespeichert wird: Abschnitt 5 (#statistik) in `datenschutz.html` anpassen.
 
 ## Warenkorb
 - Der Warenkorb liegt im lokalen Speicher des Browsers (`localStorage`, Schlüssel `neustart-warenkorb`).
@@ -78,7 +86,7 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 ## Kontaktformular
 - Das Formular der Startseite (`#form`) trägt jede Anfrage per `fetch` als Besucher (nur Publishable Key) in die Tabelle `anfragen` ein (`supabase/anfragen.sql`, führt die Inhaberin im SQL Editor aus).
 - Besucher dürfen nur eintragen; lesen, `erledigt` setzen und löschen darf nur der Admin (grant + RLS). Anzeige in `admin.html` (Karte „Anfragen aus dem Kontaktformular“, Antworten per `mailto:`).
-- Nach 90 Tagen löscht pg_cron automatisch. Ändert sich, was gespeichert wird: Abschnitt 5 in `datenschutz.html` anpassen.
+- Nach 90 Tagen löscht pg_cron automatisch. Ändert sich, was gespeichert wird: Abschnitt 8 (#kontaktformular) in `datenschutz.html` anpassen.
 - Die Demo-Anfrage im Warenkorb bleibt eine Demo und wird nicht gespeichert.
 - Seit Tag 54 gibt es das Formular auch im KI-Chat (`js/chat-widget.js`): Die Funktion `chat` antwortet mit `{antwort, aktion}`; bei `aktion = kontaktformular` erscheint es. Es trägt mit `quelle = 'chat'` ein. Name/E-Mail aus dem Formular gehen nie an die KI. Preise kennt der Bot nur aus der Tabelle `produkte` (nicht aus `index.ts`).
 
