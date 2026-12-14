@@ -40,7 +40,9 @@ create index if not exists ereignisse_produkt_slug_idx on public.ereignisse (pro
 -- 2) RECHTE (grant)
 -- Erst alles wegnehmen, dann genau das erlauben, was gebraucht wird.
 -- Eintragen dürfen Besucher nur diese 5 Spalten – NICHT ereignis_id
--- und NICHT erstellt_am. Ändern und löschen darf niemand.
+-- und NICHT erstellt_am. Ändern darf niemand.
+-- Löschen darf nur der Admin (Tag 56), z. B. um Testklicks vor einer
+-- Präsentation zu entfernen. Alte Ereignisse löscht weiter der Zeitplan.
 -- ---------------------------------------------------------------------
 
 revoke all on public.ereignisse from anon, authenticated;
@@ -49,6 +51,7 @@ grant insert (name, seite, produkt_slug, wert_cent, sitzung_id)
   on public.ereignisse to anon, authenticated;
 
 grant select on public.ereignisse to authenticated;   -- RLS lässt davon nur den Admin durch
+grant delete on public.ereignisse to authenticated;   -- RLS lässt davon nur den Admin durch
 
 
 -- ---------------------------------------------------------------------
@@ -74,6 +77,13 @@ create policy "Kunden tragen Ereignisse ein" on public.ereignisse
 drop policy if exists "Admin liest Ereignisse" on public.ereignisse;
 create policy "Admin liest Ereignisse" on public.ereignisse
   for select to authenticated
+  using ((select public.ist_admin()));
+
+-- Löschen darf nur der Admin (Tag 56). Besucher und Kunden haben gar
+-- kein Löschrecht (kein grant), und RLS lässt nur den Admin durch.
+drop policy if exists "Admin löscht Ereignisse" on public.ereignisse;
+create policy "Admin löscht Ereignisse" on public.ereignisse
+  for delete to authenticated
   using ((select public.ist_admin()));
 
 
@@ -112,6 +122,20 @@ as $$
       json_build_object('schritt', 'In den Warenkorb',    'besuche', (select count(distinct sitzung_id) from e where name = 'add_to_cart')),
       json_build_object('schritt', 'Warenkorb angesehen', 'besuche', (select count(distinct sitzung_id) from e where name = 'view_cart')),
       json_build_object('schritt', 'Demo-Anfrage',        'besuche', (select count(distinct sitzung_id) from e where name = 'generate_lead'))
+    ),
+    -- Abbruch im Warenkorb (Tag 56): Besuche, die etwas in den Warenkorb
+    -- gelegt, aber KEINE Demo-Anfrage abgeschickt haben. Quote = Anteil
+    -- davon an allen Besuchen mit Warenkorb (0 bis 1; null = keine Daten).
+    'abbruch_warenkorb', (
+      select json_build_object(
+        'im_warenkorb', count(*),
+        'abgebrochen',  count(*) filter (where not k.anfrage),
+        'quote',        round((count(*) filter (where not k.anfrage))::numeric / nullif(count(*), 0), 3))
+      from (select sitzung_id,
+                   bool_or(name = 'generate_lead') as anfrage
+            from e
+            group by sitzung_id
+            having bool_or(name = 'add_to_cart')) k
     ),
     -- Anzahl je Ereignisname (zum Nachzählen)
     'je_ereignis', (select coalesce(json_object_agg(name, anzahl), '{}'::json)

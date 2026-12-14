@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sitemap: Liste aller öffentlichen Seiten für Suchmaschinen (Tag 56).
+     Nicht enthalten: Warenkorb, Konto und Verwaltung (noindex).
+     Neue öffentliche Seite? Hier eine <url> ergänzen und lastmod anpassen. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://theopoula88.github.io/neustart-griechenland/</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://theopoula88.github.io/neustart-griechenland/produkte/anmeldung-eu-buerger.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://theopoula88.github.io/neustart-griechenland/produkte/begleitung-amka-kep.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://theopoula88.github.io/neustart-griechenland/produkte/begleitung-steuernummer-afm.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://theopoula88.github.io/neustart-griechenland/produkte/notfall-telefon.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://theopoula88.github.io/neustart-griechenland/produkte/persoenliches-erstgespraech.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://theopoula88.github.io/neustart-griechenland/produkte/rentner-startpaket.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://theopoula88.github.io/neustart-griechenland/produkte/selbstaendigen-startpaket.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://theopoula88.github.io/neustart-griechenland/produkte/sprachhilfe-3-monate.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://theopoula88.github.io/neustart-griechenland/impressum.html</loc><lastmod>2026-12-14</lastmod></url>
+  <url><loc>https://theopoula88.github.io/neustart-griechenland/datenschutz.html</loc><lastmod>2026-12-14</lastmod></url>
+</urlset>

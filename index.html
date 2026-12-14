@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Neustart Griechenland</title>
+<title>Neustart Griechenland – Sprachhilfe und Begleitung zu Behörden</title>
+<meta name="description" content="Auswandern nach Griechenland: erste griechische Wörter zum Anhören und persönliche Begleitung zu Behörden – Steuernummer AFM, AMKA, Anmeldung für EU-Bürger.">
+<link rel="canonical" href="https://theopoula88.github.io/neustart-griechenland/">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
@@ -18,6 +20,7 @@
 <body>
 <a class="skip" href="#woerter">Zum Inhalt springen</a>
 <p class="demo-hinweis">Demo-Shop: keine echten Bestellungen</p>
+<script src="js/einwilligung.js"></script>
 <header>
  <div class="bar">
   <a class="logo" href="#start">Neustart <span>Ελλάδα</span></a>
@@ -34,6 +37,13 @@
   <button class="tickstop" id="tickstop" aria-pressed="false">⏸ Anhalten</button>
  </div>
 </header>
+
+<main class="start-inhalt" id="inhalt">
+
+<!-- Aktionsbanner (CMS, Tag 56): erscheint nur, wenn im Admin-Bereich ein Banner veröffentlicht ist -->
+<aside class="aktion" id="aktion" aria-labelledby="aktionTitel" hidden>
+ <div class="wrap"><strong id="aktionTitel">Aktuell</strong> <span id="aktionText"></span></div>
+</aside>
 
 <section class="band hero" id="start">
  <div class="wrap">
@@ -89,11 +99,17 @@
    <!-- Kompass liegt vorne auf der unteren rechten Ecke des Fotos (nur Dekoration) -->
    <img class="kompass-schatten" src="bilder/kompass.svg" alt="" width="400" height="440">
    <figure class="scene foto">
-    <img src="bilder/thessaloniki-1600.jpg"
-         srcset="bilder/thessaloniki-800.jpg 800w, bilder/thessaloniki-1600.jpg 1600w"
-         sizes="(max-width: 800px) 100vw, 50vw"
-         width="1600" height="1054" fetchpriority="high"
-         alt="Blick über die dicht bebauten Dächer einer griechischen Großstadt, in der Mitte eine Kirche mit großer grüner Kuppel">
+    <!-- WebP ist kleiner (PageSpeed, Tag 56); Browser ohne WebP nehmen das JPG -->
+    <picture>
+     <source type="image/webp"
+             srcset="bilder/thessaloniki-800.webp 800w, bilder/thessaloniki-1600.webp 1600w"
+             sizes="(max-width: 800px) 100vw, 50vw">
+     <img src="bilder/thessaloniki-1600.jpg"
+          srcset="bilder/thessaloniki-800.jpg 800w, bilder/thessaloniki-1600.jpg 1600w"
+          sizes="(max-width: 800px) 100vw, 50vw"
+          width="1600" height="1054" fetchpriority="high"
+          alt="Blick über die dicht bebauten Dächer von Thessaloniki, in der Mitte eine Kirche mit großer grüner Kuppel">
+    </picture>
     <figcaption>Foto: Pexels</figcaption>
    </figure>
   </div>
@@ -198,6 +214,22 @@
  </div>
 </section>
 
+<!-- Häufige Fragen (CMS, Tag 56): die Inhaberin pflegt sie im Admin-Bereich, Tab „Inhalte“.
+     Die Fragen hier im HTML sind die Reserve, falls die Datenbank nicht erreichbar ist. -->
+<section class="band faq" id="faq" aria-labelledby="faqTitel">
+ <div class="wrap">
+  <h2 id="faqTitel">Häufige Fragen</h2>
+  <div class="faq-liste" id="faqListe">
+   <details><summary>Kommen Versandkosten dazu?</summary><p>Nein. Alle Preise sind Endpreise inkl. MwSt. Wir bieten persönliche Dienstleistungen an, deshalb gibt es keinen Versand.</p></details>
+   <details><summary>Wie läuft das persönliche Erstgespräch ab?</summary><p>30 Minuten per Video für 39,00 €: Wir hören zu, sortieren Ihre Fragen und machen mit Ihnen einen Plan für die ersten Wochen in Griechenland.</p></details>
+   <details><summary>Ich lerne die Wörter lieber allein – geht das?</summary><p>Ja. Die ersten Wörter finden Sie auf dieser Seite zum Anhören und Nachsprechen. Wer mehr Unterstützung möchte, bucht die „Sprachhilfe 3 Monate“.</p></details>
+   <details><summary>Warum ist die Steuernummer AFM so wichtig?</summary><p>Ohne AFM gibt es in Griechenland keinen Mietvertrag und kein Bankkonto. Wir begleiten Sie zum Finanzamt und übersetzen vor Ort.</p></details>
+   <details><summary>Bekomme ich bei Ihnen Steuer- oder Rechtsberatung?</summary><p>Nein. Wir begleiten, übersetzen und helfen beim Ausfüllen von Anträgen. Für Steuer- und Rechtsfragen wenden Sie sich bitte an eine Steuerberatung oder eine Kanzlei.</p></details>
+   <details><summary>Kann ich mit einem Menschen sprechen?</summary><p>Ja, gern. Schreiben Sie uns über das Kontaktformular unten – jemand aus unserem Team antwortet per E-Mail.</p></details>
+  </div>
+ </div>
+</section>
+
 <section class="band kontakt" id="kontakt">
  <div class="wrap">
   <div>
@@ -229,6 +261,8 @@
   </div></details>
  </div>
 </section>
+
+</main>
 
 <footer class="band">
  <div class="wrap"><span>Neustart Ελλάδα – Sprachhilfe &amp; Begleitung für die ersten drei Monate</span><span><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="#agb">AGB &amp; Widerruf</a> · <a class="einstellungen-link" href="datenschutz.html#statistik">Datenschutz-Einstellungen</a> · Übungs-Demo-Webseite</span></div>

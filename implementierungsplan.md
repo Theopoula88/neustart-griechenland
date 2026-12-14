@@ -36,6 +36,7 @@ Jedes Ereignis bekommt zusätzlich die **Besuchs-Nummer** (zufällig, nur für d
 | Seitenaufrufe | Anzahl `page_view` |
 | Warenkorb-Quote | Besuche mit `add_to_cart` ÷ alle Besuche |
 | Anfrage-Quote | Besuche mit `generate_lead` ÷ alle Besuche |
+| Abbruch im Warenkorb (seit Tag 56) | Besuche mit `add_to_cart`, aber ohne `generate_lead` ÷ alle Besuche mit `add_to_cart` |
 | Trichter | Besuche mit dem jeweiligen Schritt: Besuch → `view_item` → `add_to_cart` → `view_cart` → `generate_lead` |
 | Top-Angebote | je Angebot: Anzahl `view_item` und `add_to_cart` |
 | Pro Tag (Diagramm im Dashboard „Übersicht“) | je Tag des Zeitraums (deutsche Zeit, auch Tage mit 0): Besuche und Besuche mit `add_to_cart` |
@@ -64,8 +65,8 @@ Hinweis zum Trichter: Gezählt wird pro Schritt, **wie viele Besuche diesen Schr
 |---|---|
 | Besucher (anon) | nur **eintragen** |
 | Angemeldete Kunden | nur **eintragen** |
-| Admin | **lesen** (Dashboard) – wird selbst **nicht gezählt** |
-| Niemand über die Website | ändern oder löschen (das macht nur der nächtliche Zeitplan) |
+| Admin | **lesen** (Dashboard) und **löschen** (Knopf „Alle Ereignisse löschen“, z. B. Testklicks vor der Präsentation; seit Tag 56) – wird selbst **nicht gezählt** |
+| Niemand über die Website | **ändern**; Ereignisse älter als 30 Tage löscht zusätzlich der nächtliche Zeitplan |
 
 Umsetzung mit `grant` (Spaltenrechte) **und** Row Level Security.
 

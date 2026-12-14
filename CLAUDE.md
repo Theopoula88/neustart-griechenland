@@ -33,10 +33,11 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - `impressum.html`, `datenschutz.html`: Rechtstexte als eigene Seiten (Fußzeilen verlinken dorthin); „AGB & Widerruf“ steht weiter in `index.html#agb`
 - `produkte/`: eine Seite pro Angebot
 - `bilder/`: selbst gezeichnete SVG-Illustrationen (keine Fotos echter Personen), dazu `kompass.svg` (selbst gezeichnet, Nadel zeigt nach Südosten auf „Ελλάδα“)
-- Fotos nur mit klarer Lizenz (z. B. Pexels), ohne erkennbare Personen, verkleinert als `-1600.jpg` und `-800.jpg` mit `srcset`; Quelle in `<figcaption>` nennen. Originale (mehrere MB) nicht ins Projekt legen.
+- Fotos nur mit klarer Lizenz (z. B. Pexels), ohne erkennbare Personen, verkleinert als `-1600.jpg` und `-800.jpg` mit `srcset`, dazu dieselben Größen als `.webp` (Qualität 65) in `<picture>`; Quelle in `<figcaption>` nennen. Originale (mehrere MB) nicht ins Projekt legen.
 - Startseite oben rechts: Foto `thessaloniki-*.jpg` statt der früheren Postkarte, der Kompass liegt VOR der unteren rechten Fotoecke (`.kompass-schatten`, z-index 2), voll deckend, und muss gut sichtbar bleiben. Bildunterschrift deshalb unten links.
 - `css/style.css`: das komplette Design
 - `js/app.js`: das komplette JavaScript (eingebunden mit `defer`)
+- `js/einwilligung.js` (PageSpeed, Tag 56): baut NUR das Einwilligungs-Banner, OHNE `defer`, direkt unter `<p class="demo-hinweis">` auf JEDER Seite eingebunden – so springt die Seite beim Laden nicht. Knöpfe und Zählen steuert weiter `app.js`.
 - `fonts/`: Schrift „Commissioner“ als `.woff2` (Lizenz in `fonts/OFL.txt`)
 - `audio/`: Aussprache-Tondateien als `.m4a` – eigene Aufnahmen der Inhaberin (Windows-Sprachrekorder), ein Wort pro Datei, Dateiname = Umschrift (z. B. `kalimera.m4a`)
 - `favicon.ico`, `favicon-32.png`, `favicon-48.png`, `favicon-512.png`, `apple-touch-icon.png`: Favicons (Bilddateien nicht verändern)
@@ -49,6 +50,7 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - `app.js` prüft vor jedem Teil, ob sein Element auf der Seite existiert (z. B. `if ($("#words")) { … }`). Auf keiner Seite darf ein JavaScript-Fehler entstehen.
 - Jede Seite hat einen eigenen `<title>`, `lang="de"`, Bilder mit Alternativtext und einen Weg zurück (Brotkrumen + „← Zurück zur Übersicht“).
 - Neue Seiten bekommen die Favicon-Zeilen im `<head>` (in Unterordnern mit `../`).
+- SEO (Tag 56): Jede öffentliche Seite hat `<link rel="canonical">` mit ihrer vollen Live-Adresse und steht in `sitemap.xml`. Warenkorb, Konto und Verwaltung haben `noindex` und stehen NICHT in der Sitemap. Wichtige Inhalte direkt ins HTML (KI-Crawler führen kein JavaScript aus).
 - Preise immer mit „inkl. MwSt.“; keine Versandkosten – es sind persönliche Dienstleistungen.
 - Produktdaten kommen aus der Datenbank (Supabase, Tabelle `produkte`): `app.js` baut die Karten der Startseite neu und aktualisiert Name/Preis auf den Produktseiten (Slug = Dateiname). Die Karten und Preise im HTML bleiben als Reserve, falls die Datenbank nicht erreichbar ist – Änderungen an Preisen daher in der Datenbank UND im HTML. Jede Angebotskarte bzw. Produktseite hat `data-preis-cent` und eine Überschrift mit der Klasse `prod-name`; die Karten der Startseite zusätzlich `data-gruppen` für den Filter.
 - `js/supabase-config.js` wird auf allen Seiten VOR `app.js` eingebunden (beide mit `defer`).
@@ -89,6 +91,14 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - Nach 90 Tagen löscht pg_cron automatisch. Ändert sich, was gespeichert wird: Abschnitt 8 (#kontaktformular) in `datenschutz.html` anpassen.
 - Die Demo-Anfrage im Warenkorb bleibt eine Demo und wird nicht gespeichert.
 - Seit Tag 54 gibt es das Formular auch im KI-Chat (`js/chat-widget.js`): Die Funktion `chat` antwortet mit `{antwort, aktion}`; bei `aktion = kontaktformular` erscheint es. Es trägt mit `quelle = 'chat'` ein. Name/E-Mail aus dem Formular gehen nie an die KI. Preise kennt der Bot nur aus der Tabelle `produkte` (nicht aus `index.ts`).
+
+## CMS (Tag 56)
+- Tabelle `inhalte` (`supabase/cms.sql`, führt die Inhaberin im SQL Editor aus) mit `art` = `ticker` (Liveticker, alle Seiten), `banner` (Aktionsbanner `#aktion` auf der Startseite, höchstens einer sichtbar) oder `faq` (Bereich `#faq` auf der Startseite).
+- Pflege nur durch den Admin in `admin.html`, Tab „Inhalte“: anlegen, bearbeiten, veröffentlichen/zurückziehen, löschen; optional Zeitraum `sichtbar_ab`/`sichtbar_bis`. Besucher lesen nur Veröffentlichtes im Zeitraum (grant + RLS).
+- Texte immer als reiner Text einsetzen (`textContent`), nie als HTML.
+- Reserve: Ticker-Texte in `NEWS` (app.js) und die FAQ im HTML von `index.html` bleiben stehen, falls die Datenbank nicht erreichbar ist. Ändert sich die Reserve, beide Stellen bewusst anpassen.
+- Nicht ins CMS: Preise/Angebote (Tab „Verwaltung“), Rechtstexte, Wörter/Audio, Design.
+- Keine persönlichen Daten in `inhalte` – sonst zuerst `datenschutz-inventur.md` und `datenschutz.html` anpassen.
 
 ## Datenmodell
 - Das geplante Datenmodell (Tabellen, Schlüssel, ER-Diagramm) steht in `datenmodell.md`.
