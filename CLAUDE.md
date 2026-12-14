@@ -33,10 +33,11 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - `impressum.html`, `datenschutz.html`: Rechtstexte als eigene Seiten (Fußzeilen verlinken dorthin); „AGB & Widerruf“ steht weiter in `index.html#agb`
 - `produkte/`: eine Seite pro Angebot
 - `bilder/`: selbst gezeichnete SVG-Illustrationen (keine Fotos echter Personen), dazu `kompass.svg` (selbst gezeichnet, Nadel zeigt nach Südosten auf „Ελλάδα“)
-- Fotos nur mit klarer Lizenz (z. B. Pexels), ohne erkennbare Personen, verkleinert als `-1600.jpg` und `-800.jpg` mit `srcset`; Quelle in `<figcaption>` nennen. Originale (mehrere MB) nicht ins Projekt legen.
+- Fotos nur mit klarer Lizenz (z. B. Pexels), ohne erkennbare Personen, verkleinert als `-1600.jpg` und `-800.jpg` mit `srcset`, dazu dieselben Größen als `.webp` (Qualität 65) in `<picture>`; Quelle in `<figcaption>` nennen. Originale (mehrere MB) nicht ins Projekt legen.
 - Startseite oben rechts: Foto `thessaloniki-*.jpg` statt der früheren Postkarte, der Kompass liegt VOR der unteren rechten Fotoecke (`.kompass-schatten`, z-index 2), voll deckend, und muss gut sichtbar bleiben. Bildunterschrift deshalb unten links.
 - `css/style.css`: das komplette Design
 - `js/app.js`: das komplette JavaScript (eingebunden mit `defer`)
+- `js/einwilligung.js` (PageSpeed, Tag 56): baut NUR das Einwilligungs-Banner, OHNE `defer`, direkt unter `<p class="demo-hinweis">` auf JEDER Seite eingebunden – so springt die Seite beim Laden nicht. Knöpfe und Zählen steuert weiter `app.js`.
 - `fonts/`: Schrift „Commissioner“ als `.woff2` (Lizenz in `fonts/OFL.txt`)
 - `audio/`: Aussprache-Tondateien als `.m4a` – eigene Aufnahmen der Inhaberin (Windows-Sprachrekorder), ein Wort pro Datei, Dateiname = Umschrift (z. B. `kalimera.m4a`)
 - `favicon.ico`, `favicon-32.png`, `favicon-48.png`, `favicon-512.png`, `apple-touch-icon.png`: Favicons (Bilddateien nicht verändern)

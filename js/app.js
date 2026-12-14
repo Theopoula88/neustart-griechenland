@@ -1474,8 +1474,8 @@ if(vorlesenBtn&&"speechSynthesis" in window&&"SpeechSynthesisUtterance" in windo
  stimmenSuchen();
  speechSynthesis.addEventListener("voiceschanged",stimmenSuchen); /* Stimmen laden oft erst später */
 
- /* Bereiche: auf Unterseiten das <main>, auf der Startseite (ohne <main>) jede <section> */
- const BEREICH="main, body > section";
+ /* Bereiche: auf Unterseiten das <main>, auf der Startseite (<main class="start-inhalt">) jede <section> darin */
+ const BEREICH="main:not(.start-inhalt), .start-inhalt > section";
  const bereichVon=el=>el&&el.closest(BEREICH);
  /* Bereich, den man gerade sieht: der, der eine Linie bei 35 % der Fensterhöhe kreuzt
     (knapp unter der festen Kopfzeile) */
@@ -1677,24 +1677,15 @@ function seitenEreignisse(){
 /* Das Banner: "Ablehnen" und "Annehmen" sind gleich groß und gleich gestaltet.
    Es steht ganz oben (nach dem Demo-Hinweis), verdeckt also nichts – auch nicht bei 320 px. */
 let bannerOeffner=null;
+/* Das Banner selbst baut js/einwilligung.js schon beim Lesen der Seite
+   (sonst springt die Seite beim Laden, PageSpeed Tag 56).
+   Hier werden nur die beiden Knöpfe verbunden – einmal. */
 function bannerBauen(){
- const einst=$(".einstellungen-link");
- const b=neuesEl("section","einwilligung");b.id="einwilligung";b.setAttribute("aria-labelledby","einwTitel");b.hidden=true;
- const innen=neuesEl("div","einw-inhalt");
- const titel=neuesEl("h2",null,"Dürfen wir anonym zählen?");titel.id="einwTitel";titel.tabIndex=-1;
- const text=neuesEl("p",null,"Mit Ihrer Erlaubnis zählen wir, welche Seiten und Angebote angesehen und in den Warenkorb gelegt werden – ohne Namen, ohne Cookies, nur in unserer eigenen Datenbank. Nach 30 Tagen wird alles gelöscht. Ablehnen hat für Sie keine Nachteile. ");
- const mehr=neuesEl("a",null,"Mehr dazu in der Datenschutzerklärung");
- mehr.href=einst?einst.getAttribute("href"):"datenschutz.html#statistik";
- text.append(mehr);
- const stand=neuesEl("p","einw-stand");stand.id="einwStand";
- const knoepfe=neuesEl("div","einw-knoepfe");
- for(const [wahl,beschriftung] of [["nein","Ablehnen"],["ja","Annehmen"]]){
-  const k=neuesEl("button","einw-knopf",beschriftung);k.type="button";k.dataset.wahl=wahl;
-  knoepfe.append(k);
- }
- innen.append(titel,text,stand,knoepfe);b.append(innen);
- const ort=$(".demo-hinweis");
- if(ort)ort.after(b);else document.body.prepend(b);
+ const b=$("#einwilligung");
+ if(!b)return null;
+ if(b.dataset.verbunden)return b;
+ b.dataset.verbunden="ja";
+ const knoepfe=b.querySelector(".einw-knoepfe");
  knoepfe.addEventListener("click",e=>{
   const k=e.target.closest(".einw-knopf");if(!k)return;
   const ja=k.dataset.wahl==="ja";
@@ -1709,7 +1700,8 @@ function bannerBauen(){
  return b;
 }
 function bannerZeigen(oeffner){
- const b=$("#einwilligung")||bannerBauen();
+ const b=bannerBauen();
+ if(!b)return;
  const w=einwilligungLaden();
  const datum=w&&w.datum?new Date(w.datum+"T12:00:00").toLocaleDateString("de-DE"):"";
  $("#einwStand").textContent=w?"Ihre aktuelle Wahl: "+(w.statistik?"angenommen":"abgelehnt")+(datum?" (am "+datum+")":"")+". Sie können sie hier jederzeit ändern.":"";
