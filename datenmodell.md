@@ -208,7 +208,7 @@ Bei Supabase ist die Website öffentlich: Jeder kann den Publishable Key im Brow
 - Profile legt nur der **Trigger** beim Registrieren an, nicht die Website.
 - Niemand darf über die Website löschen (Profile, Produkte, Bestellungen): siehe „Entscheidungen“.
 - Bestellen (auch als Gast) kommt im Bonus-Teil, mit eigenen Regeln gegen Missbrauch.
-- `ereignisse`: Eintragen dürfen nur die Spalten `name`, `seite`, `produkt_slug`, `wert_cent`, `sitzung_id` – den Zeitpunkt setzt die Datenbank. Niemand darf über die Website ändern oder löschen; das Löschen nach 30 Tagen macht ein Zeitplan in der Datenbank (pg_cron).
+- `ereignisse`: Eintragen dürfen nur die Spalten `name`, `seite`, `produkt_slug`, `wert_cent`, `sitzung_id` – den Zeitpunkt setzt die Datenbank. Niemand darf über die Website ändern. Löschen darf nur der Admin (seit Tag 56, z. B. Testdaten); ältere Ereignisse als 30 Tage löscht zusätzlich ein Zeitplan in der Datenbank (pg_cron).
 - `anfragen`: Eintragen dürfen nur die Spalten `name`, `email`, `zielgruppe`, `ankunft`, `nachricht` – `erledigt` und den Zeitpunkt setzt die Datenbank. Der Admin darf nur `erledigt` ändern und ganze Anfragen löschen. Nach 90 Tagen löscht ein Zeitplan (pg_cron).
 
 ---

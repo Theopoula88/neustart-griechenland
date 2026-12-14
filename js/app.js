@@ -970,7 +970,12 @@ if(adminBereich){
    kennzahl(zahl.format(besuche),"Besuche"),
    kennzahl(zahl.format(d.seitenaufrufe||0),"Seitenaufrufe"),
    kennzahl(anteil(imKorb,besuche),"Warenkorb-Quote",imKorb+" von "+besuche+" Besuchen"),
-   kennzahl(anteil(anfragen,besuche),"Anfrage-Quote",anfragen+" von "+besuche+" Besuchen"));
+   kennzahl(anteil(anfragen,besuche),"Anfrage-Quote",anfragen+" von "+besuche+" Besuchen"),
+   /* Abbruch im Warenkorb (Tag 56): rechnet die Datenbank aus (statistik.sql) */
+   d.abbruch_warenkorb
+    ?kennzahl(d.abbruch_warenkorb.quote==null?"–":prozent.format(d.abbruch_warenkorb.quote),"Abbruch im Warenkorb",
+      d.abbruch_warenkorb.abgebrochen+" von "+d.abbruch_warenkorb.im_warenkorb+" Besuchen mit Warenkorb ohne Anfrage")
+    :kennzahl("–","Abbruch im Warenkorb","Bitte supabase/statistik.sql erneut ausführen"));
   /* Trichter: Balkenbreite = Anteil an allen Besuchen */
   $("#statTrichter").replaceChildren(...d.trichter.map(s=>{
    const li=neuesEl("li");
@@ -1012,6 +1017,19 @@ if(adminBereich){
    $$("#panelStatistik [data-tage]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
   }else if(!e.target.closest("#statNeu"))return;
   statistikLaden();
+ });
+ /* Testdaten löschen (Tag 56): nur der Admin darf das – die Datenbank prüft es (RLS).
+    Supabase verlangt bei DELETE einen Filter; "ereignis_id ist nicht leer" trifft alle Zeilen. */
+ const statLoeschen=$("#statLoeschen");
+ if(statLoeschen)statLoeschen.addEventListener("click",async()=>{
+  if(!confirm("Wirklich ALLE gezählten Ereignisse endgültig löschen? Das kann nicht rückgängig gemacht werden."))return;
+  statLoeschen.disabled=true;
+  try{
+   const weg=await dbAlsNutzer("ereignisse?ereignis_id=not.is.null",{methode:"DELETE"});
+   meldung(weg.length?weg.length+" Ereignisse gelöscht.":"Nichts gelöscht. Gibt es noch Ereignisse, bitte supabase/statistik.sql erneut ausführen (Löschrecht für den Admin).");
+   statistikLaden();
+  }catch(f){meldung("Löschen hat nicht geklappt ("+f.message+").")}
+  finally{statLoeschen.disabled=false}
  });
 
  /* ----- Tab "Chatbot" (Tag 54): Kosten, Tokens, Fehler und Anfragen aus dem Chat -----
