@@ -49,6 +49,7 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - `app.js` prüft vor jedem Teil, ob sein Element auf der Seite existiert (z. B. `if ($("#words")) { … }`). Auf keiner Seite darf ein JavaScript-Fehler entstehen.
 - Jede Seite hat einen eigenen `<title>`, `lang="de"`, Bilder mit Alternativtext und einen Weg zurück (Brotkrumen + „← Zurück zur Übersicht“).
 - Neue Seiten bekommen die Favicon-Zeilen im `<head>` (in Unterordnern mit `../`).
+- SEO (Tag 56): Jede öffentliche Seite hat `<link rel="canonical">` mit ihrer vollen Live-Adresse und steht in `sitemap.xml`. Warenkorb, Konto und Verwaltung haben `noindex` und stehen NICHT in der Sitemap. Wichtige Inhalte direkt ins HTML (KI-Crawler führen kein JavaScript aus).
 - Preise immer mit „inkl. MwSt.“; keine Versandkosten – es sind persönliche Dienstleistungen.
 - Produktdaten kommen aus der Datenbank (Supabase, Tabelle `produkte`): `app.js` baut die Karten der Startseite neu und aktualisiert Name/Preis auf den Produktseiten (Slug = Dateiname). Die Karten und Preise im HTML bleiben als Reserve, falls die Datenbank nicht erreichbar ist – Änderungen an Preisen daher in der Datenbank UND im HTML. Jede Angebotskarte bzw. Produktseite hat `data-preis-cent` und eine Überschrift mit der Klasse `prod-name`; die Karten der Startseite zusätzlich `data-gruppen` für den Filter.
 - `js/supabase-config.js` wird auf allen Seiten VOR `app.js` eingebunden (beide mit `defer`).
