@@ -1,6 +1,6 @@
 # Daten-Inventur „Neustart Ελλάδα“ (Tag 55, Schritt 1 + 2)
 
-Stand: 11.12.2026 · Grundlage: Code in `js/`, `supabase/` und `supabase/functions/chat/`.
+Stand: 14.12.2026 · Grundlage: Code in `js/`, `supabase/` und `supabase/functions/chat/`.
 Diese Liste ist die Vorlage für die Datenschutzerklärung (`datenschutz.html`).
 
 ## 1 · Im Browser (localStorage / sessionStorage, keine Cookies)
@@ -40,7 +40,7 @@ Dazu protokolliert Supabase jede Anfrage technisch, unter anderem mit IP-Adresse
 | Dienst | Wofür | Wo | Absicherung |
 |---|---|---|---|
 | GitHub, Inc. (GitHub Pages) | Website ausliefern, IP-Adresse | USA | EU-US Data Privacy Framework |
-| Supabase Pte. Ltd. | Datenbank, Anmeldung, Chat-Funktion, Protokolle | Frankfurt am Main (Deutschland, EU); Support und Betrieb auch Singapur und USA | Vertrag zur Auftragsverarbeitung, Standardvertragsklauseln |
+| Supabase Pte. Ltd. | Datenbank, Anmeldung, Chat-Funktion, Protokolle | Irland (Region „West EU“, EU); Support und Betrieb auch Singapur und USA | Vertrag zur Auftragsverarbeitung, Standardvertragsklauseln |
 | Anthropic Ireland, Limited | KI-Antworten im Chat | Speicherung in den USA | Vertrag zur Auftragsverarbeitung, Standardvertragsklauseln |
 | E-Mail für die Anmeldung | Bestätigungs-Mails von Supabase Auth (falls eingeschaltet) | **prüfen** | Platzhalter `[E-Mail-Dienst]` |
 
@@ -50,13 +50,13 @@ Dazu protokolliert Supabase jede Anfrage technisch, unter anderem mit IP-Adresse
 
 1. Abschnitt 3 sagt „keine fremden Dienste“. Das stimmt nicht mehr, weil Anthropic für den Chat dazugekommen ist.
 2. Zum Hosting (GitHub Pages) gibt es nur einen Platzhalter.
-3. Supabase-Region geprüft: Frankfurt am Main (Deutschland). In `datenschutz.html` eingetragen.
+3. Supabase-Region geprüft (14.12.2026, Project Settings → General): **West EU (Ireland)**. Vorher stand irrtümlich Frankfurt in `datenschutz.html` – korrigiert.
 4. Zu Anthropic gibt es nur einen Platzhalter. Es fehlen Vertragspartner, Drittland und Speicherdauer.
 5. Diese Angaben fehlen oder sind unvollständig: Empfänger-Tabelle, Widerspruchsrecht (Art. 21), Pflichtangaben und automatisierte Entscheidungen (Art. 22), Stand-Datum.
 6. Die Besuchs-Nummer liegt im **sessionStorage**, nicht im localStorage. Der Text muss das richtig sagen.
 
 ## Offene Fragen an die Inhaberin
 
-- ~~In welcher Region liegt das Supabase-Projekt?~~ Geklärt: Frankfurt am Main.
+- ~~In welcher Region liegt das Supabase-Projekt?~~ Geklärt: Irland (West EU), im Dashboard nachgesehen am 14.12.2026.
 - Sind Bestätigungs-Mails beim Registrieren eingeschaltet?
 - Wie lange sollen Bestellungen gespeichert bleiben? (Im Demo-Shop gibt es nur Testdaten.)
