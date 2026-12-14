@@ -421,6 +421,40 @@ if(grid){
   .catch(err=>console.info("Angebote aus dem HTML angezeigt –",err.message));
 }
 
+/* ===== CMS (Tag 56): Ticker, Aktionsbanner und FAQ aus der Tabelle "inhalte" =====
+   Die Datenbank liefert nur Veröffentlichtes, das gerade im Zeitraum liegt (RLS).
+   Bekommen wir nichts, bleiben die alten Texte stehen (NEWS bzw. HTML) – Reserve.
+   Alles wird als reiner Text eingesetzt (textContent), nie als HTML. */
+const aktionBox=$("#aktion"),faqListe=$("#faqListe");
+if(run||aktionBox||faqListe){
+ const arten=aktionBox||faqListe?"ticker,banner,faq":"ticker";   /* Unterseiten brauchen nur den Ticker */
+ dbLesen("inhalte?select=art,titel,text&art=in.("+arten+")&order=reihenfolge,inhalt_id")
+  .then(liste=>{
+   if(!Array.isArray(liste))return;
+   const von=art=>liste.filter(x=>x.art===art);
+   const ticker=von("ticker");
+   if(run&&ticker.length){
+    const spans=t=>{const s=document.createElement("span");s.textContent=t.text;return s};
+    run.replaceChildren(...ticker.map(spans),...ticker.map(spans));   /* zweimal: nahtloses Laufen */
+   }
+   const banner=von("banner")[0];                                    /* höchstens ein Banner zur Zeit */
+   if(aktionBox&&banner){
+    $("#aktionTitel").textContent=banner.titel||"Aktuell";
+    $("#aktionText").textContent=banner.text;
+    aktionBox.hidden=false;
+   }
+   const faq=von("faq");
+   if(faqListe&&faq.length){
+    faqListe.replaceChildren(...faq.map(f=>{
+     const d=document.createElement("details"),s=document.createElement("summary"),p=document.createElement("p");
+     s.textContent=f.titel||"Frage";p.textContent=f.text;
+     d.append(s,p);return d;
+    }));
+   }
+  })
+  .catch(err=>console.info("CMS: Texte aus dem HTML angezeigt –",err.message));
+}
+
 /* Produktseite: Name und Preis aus der Datenbank (Slug = Dateiname) */
 const produktSeite=$("article.produkt[data-preis-cent]");
 if(produktSeite){
@@ -925,7 +959,7 @@ if(adminBereich){
 
  /* ----- Tabs "Verwaltung" und "Statistik" (Pfeiltasten wechseln den Tab) ----- */
  const tabs=[...document.querySelectorAll(".admin-tabs [role='tab']")];
- let statistikGeladen=false,chatGeladen=false;
+ let statistikGeladen=false,chatGeladen=false,inhalteGeladen=false;
  function tabWaehlen(tab,fokus){
   for(const t of tabs){
    const an=t===tab;
@@ -935,6 +969,7 @@ if(adminBereich){
   if(fokus)tab.focus();
   if(tab.id==="tabStatistik"&&!statistikGeladen){statistikGeladen=true;statistikLaden()}
   if(tab.id==="tabChatbot"&&!chatGeladen){chatGeladen=true;chatbotLaden()}
+  if(tab.id==="tabInhalte"&&!inhalteGeladen){inhalteGeladen=true;inhalteLaden()}
  }
  tabs.forEach((t,i)=>{
   t.addEventListener("click",()=>tabWaehlen(t,false));
@@ -1031,6 +1066,123 @@ if(adminBereich){
   }catch(f){meldung("Löschen hat nicht geklappt ("+f.message+").")}
   finally{statLoeschen.disabled=false}
  });
+
+ /* ----- Tab "Inhalte" (CMS, Tag 56): anlegen, bearbeiten, veröffentlichen, löschen -----
+    Tabelle "inhalte" (supabase/cms.sql). Der Admin sieht auch Entwürfe; ob er
+    ändern darf, entscheidet die Datenbank (RLS), nicht dieses JavaScript. */
+ const cmsForm=$("#cmsForm");
+ const ART_TEXT={ticker:"Liveticker",banner:"Aktionsbanner",faq:"Häufige Frage"};
+ let cmsInhalte=[],cmsBearbeiteId=null;
+ /* <input type="datetime-local"> kennt keine Zeitzone: umrechnen von/zu ISO (mit Zeitzone) */
+ const zuLokal=iso=>{if(!iso)return "";const d=new Date(iso);return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
+ const zuIso=wert=>wert?new Date(wert).toISOString():null;
+ function cmsStatus(x){
+  const jetzt=Date.now();
+  if(!x.veroeffentlicht)return ["Entwurf","entwurf"];
+  if(x.sichtbar_ab&&new Date(x.sichtbar_ab)>jetzt)return ["Geplant ab "+datumFormat.format(new Date(x.sichtbar_ab)),"geplant"];
+  if(x.sichtbar_bis&&new Date(x.sichtbar_bis)<=jetzt)return ["Abgelaufen","abgelaufen"];
+  return ["Im Shop sichtbar","sichtbar"];
+ }
+ function cmsListeZeigen(){
+  const liste=$("#cmsListe");
+  $("#cmsHinweis").textContent=cmsInhalte.length?cmsInhalte.length+" Inhalte. Änderungen sind sofort im Shop (Seite neu laden).":"Noch keine Inhalte. Legen Sie oben den ersten an.";
+  liste.replaceChildren(...Object.keys(ART_TEXT).map(art=>{
+   const teil=cmsInhalte.filter(x=>x.art===art);
+   const block=neuesEl("div","cms-gruppe");
+   block.append(neuesEl("h3",null,ART_TEXT[art]+" ("+teil.length+")"));
+   const ul=neuesEl("ul","cms-liste");
+   teil.forEach(x=>{
+    const [statusText,statusKlasse]=cmsStatus(x);
+    const li=neuesEl("li","cms-eintrag");li.dataset.id=x.inhalt_id;
+    li.append(neuesEl("span","cms-status "+statusKlasse,statusText));
+    if(x.titel)li.append(neuesEl("strong",null,x.titel));
+    li.append(neuesEl("p",null,x.text));
+    const zeit=[x.sichtbar_ab?"ab "+datumFormat.format(new Date(x.sichtbar_ab)):"",x.sichtbar_bis?"bis "+datumFormat.format(new Date(x.sichtbar_bis)):""].filter(Boolean).join(" ");
+    li.append(neuesEl("small",null,"Reihenfolge "+x.reihenfolge+(zeit?" · "+zeit:"")+" · geändert "+datumFormat.format(new Date(x.geaendert_am))));
+    const knoepfe=neuesEl("div","cms-knoepfe");
+    const knopf=(text,aktion,klasse)=>{const b=neuesEl("button","btn "+(klasse||"line"),text);b.type="button";b.dataset.aktion=aktion;return b};
+    knoepfe.append(knopf("Bearbeiten","bearbeiten"),
+     knopf(x.veroeffentlicht?"Zurückziehen (Entwurf)":"Veröffentlichen",x.veroeffentlicht?"zurueckziehen":"veroeffentlichen",x.veroeffentlicht?"line":"blue"),
+     knopf("Löschen","loeschen"));
+    li.append(knoepfe);ul.append(li);
+   });
+   if(!teil.length)ul.append(neuesEl("li",null,"Keine Einträge."));
+   block.append(ul);return block;
+  }));
+ }
+ async function inhalteLaden(){
+  $("#cmsHinweis").textContent="Wird geladen …";
+  try{
+   cmsInhalte=await dbAlsNutzer("inhalte?select=*&order=art,reihenfolge,inhalt_id");
+   cmsListeZeigen();
+  }catch(f){
+   $("#cmsHinweis").textContent=/404/.test(f.message)
+    ?"Das CMS ist noch nicht eingerichtet: Bitte supabase/cms.sql im SQL Editor ausführen."
+    :"Die Inhalte konnten nicht geladen werden ("+f.message+").";
+  }
+ }
+ function cmsFormLeeren(){
+  cmsBearbeiteId=null;cmsForm.reset();
+  $("#cmsFormTitel").textContent="Neuer Inhalt";$("#cmsSpeichern").textContent="Anlegen";
+  $("#cmsAbbrechen").hidden=true;$("#cmsFehler").textContent="";$("#cmsZeichen").textContent="0 / 1000 Zeichen";
+ }
+ if(cmsForm){
+  const textFeld=cmsForm.elements.text;
+  const zeichenZeigen=()=>{const max=cmsForm.elements.art.value==="ticker"?200:1000;$("#cmsZeichen").textContent=textFeld.value.length+" / "+max+" Zeichen"};
+  textFeld.addEventListener("input",zeichenZeigen);
+  cmsForm.elements.art.addEventListener("change",zeichenZeigen);
+  $("#cmsAbbrechen").addEventListener("click",cmsFormLeeren);
+  cmsForm.addEventListener("submit",async e=>{
+   e.preventDefault();
+   const f=cmsForm.elements,fehler=$("#cmsFehler");
+   const daten={art:f.art.value,titel:f.titel.value.trim()||null,text:f.text.value.trim(),
+    veroeffentlicht:f.veroeffentlicht.checked,sichtbar_ab:zuIso(f.sichtbar_ab.value),sichtbar_bis:zuIso(f.sichtbar_bis.value),
+    reihenfolge:Number.parseInt(f.reihenfolge.value,10)};
+   /* Gleiche Regeln wie in der Datenbank – hier nur für eine verständliche Meldung */
+   const max=daten.art==="ticker"?200:1000;
+   const problem=!daten.text?"Bitte einen Text eingeben.":
+    daten.text.length>max?"Der Text ist zu lang (höchstens "+max+" Zeichen).":
+    daten.art==="faq"&&!daten.titel?"Bei einer häufigen Frage bitte die Frage als Titel eintragen.":
+    !Number.isInteger(daten.reihenfolge)||daten.reihenfolge<0?"Bitte bei Reihenfolge eine ganze Zahl ab 0 eintragen.":
+    daten.sichtbar_ab&&daten.sichtbar_bis&&new Date(daten.sichtbar_bis)<=new Date(daten.sichtbar_ab)?"„Sichtbar bis“ muss nach „Sichtbar ab“ liegen.":"";
+   fehler.textContent=problem;if(problem)return;
+   const knopf=$("#cmsSpeichern");knopf.disabled=true;
+   try{
+    const r=cmsBearbeiteId
+     ?await dbAlsNutzer("inhalte?inhalt_id=eq."+encodeURIComponent(cmsBearbeiteId),{methode:"PATCH",daten})
+     :await dbAlsNutzer("inhalte",{methode:"POST",daten});
+    if(!r.length)throw new Error("Nichts gespeichert");
+    meldung(cmsBearbeiteId?"Inhalt gespeichert.":"Inhalt angelegt"+(daten.veroeffentlicht?" und veröffentlicht.":" (Entwurf)."));
+    cmsFormLeeren();await inhalteLaden();
+   }catch(err){fehler.textContent="Speichern hat nicht geklappt ("+err.message+"). Ist supabase/cms.sql ausgeführt und sind Sie als Admin angemeldet?"}
+   finally{knopf.disabled=false}
+  });
+  $("#cmsListe").addEventListener("click",async e=>{
+   const b=e.target.closest("button[data-aktion]");if(!b)return;
+   const id=b.closest("li").dataset.id,x=cmsInhalte.find(i=>String(i.inhalt_id)===id);if(!x)return;
+   if(b.dataset.aktion==="bearbeiten"){
+    const f=cmsForm.elements;cmsBearbeiteId=id;
+    f.art.value=x.art;f.titel.value=x.titel||"";f.text.value=x.text;f.veroeffentlicht.checked=x.veroeffentlicht;
+    f.sichtbar_ab.value=zuLokal(x.sichtbar_ab);f.sichtbar_bis.value=zuLokal(x.sichtbar_bis);f.reihenfolge.value=x.reihenfolge;
+    $("#cmsFormTitel").textContent="Inhalt bearbeiten";$("#cmsSpeichern").textContent="Speichern";
+    $("#cmsAbbrechen").hidden=false;$("#cmsFehler").textContent="";f.text.dispatchEvent(new Event("input"));
+    cmsForm.scrollIntoView({behavior:"smooth",block:"start"});f.text.focus({preventScroll:true});
+    return;
+   }
+   if(b.dataset.aktion==="loeschen"&&!confirm("Diesen Inhalt endgültig löschen?"))return;
+   b.disabled=true;
+   try{
+    const pfad="inhalte?inhalt_id=eq."+encodeURIComponent(id);
+    const r=b.dataset.aktion==="loeschen"
+     ?await dbAlsNutzer(pfad,{methode:"DELETE"})
+     :await dbAlsNutzer(pfad,{methode:"PATCH",daten:{veroeffentlicht:b.dataset.aktion==="veroeffentlichen"}});
+    if(!r.length)throw new Error("Nichts geändert");
+    meldung(b.dataset.aktion==="loeschen"?"Inhalt gelöscht.":b.dataset.aktion==="veroeffentlichen"?"Inhalt veröffentlicht.":"Inhalt zurückgezogen (jetzt Entwurf).");
+    if(String(cmsBearbeiteId)===id)cmsFormLeeren();
+    await inhalteLaden();
+   }catch(err){meldung("Das hat nicht geklappt ("+err.message+").");b.disabled=false}
+  });
+ }
 
  /* ----- Tab "Chatbot" (Tag 54): Kosten, Tokens, Fehler und Anfragen aus dem Chat -----
     Die Zahlen rechnet die Datenbank-Funktion chat_auswertung (supabase/chat_dashboard.sql).

@@ -90,6 +90,14 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - Die Demo-Anfrage im Warenkorb bleibt eine Demo und wird nicht gespeichert.
 - Seit Tag 54 gibt es das Formular auch im KI-Chat (`js/chat-widget.js`): Die Funktion `chat` antwortet mit `{antwort, aktion}`; bei `aktion = kontaktformular` erscheint es. Es trägt mit `quelle = 'chat'` ein. Name/E-Mail aus dem Formular gehen nie an die KI. Preise kennt der Bot nur aus der Tabelle `produkte` (nicht aus `index.ts`).
 
+## CMS (Tag 56)
+- Tabelle `inhalte` (`supabase/cms.sql`, führt die Inhaberin im SQL Editor aus) mit `art` = `ticker` (Liveticker, alle Seiten), `banner` (Aktionsbanner `#aktion` auf der Startseite, höchstens einer sichtbar) oder `faq` (Bereich `#faq` auf der Startseite).
+- Pflege nur durch den Admin in `admin.html`, Tab „Inhalte“: anlegen, bearbeiten, veröffentlichen/zurückziehen, löschen; optional Zeitraum `sichtbar_ab`/`sichtbar_bis`. Besucher lesen nur Veröffentlichtes im Zeitraum (grant + RLS).
+- Texte immer als reiner Text einsetzen (`textContent`), nie als HTML.
+- Reserve: Ticker-Texte in `NEWS` (app.js) und die FAQ im HTML von `index.html` bleiben stehen, falls die Datenbank nicht erreichbar ist. Ändert sich die Reserve, beide Stellen bewusst anpassen.
+- Nicht ins CMS: Preise/Angebote (Tab „Verwaltung“), Rechtstexte, Wörter/Audio, Design.
+- Keine persönlichen Daten in `inhalte` – sonst zuerst `datenschutz-inventur.md` und `datenschutz.html` anpassen.
+
 ## Datenmodell
 - Das geplante Datenmodell (Tabellen, Schlüssel, ER-Diagramm) steht in `datenmodell.md`.
 - Änderungen am Datenmodell immer ZUERST in `datenmodell.md` eintragen und erklären, erst danach im Code umsetzen.

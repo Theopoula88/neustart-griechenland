@@ -1,6 +1,6 @@
 # Datenmodell – Neustart Ελλάδα
 
-Stand: 04.12.2026 · Grundlage für die Datenbank des Demo-Shops bei Supabase (SQL in `supabase/schema.sql`, `supabase/seed.sql` – für die Statistik – `supabase/statistik.sql` und – für das Kontaktformular – `supabase/anfragen.sql`).
+Stand: 14.12.2026 · Grundlage für die Datenbank des Demo-Shops bei Supabase (SQL in `supabase/schema.sql`, `supabase/seed.sql` – für die Statistik – `supabase/statistik.sql` und – für das Kontaktformular – `supabase/anfragen.sql` sowie – für das CMS – `supabase/cms.sql`).
 **Alle Beispielwerte sind erfunden.** Passwörter speichern wir **nie selbst**: Das Login übernimmt Supabase Auth (Tabelle `auth.users`, Passwörter nur als Hash). Unsere Tabellen verweisen nur darauf.
 
 Der Shop verkauft persönliche Dienstleistungen (Begleitung zu Behörden, Sprachhilfe, Startpakete). Es gibt **keinen Versand**, also keine Lieferadresse und keine Versandkosten.
@@ -19,6 +19,7 @@ Der Shop verkauft persönliche Dienstleistungen (Begleitung zu Behörden, Sprach
 | `bestellpositionen` | Die einzelnen Zeilen einer Bestellung: welches Angebot, wie oft, zu welchem Preis |
 | `ereignisse` | Statistik (Tag 49): ein Eintrag pro gezähltem Ereignis – nur mit Einwilligung, anonym, höchstens 30 Tage |
 | `anfragen` | Nachrichten aus dem Kontaktformular der Startseite – nur der Admin liest sie, höchstens 90 Tage |
+| `inhalte` | CMS (Tag 56): Liveticker-Meldungen, Aktionsbanner und häufige Fragen – pflegt der Admin, Besucher sehen nur Veröffentlichtes |
 
 **PK** = Primärschlüssel (eindeutige Nummer jeder Zeile) · **FK** = Fremdschlüssel (Verweis auf eine andere Tabelle)
 
@@ -52,6 +53,14 @@ Für die Statistik kommt **eine neue Tabelle** dazu (Plan: `implementierungsplan
 - `chat_protokoll`: Angemeldete dürfen nur die **Kennzahl-Spalten** lesen (keine Frage- und Antworttexte), und die RLS-Regel „Admin liest Chat-Protokoll“ lässt davon nur den Admin durch.
 - Funktion **`chat_auswertung(tage)`**: rechnet Kosten, Tokens, Fehler usw. aus. Sie prüft selbst `ist_admin()` und bricht sonst mit Fehler ab (Status 403). Besucher dürfen sie gar nicht aufrufen.
 - SQL: `supabase/chat_dashboard.sql`.
+
+### Neu an Tag 56: Tabelle `inhalte` (CMS)
+
+- **Warum?** Texte, die sich oft ändern, pflegt die Inhaberin selbst im Admin-Bereich – ohne Code: Liveticker, Aktionsbanner mit Zeitraum und häufige Fragen (FAQ).
+- **Eine Tabelle für alle drei Arten** (Spalte `art`), weil alle dieselben Felder brauchen: Titel, Text, veröffentlicht ja/nein, Zeitraum, Reihenfolge. Das ist einfacher zu erklären und zu pflegen als drei fast gleiche Tabellen.
+- **Keine persönlichen Daten** – nur Texte der Inhaberin. Deshalb ändert sich die Datenschutzerklärung nicht.
+- **Nicht im CMS:** Preise und Angebote (Tabelle `produkte`, Tab „Verwaltung“), Rechtstexte (bleiben in Git nachvollziehbar), Wörter und Tonaufnahmen (Dateien), Design (Code).
+- Fällt die Datenbank aus, zeigt die Website die alten Texte aus dem HTML bzw. `app.js` (Reserve).
 
 ### Neu am 04.12.2026: Tabelle `anfragen` (Kontaktformular)
 
@@ -169,6 +178,22 @@ Regel: Dasselbe Produkt nur einmal pro Bestellung (**eindeutig**: `bestellung_id
 | `erledigt` | BOOLEAN | Pflicht, Standard `false` – nur der Admin ändert es | `false` |
 | `erstellt_am` | TIMESTAMPTZ | Pflicht, **mit Zeitzone**, setzt immer die Datenbank (jetzt) | `2026-12-04 11:00:00+01` |
 
+### `inhalte` (CMS, Tag 56)
+
+| Spalte | Datentyp | Regel | Beispielwert |
+|---|---|---|---|
+| `inhalt_id` | BIGINT | **PK**, automatisch hochgezählt | `1` |
+| `art` | TEXT | Pflicht, nur: `ticker`, `banner`, `faq` | `faq` |
+| `titel` | TEXT | optional, höchstens 150 Zeichen (FAQ: die Frage; Banner: Überschrift; Ticker: leer) | `Kommen Versandkosten dazu?` |
+| `text` | TEXT | Pflicht, 1 bis 1000 Zeichen (Ticker höchstens 200) – nur reiner Text, kein HTML | `Nein. Alle Preise sind Endpreise inkl. MwSt.` |
+| `veroeffentlicht` | BOOLEAN | Pflicht, Standard `false` (= Entwurf) | `true` |
+| `sichtbar_ab` | TIMESTAMPTZ | optional, **mit Zeitzone**; leer = sofort | `2026-12-15 00:00:00+01` |
+| `sichtbar_bis` | TIMESTAMPTZ | optional, **mit Zeitzone**, muss nach `sichtbar_ab` liegen; leer = ohne Ende | `2026-12-31 23:59:00+01` |
+| `reihenfolge` | INTEGER | Pflicht, Standard `100`, kleinere Zahl = weiter oben | `10` |
+| `geaendert_am` | TIMESTAMPTZ | Pflicht, setzt die Datenbank bei jedem Speichern | `2026-12-14 15:00:00+01` |
+
+Keine Beziehung zu anderen Tabellen (steht für sich allein).
+
 ---
 
 ## Schlüssel und Beziehungen
@@ -203,6 +228,7 @@ Bei Supabase ist die Website öffentlich: Jeder kann den Publishable Key im Brow
 | `bestellungen`, `bestellpositionen` | **nichts** | **eigene** lesen | alle lesen |
 | `ereignisse` | nur **eintragen** (nach Einwilligung) | nur **eintragen** | **lesen** (Statistik); wird selbst **nicht** gezählt |
 | `anfragen` | nur **eintragen** | nur **eintragen** | **lesen**, `erledigt` ändern, **löschen** |
+| `inhalte` | lesen, nur **veröffentlicht und im Zeitraum** | lesen, nur veröffentlicht und im Zeitraum | alle **lesen, anlegen, ändern, löschen** (auch Entwürfe) |
 
 - Die **Rolle** kann über die Website niemand ändern: Für `rolle` gibt es kein Änderungsrecht. Admin wird man nur über den SQL Editor.
 - Profile legt nur der **Trigger** beim Registrieren an, nicht die Website.

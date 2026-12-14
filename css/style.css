@@ -419,3 +419,31 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 .rechtsseite .dia-tabelle td,.rechtsseite .dia-tabelle th{vertical-align:top;min-width:9em}
 .widerspruch{border:2px solid var(--blue2);border-radius:12px;padding:4px 18px 8px;margin:18px 0}
 .widerspruch h3{margin:.8em 0 .2em;font-size:19px}
+
+/* ===== CMS (Tag 56): Aktionsbanner, häufige Fragen, Admin-Tab „Inhalte“ ===== */
+/* Aktionsbanner: gelb wie der Demo-Hinweis, dunkle Schrift (Kontrast > 10 : 1) */
+.aktion{background:var(--yellow);color:#0b2340;padding:12px max(5vw,16px);border-bottom:2px solid var(--yellow2)}
+.aktion .wrap{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:17px}
+.aktion strong{font-weight:800}
+.aktion[hidden]{display:none}
+/* Häufige Fragen: Aufklapp-Felder wie bei den AGB */
+.faq-liste{display:grid;gap:12px;max-width:900px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.faq summary{cursor:pointer;padding:14px 20px;font-weight:800;font-size:18px;min-height:44px;display:flex;align-items:center}
+.faq details p{margin:0;padding:0 20px 16px}
+/* Admin: Formular und Liste */
+.cms-form .cms-breit,.cms-form .cms-check,.cms-form .cms-knoepfe{grid-column:1/-1}
+.cms-form textarea{resize:vertical}
+.cms-form label small{font-weight:400;color:var(--muted)}
+.cms-check{display:flex;align-items:center;gap:10px;min-height:44px}
+.cms-check input{width:22px;height:22px;min-height:0}
+.cms-knoepfe{display:flex;flex-wrap:wrap;gap:10px}
+.cms-gruppe{margin-top:18px}
+.cms-liste{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.cms-eintrag{background:var(--soft);border-radius:14px;padding:14px 16px;display:grid;gap:6px}
+.cms-eintrag p{margin:0;overflow-wrap:anywhere}
+.cms-eintrag small{color:var(--muted)}
+.cms-status{justify-self:start;font-size:13px;font-weight:700;border-radius:999px;padding:3px 10px;border:1px solid currentColor}
+.cms-status.sichtbar{color:var(--green-text)}
+.cms-status.entwurf,.cms-status.abgelaufen{color:var(--muted)}
+.cms-status.geplant{color:var(--blue2)}

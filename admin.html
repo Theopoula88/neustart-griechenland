@@ -57,6 +57,7 @@
     <button class="tab" type="button" role="tab" id="tabVerwaltung" aria-selected="false" aria-controls="panelVerwaltung" tabindex="-1">Verwaltung</button>
     <button class="tab" type="button" role="tab" id="tabStatistik" aria-selected="false" aria-controls="panelStatistik" tabindex="-1">Statistik</button>
     <button class="tab" type="button" role="tab" id="tabChatbot" aria-selected="false" aria-controls="panelChatbot" tabindex="-1">Chatbot</button>
+    <button class="tab" type="button" role="tab" id="tabInhalte" aria-selected="false" aria-controls="panelInhalte" tabindex="-1">Inhalte</button>
    </div>
 
    <!-- Tab Übersicht: das Dashboard – alle wichtigen Zahlen auf einen Blick -->
@@ -206,6 +207,52 @@
      <p class="small">Anfragen, die über das Formular im KI-Chat kamen. Bearbeiten (erledigt, löschen) im Tab „Verwaltung“.</p>
      <ul class="profil-liste" id="chatAnfragen"><li>Wird geladen …</li></ul>
      <button class="btn line" type="button" id="chatZuAnfragen">Alle Anfragen bearbeiten</button>
+    </section>
+   </div>
+
+   <!-- Tab Inhalte (CMS, Tag 56): Ticker, Aktionsbanner und häufige Fragen ohne Code pflegen.
+        Tabelle "inhalte" (supabase/cms.sql). Ändern darf nur der Admin – das prüft die Datenbank (RLS). -->
+   <div id="panelInhalte" role="tabpanel" aria-labelledby="tabInhalte" hidden>
+    <section class="konto-karte" aria-labelledby="cmsFormTitel">
+     <h2 id="cmsFormTitel">Neuer Inhalt</h2>
+     <p class="small">Entwürfe sieht nur der Admin. Erst mit Häkchen bei „Veröffentlicht“ erscheint der Inhalt im Shop – mit Zeitraum nur von … bis … Nur reiner Text, kein HTML.</p>
+     <form class="profil-form cms-form" id="cmsForm" novalidate>
+      <label>Art
+       <select name="art" required>
+        <option value="ticker">Liveticker-Meldung (oben auf allen Seiten)</option>
+        <option value="banner">Aktionsbanner (Startseite)</option>
+        <option value="faq">Häufige Frage (Startseite)</option>
+       </select>
+      </label>
+      <label>Titel <small class="cms-titel-hinweis">(FAQ: die Frage · Banner: Überschrift · Ticker: leer lassen)</small>
+       <input name="titel" type="text" maxlength="150">
+      </label>
+      <label class="cms-breit">Text
+       <textarea name="text" rows="4" maxlength="1000" required></textarea>
+       <small id="cmsZeichen">0 / 1000 Zeichen</small>
+      </label>
+      <label>Sichtbar ab <small>(leer = sofort)</small>
+       <input name="sichtbar_ab" type="datetime-local">
+      </label>
+      <label>Sichtbar bis <small>(leer = ohne Ende)</small>
+       <input name="sichtbar_bis" type="datetime-local">
+      </label>
+      <label>Reihenfolge <small>(kleiner = weiter oben)</small>
+       <input name="reihenfolge" type="number" min="0" max="9999" step="1" value="100">
+      </label>
+      <label class="cms-check"><input name="veroeffentlicht" type="checkbox"> Veröffentlicht</label>
+      <p class="form-fehler" id="cmsFehler" role="alert"></p>
+      <div class="cms-knoepfe">
+       <button class="btn blue" type="submit" id="cmsSpeichern">Anlegen</button>
+       <button class="btn line" type="button" id="cmsAbbrechen" hidden>Bearbeiten abbrechen</button>
+      </div>
+     </form>
+    </section>
+
+    <section class="konto-karte" aria-labelledby="cmsListeTitel">
+     <h2 id="cmsListeTitel">Alle Inhalte</h2>
+     <p id="cmsHinweis">Wird geladen …</p>
+     <div id="cmsListe"></div>
     </section>
    </div>
   </div>
