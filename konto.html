@@ -12,6 +12,11 @@
 <link rel="icon" type="image/png" sizes="512x512" href="favicon-512.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
+<!-- Schriften sofort mitladen, sonst springt die Seite, wenn sie spät kommen (PageSpeed, Tag 56) -->
+<link rel="preload" href="fonts/commissioner-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/commissioner-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/commissioner-latin-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/commissioner-greek-800.woff2" as="font" type="font/woff2" crossorigin>
 <script src="js/supabase-config.js" defer></script>
 <script src="js/app.js" defer></script>
 <link rel="stylesheet" href="css/chat-widget.css">
