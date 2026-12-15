@@ -23,6 +23,12 @@
 .kichat-zu{flex:none;width:44px;height:44px;border:0;border-radius:10px;background:transparent;color:#fff;
  font-size:28px;line-height:1;cursor:pointer}
 .kichat-zu:hover{background:#ffffff22}
+/* Schalter „Antworten vorlesen“ (Tag 57): aus = Umriss, an = weiß gefüllt */
+.kichat-ton{flex:none;width:44px;height:44px;margin-left:auto;border:2px solid #ffffffaa;border-radius:10px;
+ background:transparent;color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.kichat-ton[hidden]{display:none}
+.kichat-ton:hover{background:#ffffff22}
+.kichat-ton.kichat-ton-an{background:#fff;border-color:#fff}
 
 .kichat-hinweis{margin:0;max-width:none;padding:8px 16px;font-size:14px;line-height:1.45;
  background:light-dark(#fff6d1,#3a3210);color:var(--ink);border-bottom:1px solid var(--line)}
@@ -50,6 +56,30 @@
 .kichat-senden{min-height:44px;padding:8px 20px;border:0;border-radius:999px;background:var(--yellow);color:#0b2340;
  font-weight:800;cursor:pointer}
 .kichat-senden:disabled{opacity:.6;cursor:wait}
+
+/* Spracheingabe (Tag 57): Mikrofon-Knopf und Hinweis vor der ersten Aufnahme */
+.kichat-zaehler{margin-right:auto;white-space:nowrap} /* Zähler links, Sprechen + Senden rechts */
+@media(max-width:360px){                          /* ganz schmal: nur das Mikrofon zeigen (aria-label bleibt) */
+ .kichat-mikro{padding:8px 12px}
+ .kichat-mikro span+span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+.kichat-mikro{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;
+ border:2px solid var(--blue2);border-radius:999px;background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+.kichat-mikro:hover{background:var(--soft)}
+.kichat-mikro.kichat-hoert{background:#c62828;border-color:#c62828;color:#fff}
+@media(prefers-reduced-motion:no-preference){
+ .kichat-mikro.kichat-hoert{animation:kichat-puls 1.4s ease-in-out infinite}
+ @keyframes kichat-puls{50%{box-shadow:0 0 0 6px #c6282833}}
+}
+.kichat-sprachhinweis{align-self:stretch;flex:none;margin:4px 0;padding:10px 12px;border:2px solid var(--blue2);border-radius:14px;
+ background:var(--card);color:var(--ink);font-size:14px;line-height:1.45}
+.kichat-sprachhinweis[hidden]{display:none}
+.kichat-sprachhinweis p{margin:0 0 8px;max-width:none}
+.kichat-sprachhinweis a{color:inherit;font-weight:700}
+.kichat-sprachwahl{display:flex;flex-wrap:wrap;gap:8px}
+.kichat-sprachwahl button{flex:1 1 130px;min-height:44px;padding:8px 12px;border:2px solid var(--blue2);
+ border-radius:999px;background:transparent;color:var(--ink);font-weight:700;cursor:pointer}
+.kichat-sprachwahl button:hover{background:var(--soft)}
 
 /* Kontaktformular im Chat (Tag 54) */
 .kichat-kontakt{align-self:stretch;margin:4px 0;padding:12px;border:2px solid var(--blue2);border-radius:14px;

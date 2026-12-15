@@ -288,6 +288,214 @@ ${LAUREL}
  unten.append(zaehler, sendenKnopf);
  form.append(label, eingabe, unten);
 
+ /* ---------- Spracheingabe (Tag 57) ----------
+    Der Mikrofon-Knopf nutzt die Spracherkennung DES BROWSERS (Web Speech API):
+    kostenlos, kein Schlüssel, keine Bibliothek, unsere Seite bekommt nie Audio.
+    1. Kann der Browser Deutsch auf dem Gerät erkennen (processLocally), bleibt das Audio dort.
+    2. Sonst schickt der Browser das Audio an seinen Anbieter (z. B. Google). Dann fragen wir
+       VORHER im Chat. Die Wahl steht nur im Arbeitsspeicher (neu laden = neu fragen).
+    Der erkannte Text kommt ins Eingabefeld und wird NICHT automatisch gesendet.
+    Ohne Spracherkennung (z. B. Firefox) oder ohne https gibt es keinen Knopf. */
+ const Erkennung = window.SpeechRecognition || window.webkitSpeechRecognition;
+ const sprachHinweis = el("div", "kichat-sprachhinweis");
+ sprachHinweis.hidden = true;
+ let spracheStoppen = () => {};                   /* wird unten ersetzt, wenn es Spracheingabe gibt */
+
+ if (Erkennung && window.isSecureContext) {
+  const mikro = el("button", "kichat-mikro");
+  mikro.type = "button";
+  const mikroIcon = el("span", null, "🎤");
+  mikroIcon.setAttribute("aria-hidden", "true");
+  const mikroText = el("span", null, "Sprechen");
+  mikro.append(mikroIcon, mikroText);
+  mikro.setAttribute("aria-label", "Frage einsprechen");
+  mikro.setAttribute("aria-pressed", "false");
+  unten.insertBefore(mikro, sendenKnopf);
+
+  /* Hinweis mit Wahl, bevor Audio an den Browser-Anbieter gehen würde */
+  const shText = el("p", null,
+   "Ihr Browser kann Sprache hier nicht auf Ihrem Gerät erkennen. Zum Einsprechen schickt er Ihre Aufnahme " +
+   "an seinen Anbieter (z. B. Google, Microsoft oder Apple), oft in die USA. Wir bekommen nur den Text. ");
+  shText.id = "kichat-sprachhinweis-text";
+  const shLink = el("a", null, "Mehr dazu");
+  shLink.href = datenschutzUrl.replace("#chatbot", "#spracheingabe");
+  shText.append(shLink, ".");
+  const shKnoepfe = el("div", "kichat-sprachwahl");
+  const shJa = el("button", null, "Ja, einsprechen");
+  const shNein = el("button", null, "Nein, lieber tippen");
+  shJa.type = shNein.type = "button";
+  shKnoepfe.append(shJa, shNein);
+  sprachHinweis.setAttribute("role", "group");
+  sprachHinweis.setAttribute("aria-labelledby", "kichat-sprachhinweis-text");
+  sprachHinweis.append(shText, shKnoepfe);
+
+  let aufGeraet = null;      /* null = noch nicht geprüft */
+  let anbieterErlaubt = false;
+  let erkennung = null;      /* laufende Aufnahme */
+
+  /* Kann der Browser Deutsch auf dem Gerät erkennen? (neuere Chrome-Versionen) */
+  async function geraetPruefen() {
+   if (aufGeraet !== null) return aufGeraet;
+   aufGeraet = false;
+   try {
+    if (typeof Erkennung.available === "function") {
+     const stand = await Erkennung.available({ langs: ["de-DE"], processLocally: true });
+     aufGeraet = stand === "available";
+    }
+   } catch (_) { /* unbekannt = nicht auf dem Gerät */ }
+   return aufGeraet;
+  }
+
+  function knopfZustand(hoert) {
+   mikro.classList.toggle("kichat-hoert", hoert);
+   mikro.setAttribute("aria-pressed", hoert ? "true" : "false");
+   mikro.setAttribute("aria-label", hoert ? "Aufnahme beenden" : "Frage einsprechen");
+   mikroText.textContent = hoert ? "Hört zu …" : "Sprechen";
+  }
+
+  const FEHLER = {
+   "not-allowed": "Das Mikrofon ist gesperrt. Sie können es in den Einstellungen Ihres Browsers erlauben – oder einfach tippen.",
+   "service-not-allowed": "Die Spracherkennung ist in Ihrem Browser ausgeschaltet. Bitte tippen Sie Ihre Frage.",
+   "audio-capture": "Es wurde kein Mikrofon gefunden. Bitte tippen Sie Ihre Frage.",
+   "no-speech": "Ich habe nichts gehört. Bitte drücken Sie noch einmal auf „Sprechen“.",
+   "network": "Die Spracherkennung braucht gerade eine Internetverbindung. Bitte tippen Sie Ihre Frage.",
+   "language-not-supported": "Ihr Browser kann hier kein Deutsch erkennen. Bitte tippen Sie Ihre Frage."
+  };
+
+  function starten(lokal) {
+   stimmeStoppen();                              /* der Bot soll nicht ins Mikrofon sprechen */
+   const vorher = eingabe.value.trim();          /* schon Getipptes bleibt stehen */
+   const r = new Erkennung();
+   r.lang = "de-DE";
+   r.interimResults = true;                      /* Text erscheint schon beim Sprechen */
+   r.continuous = false;                         /* hört nach einer Pause von selbst auf */
+   if (lokal) r.processLocally = true;
+   r.onstart = () => knopfZustand(true);
+   r.onresult = e => {
+    let text = "";
+    for (const ergebnis of e.results) text += ergebnis[0].transcript;
+    eingabe.value = ((vorher ? vorher + " " : "") + text.trim()).slice(0, MAX_ZEICHEN);
+    eingabe.dispatchEvent(new Event("input"));  /* Zähler aktualisieren */
+   };
+   r.onerror = e => {
+    if (FEHLER[e.error]) blase("fehler", FEHLER[e.error]);
+   };
+   r.onend = () => {
+    erkennung = null;
+    knopfZustand(false);
+    if (!fenster.hidden) {
+     eingabe.focus();
+     eingabe.setSelectionRange(eingabe.value.length, eingabe.value.length);
+    }
+   };
+   erkennung = r;
+   try { r.start(); }
+   catch (_) { erkennung = null; knopfZustand(false); blase("fehler", "Die Aufnahme konnte nicht starten. Bitte tippen Sie Ihre Frage."); }
+  }
+
+  spracheStoppen = () => { if (erkennung) erkennung.abort(); };
+
+  mikro.addEventListener("click", async () => {
+   if (erkennung) { erkennung.stop(); return; }  /* zweiter Klick beendet die Aufnahme */
+   sprachHinweis.hidden = true;
+   if (await geraetPruefen()) starten(true);
+   else if (anbieterErlaubt) starten(false);
+   else {                                        /* Hinweis als Nachricht unten im Verlauf (der scrollt) */
+    liste.append(sprachHinweis);
+    sprachHinweis.hidden = false;
+    liste.scrollTop = liste.scrollHeight;
+    shJa.focus();
+   }
+  });
+  shJa.addEventListener("click", () => {
+   anbieterErlaubt = true;
+   sprachHinweis.hidden = true;
+   mikro.focus();
+   starten(false);
+  });
+  shNein.addEventListener("click", () => {
+   sprachHinweis.hidden = true;
+   eingabe.focus();
+  });
+ }
+
+ /* ---------- Die Bots sprechen: Antworten vorlesen (Tag 57) ----------
+    Schalter 🔊 im Kopf des Chats, am Anfang AUS. Eingeschaltet liest die Figur jede neue
+    Antwort vor. Wie der Vorlese-Knopf der Seite: speechSynthesis des Browsers und NUR
+    Stimmen, die auf dem Gerät installiert sind (localService) – kein Text an fremde Server.
+    Ohne deutsche Gerätestimme bleibt der Schalter versteckt.
+    Jede Figur hat ihre eigene Stimmlage (pitch = Tonhöhe, rate = Tempo). */
+ const STIMMLAGE = {
+  hellenin: { pitch: 1.15, rate: 1,    mann: false }, /* hell und freundlich */
+  evzone:   { pitch: 0.9,  rate: 1.05, mann: true },  /* zackig wie die Ehrengarde */
+  eule:     { pitch: 1.0,  rate: 0.9,  mann: false }, /* ruhig und bedächtig */
+  saeule:   { pitch: 0.75, rate: 0.95, mann: true }   /* tief und standfest */
+ };
+ /* Männerstimmen erkennen wir am Namen (Windows, Android, Apple); sonst nimmt jede Figur die erste deutsche Stimme */
+ const MAENNLICH = /stefan|conrad|killian|markus|yannick|jonas|florian|ralf|bernd|martin|male/i;
+ /* Ohne griechische Gerätestimme spricht die deutsche Stimme die Umschrift */
+ const UMSCHRIFT = [[/Γεια σας/g, "Jassas"], [/Ελλάδα/g, "Ellada"], [/Καλημέρα/g, "Kalimera"], [/Ευχαριστώ/g, "Efcharisto"]];
+ const stimmlage = STIMMLAGE[FIGUR_JE_SEITE[SEITE] || "hellenin"];
+ let stimmeStoppen = () => {};
+ let vorlesen = () => {};
+
+ if ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window) {
+  const ton = el("button", "kichat-ton");
+  ton.type = "button";
+  ton.hidden = true;
+  ton.setAttribute("aria-pressed", "false");
+  ton.setAttribute("aria-label", "Antworten vorlesen");
+  ton.title = "Antworten vorlesen";
+  const tonIcon = el("span", null, "🔈");
+  tonIcon.setAttribute("aria-hidden", "true");
+  ton.append(tonIcon);
+  kopf.insertBefore(ton, zu);
+
+  let stimmen = { de: null, el: null };
+  const stimmenSuchen = () => {
+   const lokal = speechSynthesis.getVoices().filter(v => v.localService);
+   const alle = l => lokal.filter(v => v.lang && v.lang.toLowerCase().startsWith(l));
+   const deutsch = alle("de");
+   const passend = deutsch.find(v => MAENNLICH.test(v.name) === stimmlage.mann);
+   stimmen = { de: passend || deutsch[0] || null, el: alle("el")[0] || null };
+   ton.hidden = !stimmen.de;
+  };
+  stimmenSuchen();
+  speechSynthesis.addEventListener("voiceschanged", stimmenSuchen); /* Stimmen laden oft erst später */
+
+  let an = false;
+  stimmeStoppen = () => speechSynthesis.cancel();
+
+  /* Griechische Wörter (z. B. „Γεια σας!“) mit griechischer Stimme, wenn es eine gibt */
+  const GRIECHISCH = /([Ͱ-Ͽἀ-῿][Ͱ-Ͽἀ-῿\s!?.,]*)/;
+  vorlesen = text => {
+   if (!an || !stimmen.de) return;
+   speechSynthesis.cancel();
+   if (!stimmen.el) for (const [gr, de] of UMSCHRIFT) text = text.replace(gr, de);
+   for (const teil of text.split(GRIECHISCH)) {
+    if (!teil.trim()) continue;
+    const griechisch = GRIECHISCH.test(teil) && stimmen.el;
+    const u = new SpeechSynthesisUtterance(teil);
+    u.voice = griechisch ? stimmen.el : stimmen.de;
+    u.lang = u.voice.lang;
+    u.pitch = stimmlage.pitch;
+    u.rate = stimmlage.rate;
+    speechSynthesis.speak(u);
+   }
+  };
+
+  ton.addEventListener("click", () => {
+   an = !an;
+   ton.setAttribute("aria-pressed", an ? "true" : "false");
+   ton.classList.toggle("kichat-ton-an", an);
+   tonIcon.textContent = an ? "🔊" : "🔈";
+   if (an) {                                    /* zur Probe gleich die letzte Antwort vorlesen */
+    const letzte = [...liste.querySelectorAll(".kichat-zeile:not(.kichat-tippt) .kichat-bot")].pop();
+    if (letzte) vorlesen(letzte.lastChild.textContent);
+   } else stimmeStoppen();
+  });
+ }
+
  fenster.append(kopf, hinweis, liste, schnell, form);
  document.body.append(knopf, fenster);
 
@@ -318,6 +526,8 @@ ${LAUREL}
   eingabe.focus();
  }
  function schliessen() {
+  spracheStoppen();
+  stimmeStoppen();
   fenster.hidden = true;
   knopf.hidden = false;
   knopf.setAttribute("aria-expanded", "false");
@@ -355,6 +565,8 @@ ${LAUREL}
  async function senden(roh) {
   const frage = (roh || "").trim().slice(0, MAX_ZEICHEN);
   if (!frage || wartet) return;
+  spracheStoppen();                              /* läuft noch eine Aufnahme, beenden */
+  stimmeStoppen();                               /* liest der Bot noch vor, aufhören */
   wartet = true;
   sendenKnopf.disabled = true;
   schnell.hidden = true;
@@ -394,6 +606,7 @@ ${LAUREL}
   fenster.classList.remove("kichat-denkt");
   if (antwort) {
    blase("bot", antwort);
+   vorlesen(antwort);                           /* nur wenn 🔊 eingeschaltet ist */
    verlauf.push({ role: "assistant", content: antwort });
    if (aktion === "kontaktformular") kontaktformularZeigen(frage);
   } else {
