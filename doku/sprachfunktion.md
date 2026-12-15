@@ -86,6 +86,12 @@ Neue Frage senden, 🎤 drücken, Chat schließen (× oder Escape) oder Knopf AU
 | Eule | Sprachhilfe, Erstgespräch | Frau | 1.0 | 0.9 |
 | Säule | Startpakete, Warenkorb | Mann | 0.75 | 0.95 |
 
+**Begrüßung mit echter Stimme:** Die Begrüßung jeder Figur ist eine eigene Aufnahme der Inhaberin
+(Windows-Sprachrekorder): `audio/gruss-hellenin.m4a`, `gruss-evzone.m4a`, `gruss-eule.m4a`, `gruss-saeule.m4a`.
+Sie wird abgespielt, wenn man 🔊 einschaltet und noch keine Antwort im Chat steht. Fehlt die Datei, liest die Gerätestimme vor.
+Die **Antworten** können nicht aufgenommen werden, weil Claude sie jedes Mal neu schreibt. Dafür braucht es die Gerätestimme.
+Ändert sich ein Begrüßungstext (`gruss` in `FIGUREN`), muss die Aufnahme neu gemacht werden.
+
 Männer- und Frauenstimmen werden am Namen der Stimme erkannt (z. B. Windows: „Stefan“ = Mann, „Hedda“, „Katja“ = Frau). Gibt es keine passende, nimmt die Figur die erste deutsche Stimme.
 
 Griechische Wörter liest eine griechische Gerätestimme, wenn es eine gibt. Sonst ersetzt `UMSCHRIFT` sie für die deutsche Stimme, z. B. „Γεια σας“ → „Jassas“.
