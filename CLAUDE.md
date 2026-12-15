@@ -92,6 +92,13 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - Die Demo-Anfrage im Warenkorb bleibt eine Demo und wird nicht gespeichert.
 - Seit Tag 54 gibt es das Formular auch im KI-Chat (`js/chat-widget.js`): Die Funktion `chat` antwortet mit `{antwort, aktion}`; bei `aktion = kontaktformular` erscheint es. Es trägt mit `quelle = 'chat'` ein. Name/E-Mail aus dem Formular gehen nie an die KI. Preise kennt der Bot nur aus der Tabelle `produkte` (nicht aus `index.ts`).
 
+## Sprachfunktion im Chat (Tag 57)
+- Doku: `doku/sprachfunktion.md`, Plan: `implementierungsplan.md` (Teil Tag 57). Alles steckt in `js/chat-widget.js` und `css/chat-widget.css`; Supabase-Funktion und Datenbank bleiben unverändert.
+- Einsprechen 🎤: nur Spracherkennung des Browsers (Web Speech API), kein bezahlter Dienst, kein Schlüssel, keine Bibliothek. Zuerst auf dem Gerät versuchen (`processLocally`); sonst VOR der ersten Aufnahme Hinweis „Ja, einsprechen“ / „Nein, lieber tippen“ (gleich groß). Die Wahl nur im Arbeitsspeicher, nie speichern.
+- Erkannter Text kommt ins Eingabefeld, höchstens 500 Zeichen, NIE automatisch senden.
+- Vorlesen 🔈: nur Gerätestimmen (`localService`), am Anfang aus; jede Figur eigene Stimmlage (`STIMMLAGE`). Stoppt bei Senden, 🎤, Schließen.
+- Ändert sich, wohin Audio oder Text geht: zuerst `datenschutz-inventur.md` und `datenschutz.html#spracheingabe` anpassen.
+
 ## CMS (Tag 56)
 - Tabelle `inhalte` (`supabase/cms.sql`, führt die Inhaberin im SQL Editor aus) mit `art` = `ticker` (Liveticker, alle Seiten), `banner` (Aktionsbanner `#aktion` auf der Startseite, höchstens einer sichtbar) oder `faq` (Bereich `#faq` auf der Startseite).
 - Pflege nur durch den Admin in `admin.html`, Tab „Inhalte“: anlegen, bearbeiten, veröffentlichen/zurückziehen, löschen; optional Zeitraum `sichtbar_ab`/`sichtbar_bis`. Besucher lesen nur Veröffentlichtes im Zeitraum (grant + RLS).
