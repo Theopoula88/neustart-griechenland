@@ -464,13 +464,29 @@ ${LAUREL}
   speechSynthesis.addEventListener("voiceschanged", stimmenSuchen); /* Stimmen laden oft erst später */
 
   let an = false;
-  stimmeStoppen = () => speechSynthesis.cancel();
+
+  /* Begrüßung mit der ECHTEN Stimme der Inhaberin: eigene Aufnahme je Figur in audio/
+     (gruss-hellenin.m4a, gruss-evzone.m4a, gruss-eule.m4a, gruss-saeule.m4a).
+     Fehlt die Datei oder geht Abspielen nicht, liest die Gerätestimme vor. */
+  const grussUrl = new URL("../audio/gruss-" + (FIGUR_JE_SEITE[SEITE] || "hellenin") + ".m4a",
+   skript ? skript.src : location.href).href;
+  let grussTon = null;
+  const grussAbspielen = () => {
+   grussTon = grussTon || new Audio(grussUrl);
+   grussTon.currentTime = 0;
+   grussTon.play().catch(() => vorlesen(FIGUR.gruss));
+  };
+
+  stimmeStoppen = () => {
+   speechSynthesis.cancel();
+   if (grussTon) grussTon.pause();
+  };
 
   /* Griechische Wörter (z. B. „Γεια σας!“) mit griechischer Stimme, wenn es eine gibt */
   const GRIECHISCH = /([Ͱ-Ͽἀ-῿][Ͱ-Ͽἀ-῿\s!?.,]*)/;
   vorlesen = text => {
    if (!an || !stimmen.de) return;
-   speechSynthesis.cancel();
+   stimmeStoppen();
    if (!stimmen.el) for (const [gr, de] of UMSCHRIFT) text = text.replace(gr, de);
    for (const teil of text.split(GRIECHISCH)) {
     if (!teil.trim()) continue;
@@ -491,7 +507,10 @@ ${LAUREL}
    tonIcon.textContent = an ? "🔊" : "🔈";
    if (an) {                                    /* zur Probe gleich die letzte Antwort vorlesen */
     const letzte = [...liste.querySelectorAll(".kichat-zeile:not(.kichat-tippt) .kichat-bot")].pop();
-    if (letzte) vorlesen(letzte.lastChild.textContent);
+    if (!letzte) return;
+    const text = letzte.lastChild.textContent;
+    if (text === FIGUR.gruss) grussAbspielen();  /* Begrüßung: eigene Aufnahme */
+    else vorlesen(text);
    } else stimmeStoppen();
   });
  }

@@ -96,6 +96,7 @@ Erfundene Übungsseite: Sprachhilfe und Begleitung zu Behörden für Auswanderer
 - Doku: `doku/sprachfunktion.md`, Plan: `implementierungsplan.md` (Teil Tag 57). Alles steckt in `js/chat-widget.js` und `css/chat-widget.css`; Supabase-Funktion und Datenbank bleiben unverändert.
 - Einsprechen 🎤: nur Spracherkennung des Browsers (Web Speech API), kein bezahlter Dienst, kein Schlüssel, keine Bibliothek. Zuerst auf dem Gerät versuchen (`processLocally`); sonst VOR der ersten Aufnahme Hinweis „Ja, einsprechen“ / „Nein, lieber tippen“ (gleich groß). Die Wahl nur im Arbeitsspeicher, nie speichern.
 - Erkannter Text kommt ins Eingabefeld, höchstens 500 Zeichen, NIE automatisch senden.
+- Begrüßung: eigene Aufnahmen der Inhaberin `audio/gruss-<figur>.m4a` (hellenin, evzone, eule, saeule), abgespielt beim Einschalten von 🔊. Text der Begrüßung (`gruss`) nur zusammen mit einer neuen Aufnahme ändern.
 - Vorlesen 🔈: nur Gerätestimmen (`localService`), am Anfang aus; jede Figur eigene Stimmlage (`STIMMLAGE`). Stoppt bei Senden, 🎤, Schließen.
 - Ändert sich, wohin Audio oder Text geht: zuerst `datenschutz-inventur.md` und `datenschutz.html#spracheingabe` anpassen.
 
