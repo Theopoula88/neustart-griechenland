@@ -1,6 +1,6 @@
 # Daten-Inventur „Neustart Ελλάδα“ (Tag 55, Schritt 1 + 2)
 
-Stand: 14.12.2026 · Grundlage: Code in `js/`, `supabase/` und `supabase/functions/chat/`.
+Stand: 15.12.2026 · Grundlage: Code in `js/`, `supabase/` und `supabase/functions/chat/`.
 Diese Liste ist die Vorlage für die Datenschutzerklärung (`datenschutz.html`).
 
 ## 1 · Im Browser (localStorage / sessionStorage, keine Cookies)
@@ -35,6 +35,16 @@ Dazu protokolliert Supabase jede Anfrage technisch, unter anderem mit IP-Adresse
 - Das Kontaktformular im Chat trägt direkt in `anfragen` ein. Name und E-Mail gehen **nicht** an die KI.
 - Ein KI-Hinweis steht vor der ersten Frage (Art. 50 KI-Verordnung).
 
+### Spracheingabe und Vorlesen im Chat (Tag 57)
+
+- **Spracheingabe:** Mikrofon-Knopf im Chat, nutzt die Spracherkennung **des Browsers** (Web Speech API). Kein eigener Server, keine Bibliothek, kein Schlüssel.
+  - Kann der Browser Deutsch **auf dem Gerät** erkennen (`processLocally`), verlässt das Audio das Gerät nicht.
+  - Sonst schickt der **Browser** das Audio an seinen Anbieter (Chrome → Google, Edge → Microsoft, Safari → Apple). Das geschieht nur nach dem Hinweis im Chat und dem Klick auf „Ja, einsprechen“ (Einwilligung, Art. 6 Abs. 1 lit. a DSGVO). Der Anbieter verarbeitet das in eigener Verantwortung nach seinen Bestimmungen; wir haben darauf keinen Einfluss.
+  - Die Wahl wird **nicht gespeichert** (nur im Arbeitsspeicher der Seite, weg beim Neuladen). Kein neuer Speicher-Schlüssel, kein Cookie.
+  - **Wir** bekommen nie Audio, nur den fertigen Text – erst wenn die Person auf „Senden“ drückt. Danach gilt alles wie beim Tippen (Funktion `chat`, Anthropic, `chat_protokoll`).
+- **Vorlesen der Antworten:** nur Stimmen auf dem Gerät (`speechSynthesis`, `localService`). Es geht nichts an einen fremden Server.
+- Bewertung der Inhaberin mit Claude, keine Rechtsberatung.
+
 ## 4 · Dienste (Empfänger)
 
 | Dienst | Wofür | Wo | Absicherung |
@@ -42,6 +52,7 @@ Dazu protokolliert Supabase jede Anfrage technisch, unter anderem mit IP-Adresse
 | GitHub, Inc. (GitHub Pages) | Website ausliefern, IP-Adresse | USA | EU-US Data Privacy Framework |
 | Supabase Pte. Ltd. | Datenbank, Anmeldung, Chat-Funktion, Protokolle | Irland (Region „West EU“, EU); Support und Betrieb auch Singapur und USA | Vertrag zur Auftragsverarbeitung, Standardvertragsklauseln |
 | Anthropic Ireland, Limited | KI-Antworten im Chat | Speicherung in den USA | Vertrag zur Auftragsverarbeitung, Standardvertragsklauseln |
+| Anbieter des Browsers (Google, Microsoft, Apple …) | Spracheingabe im Chat, **nur** wenn nicht auf dem Gerät erkannt wird und die Person „Ja“ geklickt hat | je nach Anbieter, oft USA | eigene Verantwortung des Anbieters; Einwilligung nach Hinweis im Chat |
 | E-Mail für die Anmeldung | Bestätigungs-Mails von Supabase Auth (falls eingeschaltet) | **prüfen** | Platzhalter `[E-Mail-Dienst]` |
 
 **Nicht genutzt** und deshalb nicht in die Erklärung schreiben: Cookies, Google Analytics, Google Fonts, CDNs, Zahlungsdienste, Versanddienste, Newsletter.

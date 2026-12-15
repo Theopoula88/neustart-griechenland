@@ -97,3 +97,106 @@ Umsetzung mit `grant` (Spaltenrechte) **und** Row Level Security.
 | 7 | Online | alles noch einmal, auch bei 320 px; Webbkoll zeigt, was von Dritten geladen wird |
 
 **Merke:** Fehler im Tracking fallen nicht auf – sie führen still zu falschen Entscheidungen.
+
+---
+
+# Implementierungsplan: Sprachfunktion im Chat (Tag 57)
+
+Auftrag der Geschäftsführung: Kunden sollen ihre Frage im KI-Chat **einsprechen** können, statt sie zu tippen.
+Das Gesprochene kommt als Text im Chat an und wird ganz normal beantwortet. Kostenlos, ohne neuen bezahlten Dienst,
+ohne Schlüssel im Code. Zusätzlich (Wunsch der Inhaberin): Der Bot bekommt eine **Stimme** und kann seine Antwort vorlesen.
+
+## 1. Ziele
+
+1. **Einsprechen (Pflicht):** Mikrofon-Knopf im Chatfenster → gesprochene Frage erscheint als Text im Eingabefeld → Senden → Bot antwortet wie bisher.
+2. **Vorlesen (danach):** Der Bot liest seine Antworten vor, wenn man es einschaltet.
+3. **Datenschutz:** prüfen und ergänzen, was nötig ist (Hinweis im Chat, Datenschutzerklärung).
+4. **Doku:** `doku/sprachfunktion.md` erklärt Ablauf, Dateien, wohin das Audio geht und die Grenzen.
+
+## 2. Gewählter Weg und warum
+
+| Weg | Kosten | Wohin geht das Audio? | Entscheidung |
+|---|---|---|---|
+| **Spracherkennung des Browsers** (Web Speech API, `SpeechRecognition`) | kostenlos, kein Schlüssel | wenn möglich **nur auf dem Gerät**; sonst zum Anbieter des Browsers (Chrome → Google, Safari → Apple, Edge → Microsoft) | **gewählt** |
+| Spracherkennungs-Dienst mit Schlüssel (z. B. OpenAI Whisper-API, Google Cloud) | kostet pro Minute, braucht Schlüssel | zum Dienst | nein: kostenpflichtig |
+| Audio an Claude schicken | – | – | geht nicht: unsere Funktion `chat` arbeitet nur mit Text |
+| Whisper-Modell im Browser | kostenlos | bleibt auf dem Gerät | nein: sehr große Modelldatei (Dutzende bis Hunderte MB) für jeden Besucher, langsam auf dem Handy, braucht eine Bibliothek |
+| Diktierfunktion vom Handy/Windows (Mikrofon auf der Tastatur, Windows + H) | kostenlos | je nach Gerät | gibt es schon ohne Code – wir nennen sie als Ausweg |
+
+**Begründung:** Der Browser-Weg ist kostenlos, braucht keinen Schlüssel, keine Bibliothek und keine Änderung an Supabase.
+Er hält das Audio so weit wie möglich auf dem Gerät. Wo das nicht geht, wird es **vorher** offen gesagt und die Person entscheidet.
+
+## 3. Ablauf Einsprechen
+
+1. Beim Bauen des Chats prüft `chat-widget.js`, ob der Browser Spracherkennung kann. **Nein** (z. B. Firefox) → kein Mikrofon-Knopf, alles bleibt wie bisher.
+2. Prüfen, ob Deutsch **auf dem Gerät** erkannt werden kann (`SpeechRecognition.available` mit `processLocally`, neuere Chrome-Versionen).
+   - **Ja** → Erkennung nur auf dem Gerät, kein zusätzlicher Hinweis nötig.
+   - **Nein** → Beim **ersten** Druck auf das Mikrofon erscheint im Chat ein kurzer Hinweis:
+     „Ihre Sprache wird zur Erkennung an den Anbieter Ihres Browsers (z. B. Google) gesendet. Möchten Sie das?“ mit zwei gleich großen Knöpfen
+     „Ja, einsprechen“ und „Nein, lieber tippen“. Die Wahl gilt nur, solange die Seite offen ist (**nichts wird gespeichert**).
+3. Der Browser fragt nach der Erlaubnis für das Mikrofon (das macht der Browser selbst).
+4. Während der Aufnahme: Knopf zeigt deutlich „Hört zu … (zum Beenden tippen)“, Statusmeldung für Screenreader.
+5. Der erkannte Text erscheint im **Eingabefeld** (höchstens 500 Zeichen). Er wird **nicht automatisch gesendet**:
+   Die Person kann ihn prüfen und korrigieren und drückt dann „Senden“. Ab hier läuft alles wie beim Tippen.
+6. Fehler (kein Mikrofon, Erlaubnis verweigert, nichts verstanden, keine Verbindung) → verständliche Meldung im Chat, Tippen geht immer.
+
+## 4. Ablauf Vorlesen
+
+1. Im Kopf des Chatfensters ein Schalter „Antworten vorlesen“ (Standard: **aus**).
+2. Wie beim Vorlese-Knopf der Seite: `speechSynthesis`, **nur Stimmen auf dem Gerät** (`localService`). Ohne deutsche Gerätestimme bleibt der Schalter versteckt.
+3. Eingeschaltet → jede neue Antwort des Bots wird vorgelesen. Neue Frage, Escape oder Ausschalten stoppt sofort.
+4. Es geht kein Text an einen fremden Server → keine neue Angabe in der Datenschutzerklärung nötig.
+
+## 5. Datenfluss
+
+```
+Mikrofon → Browser-Spracherkennung (Gerät ODER Browser-Anbieter) → Text im Eingabefeld
+        → Person drückt Senden → wie bisher: Funktion "chat" (Supabase) → Claude → Antwort
+        → Antwort als Text im Chat → (optional) Vorlesen mit Gerätestimme
+```
+
+- Unsere Website und Supabase bekommen **nie Audio**, nur den fertigen Text – genau wie beim Tippen.
+- Es entstehen **keine** neuen Tabellen, Spalten, Speicher-Schlüssel oder Cookies.
+- `supabase/functions/chat/index.ts` bleibt unverändert → **kein Deploy** in Supabase nötig.
+
+## 6. Datenschutz – Bewertung
+
+| Frage | Bewertung |
+|---|---|
+| Hinweis im Chat nötig? | **Ja**, wenn die Erkennung nicht auf dem Gerät läuft: Stimme ist ein personenbezogenes Datum, sie geht an einen neuen Empfänger (Browser-Anbieter, ggf. USA). Deshalb Hinweis + Wahl **vor** der ersten Aufnahme. |
+| Datenschutzerklärung ergänzen? | **Ja**: neuer Abschnitt „Spracheingabe im Chat“ (Zweck, Ablauf, Empfänger je Browser, Drittland, keine Speicherung bei uns, Freiwilligkeit/Alternative Tippen). Empfänger in „Empfänger auf einen Blick“ ergänzen. Stand-Datum aktualisieren. |
+| Inventur | `datenschutz-inventur.md` zuerst ergänzen (Regel aus `CLAUDE.md`). |
+| Vorlesen | keine Ergänzung nötig (nur Gerätestimmen), kurz erwähnen schadet nicht. |
+
+## 7. Umsetzung (auf `develop`, erst nach erfolgreichen Tests nach `main`)
+
+1. `datenschutz-inventur.md` und `datenschutz.html`: Abschnitt Spracheingabe, Empfänger, Stand-Datum
+2. `js/chat-widget.js`: Mikrofon-Knopf, Prüfung „auf dem Gerät?“, Hinweis mit Wahl, Erkennung → Eingabefeld, Fehlermeldungen
+3. `css/chat-widget.css`: Mikrofon-Knopf (mind. 44 px, Kontrast, sichtbarer Fokus, „hört zu“-Zustand), Handy ab 320 px
+4. Testen (Abschnitt 8), Git-Sicherung
+5. `js/chat-widget.js` + CSS: Schalter „Antworten vorlesen“
+6. `doku/sprachfunktion.md`: technische Doku
+7. `CLAUDE.md`: Regeln zur Sprachfunktion ergänzen
+8. `develop` → `main` übernehmen, auf GitHub Pages online testen
+
+## 8. Tests
+
+| # | Test | Erwartung |
+|---|---|---|
+| 1 | Chrome, Frage einsprechen („Was kostet die Begleitung zum Finanzamt?“) | Text erscheint im Feld, nach „Senden“ antwortet der Bot |
+| 2 | Chrome ohne Gerätemodus | Hinweis erscheint **vor** der Aufnahme; „Nein“ → keine Aufnahme, Tippen geht |
+| 3 | Mikrofon-Erlaubnis verweigern | verständliche Meldung, kein Fehler in der Konsole |
+| 4 | Firefox | kein Mikrofon-Knopf, Chat funktioniert normal |
+| 5 | Lange Rede | höchstens 500 Zeichen im Feld |
+| 6 | Handy, 320 px | Knopf passt, nichts abgeschnitten, kein waagerechtes Scrollen |
+| 7 | Tastatur und Screenreader | Knopf erreichbar, beschriftet, Zustand wird angesagt |
+| 8 | Vorlesen an/aus | Antwort wird nur bei „an“ vorgelesen; Escape stoppt |
+| 9 | Netzwerk (F12) | beim Einsprechen keine neue Anfrage von unserer Seite außer dem gewohnten Aufruf von `chat` |
+
+## 9. Grenzen (ehrlich)
+
+- Nicht jeder Browser kann es (Firefox nicht; auf iPhone/Safari je nach Version unterschiedlich).
+- Funktioniert nur über `https://` oder `localhost` (GitHub Pages ist https).
+- Ohne Gerätemodus braucht die Erkennung Internet und geht an den Browser-Anbieter – darauf haben wir keinen Einfluss.
+- Erkennung kann sich verhören (Lärm, Dialekt, griechische Wörter wie „AFM“ oder „KEP“) – deshalb wird nicht automatisch gesendet.
+- Erkannt wird Deutsch.
